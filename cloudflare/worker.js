@@ -1172,6 +1172,11 @@ function ricordiProductLinks(html) {
   return links;
 }
 
+function normalizeRicordiCode(value) {
+  const code = normalizeMelosCode(value);
+  return code.replace(/^(BA|ERA)0+([0-9]+)$/, "$1$2");
+}
+
 function ricordiExtractProduct(html, productUrl, expectedCode) {
   const text = melosHtmlText(html);
   const lines = text.split("\n").map(line => line.trim()).filter(Boolean);
@@ -1189,7 +1194,7 @@ function ricordiExtractProduct(html, productUrl, expectedCode) {
   const code = read(["Código", "Codigo", "Cod"]);
   const publisher = read(["Editora", "Editorial", "Publisher"]);
   const author = read(["AUTOR\\/ARTISTA", "Autor", "Artista", "Compositor"]);
-  if (normalizeMelosCode(code) !== expectedCode) return null;
+  if (normalizeRicordiCode(code) !== expectedCode) return null;
   if (!title || title.length < 3) return null;
   return { title: title.slice(0, 300), author: author.slice(0, 300), code, publisher: publisher.slice(0, 200) || "Ricordi Argentina", url: productUrl };
 }
@@ -1199,11 +1204,19 @@ async function lookupRicordiProduct(request, env, headers) {
   if (auth.response) return auth.response;
   const url = new URL(request.url);
   const suppliedCode = String(url.searchParams.get("code") || "").trim().toUpperCase();
-  const normalized = normalizeMelosCode(suppliedCode);
-  if (!/^ERA\d{3,8}$/.test(normalized)) {
-    return jsonReply({ error: "Invalid Ricordi product code. An ERA code is required." }, 400, headers);
+  const normalized = normalizeRicordiCode(suppliedCode);
+  if (!/^(?:BA|ERA)\d{3,8}$/.test(normalized)) {
+    return jsonReply({ error: "Invalid Ricordi product code. A BA or ERA code is required." }, 400, headers);
   }
-  const searches = ["ERA " + normalized.slice(3), normalized];
+  const prefix = normalized.startsWith("ERA") ? "ERA" : "BA";
+  const digits = normalized.slice(prefix.length);
+  const paddedDigits = digits.padStart(prefix === "BA" ? 7 : 6, "0");
+  const searches = [...new Set([
+    prefix + " " + digits,
+    prefix + " " + paddedDigits,
+    prefix + digits,
+    prefix + paddedDigits
+  ])];
   let searchUrl = null, productUrls = [], lastSearchStatus = 0;
   for (const query of searches) {
     const candidateUrl = new URL("https://ricordi.com.br/busca_codigo.asp");
