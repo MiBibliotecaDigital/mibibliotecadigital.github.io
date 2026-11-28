@@ -1185,7 +1185,7 @@ function ricordiExtractProduct(html, productUrl, expectedCode) {
     }
     return "";
   };
-  const title = read(["(?:Image\\s+)?Nome", "Título", "Titulo"]) || melosHtmlText((html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) || [])[1] || "");
+  const title = read(["(?:Image\s+)?Nome", "Título", "Titulo"]) || melosHtmlText((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
   const code = read(["Código", "Codigo", "Cod"]);
   const publisher = read(["Editora", "Editorial", "Publisher"]);
   const author = read(["AUTOR\\/ARTISTA", "Autor", "Artista", "Compositor"]);
@@ -1200,7 +1200,7 @@ async function lookupRicordiProduct(request, env, headers) {
   const url = new URL(request.url);
   const suppliedCode = String(url.searchParams.get("code") || "").trim().toUpperCase();
   const normalized = normalizeMelosCode(suppliedCode);
-  if (!/^ERA\\d{3,8}$/.test(normalized)) {
+  if (!/^ERA\d{3,8}$/.test(normalized)) {
     return jsonReply({ error: "Invalid Ricordi product code. An ERA code is required." }, 400, headers);
   }
   const searches = ["ERA " + normalized.slice(3), normalized];
