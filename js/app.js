@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-isbn-ar-lookup-v14';
+const APP_BUILD='20261128-isbn-ar-lookup-v15';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1402,10 +1402,9 @@ function metadataRankCandidate(candidate,context){
   // Exact publisher codes identify a specific edition and remain authoritative.
   score=titleScore>=.6?100:titleScore>=.35?96:92;
  }else if(identifierMatch?.type==='isbn'){
-  // Some publishers reuse one ISBN across multiple works in a collection.
-  // An ISBN hit is accepted only when the title independently corroborates it.
-  const titleCompatible=metadataTitleIsSpecific(context.title)&&metadataTitleIsSpecific(candidate.title)&&titleScore>=.6;
-  score=titleCompatible?(titleScore>=.75?100:92):74;
+  // A result returned by an exact ISBN lookup is already a positive match.
+  // Stop at the first provider that returns a record; do not require cross-catalog corroboration.
+  score=100;
  }else if(identifierMatch){
   const compatible=!metadataTitleIsSpecific(context.title)||titleScore>=.35;
   score=compatible?(titleScore>=.6?100:92):38;
@@ -1881,22 +1880,40 @@ async function lookupBibliographicCandidate(contexts,identifiers=[],documentKind
    if(isbn&&!seenIsbnLookups.has(isbn)){
     seenIsbnLookups.add(isbn);
     const contextsForIsbn=contexts.length?contexts:[{title:'',authors:[]}];
-    try{
-     const candidates=await isbnLabSearch(isbn);
-     addTrace('ISBNLab · ISBN',identifier,candidates,null,candidates.length?{}:{note:'ISBN no encontrado en ISBNLab'});
-     for(const context of contextsForIsbn)scoreCandidates(candidates,{...context,isbn});
-    }catch(error){addTrace('ISBNLab · ISBN',identifier,[],error);console.info('ISBNLab ISBN lookup unavailable:',error?.message||error)}
-    if(best&&metadataCandidateAccepted(best))return best;
-    try{
-     const candidates=await googleBooksSearch({isbn});
-     addTrace('Google Books · ISBN',identifier,candidates);
-     for(const context of contextsForIsbn)scoreCandidates(candidates,{...context,isbn});
-    }catch(error){addTrace('Google Books · ISBN',identifier,[],error);console.info('Google Books ISBN lookup unavailable:',error?.message||error)}
-    try{
-     const candidates=await openLibrarySearch({isbn});
-     addTrace('Open Library · ISBN',identifier,candidates);
-     for(const context of contextsForIsbn)scoreCandidates(candidates,{...context,isbn});
-    }catch(error){addTrace('Open Library · ISBN',identifier,[],error);console.info('Open Library ISBN lookup unavailable:',error?.message||error)}
+    const providers=[
+     {name:'ISBNLab · ISBN',run:()=>isbnLabSearch(isbn)},
+     {name:'Google Books · ISBN',run:()=>googleBooksSearch({isbn})},
+     {name:'Open Library · ISBN',run:()=>openLibrarySearch({isbn})},
+     {name:'ISBN Argentina · ISBN',run:()=>isbnArgentinaSearch(isbn)}
+    ];
+    for(const provider of providers){
+     try{
+      const candidates=await provider.run();
+      addTrace(provider.name,identifier,candidates,null,candidates.length?{}:{note:'Sin ficha para este ISBN'});
+      if(!candidates.length)continue;
+      const queryIdentifier={type:'isbn',value:isbn,normalized:isbn,source:provider.name+' · consulta exacta'};
+      const enriched=candidates.map(candidate=>{
+       const candidateIdentifiers=metadataCandidateIdentifiers(candidate);
+       const hasQueryIsbn=candidateIdentifiers.some(item=>item.type==='isbn'&&metadataNormalizeIdentifier('isbn',item.value)===isbn);
+       if(hasQueryIsbn)return candidate;
+       return{
+        ...candidate,
+        isbns:[...new Set([...(candidate.isbns||[]),isbn])],
+        identifiers:[...(candidate.identifiers||[]),queryIdentifier]
+       };
+      });
+      const ranked=enriched.flatMap(candidate=>contextsForIsbn.map(context=>
+       metadataRankCandidate(candidate,{...context,isbn,identifiers:[...(context.identifiers||identifiers||[]),queryIdentifier]})
+      )).sort((a,b)=>b.score-a.score||b.titleSimilarity-a.titleSimilarity);
+      if(ranked.length){
+       best=ranked[0];
+       return best;
+      }
+     }catch(error){
+      addTrace(provider.name,identifier,[],error);
+      console.info(provider.name+' lookup unavailable:',error?.message||error);
+     }
+    }
    }
   }else{
    try{
