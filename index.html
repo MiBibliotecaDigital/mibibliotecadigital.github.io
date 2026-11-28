@@ -7,8 +7,20 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
+<script>
+(function(){
+  try {
+    var url = new URL(location.href);
+    var changed = false;
+    ['mbd-build','refresh','mbd-refresh'].forEach(function(key){
+      if (url.searchParams.has(key)) { url.searchParams.delete(key); changed = true; }
+    });
+    if (changed) window.history.replaceState(window.history.state, '', url.toString());
+  } catch (_) {}
+})();
+</script>
 <title></title>
-<link rel="stylesheet" href="assets/styles.css?v=20261128-interface-audit-search-v5">
+<link rel="stylesheet" href="assets/styles.css?v=20261128-identifiers-era-v6">
 <style>
 .boot-message{min-height:100vh;display:grid;place-content:center;gap:10px;text-align:center;padding:24px;color:#526174;font:14px Arial,Helvetica,sans-serif;background:#f5f7f8}
 .boot-message strong{color:#17243b;font-size:18px}
@@ -42,7 +54,7 @@
 })();
 </script>
 <script src="js/config.js"></script>
-<script type="module" src="js/app.js?v=20261128-interface-audit-search-v5" onerror="document.getElementById('app').innerHTML='<div class=&quot;boot-message&quot;><strong>No se pudo cargar la aplicación</strong><span>Falló la descarga de app.js o de su dependencia de Supabase. Revisá la conexión y volvé a cargar.</span><button onclick=&quot;location.reload()&quot;>Volver a cargar</button></div>'"></script>
-<!-- deployment marker: 20261128-interface-audit-search-v5 -->
+<script type="module" src="js/app.js?v=20261128-identifiers-era-v6" onerror="document.getElementById('app').innerHTML='<div class=&quot;boot-message&quot;><strong>No se pudo cargar la aplicación</strong><span>Falló la descarga de app.js o de su dependencia de Supabase. Revisá la conexión y volvé a cargar.</span><button onclick=&quot;location.reload()&quot;>Volver a cargar</button></div>'"></script>
+<!-- deployment marker: 20261128-identifiers-era-v6 -->
 </body>
 </html>
