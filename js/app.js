@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-identifiers-era-v8';
+const APP_BUILD='20261128-identifiers-era-v9';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1107,7 +1107,7 @@ function metadataExtractIdentifiers(text,pageLines=[]){
   while((m=iswcRe.exec(source)))add('iswc',m[1]);
   const oclcRe=/\bOCLC(?:\s*(?:No\.?|number))?\s*[:#]?\s*(\d{5,12})\b/ig;
   while((m=oclcRe.exec(source)))add('oclc',m[1]);
-  const isbnRe=/\bISBN(?:[-\s]?1[03])?(?:\s*\([^)]{0,30}\))?\s*[:#-]?\s*([0-9Xx][0-9Xx\s-]{8,24})/ig;
+  const isbnRe=/\b(?:e[-\s]?ISBN|ISBN(?:[-\s]?1[03])?)(?:\s*\([^)]{0,40}\)|\s+(?:(?:for|de|del)\s+)?(?:e-?book|e-?pub|ebook|digital|pdf|print|paperback|hardcover|electr[oó]nico))?\s*[:#-]?\s*([0-9Xx][0-9Xx\s-]{8,24})/ig;
   while((m=isbnRe.exec(source))){const v=metadataValidIsbn(m[1]);if(v)add('isbn',v)}
   const eanRe=/\b(?:EAN(?:-13)?|GTIN(?:-13)?)\s*[:#-]?\s*(97[89](?:[\s-]?\d){10})\b/ig;
   while((m=eanRe.exec(source))){const v=metadataValidIsbn(m[1]);if(v)add('isbn',v)}
