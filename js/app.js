@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-isbn-ar-lookup-v13';
+const APP_BUILD='20261128-isbn-ar-lookup-v14';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
