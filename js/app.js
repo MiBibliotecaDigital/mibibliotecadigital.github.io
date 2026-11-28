@@ -574,7 +574,7 @@ function addCollection(){if(role==='admin')collectionModal()}
 function editCollection(id){const c=collections.find(x=>x.id===id);if(c&&role==='admin')collectionModal(c)}
 async function deleteCollection(id){const c=collections.find(x=>x.id===id);if(!c||role!=='admin')return;const count=books.filter(b=>b.collectionId===id).length+pendingDocs.filter(b=>b.collectionId===id).length;if(!confirm('¿Eliminar la colección "'+c.name+'"'+(count?' y quitarla de '+count+' fichas':'')+'? Los libros y sus PDFs no se borrarán.'))return;const {error:moveError}=await db.from('documents').update({collection_id:null}).eq('collection_id',id);if(moveError)return toast('No se pudieron liberar los libros: '+moveError.message);const {error}=await db.from('collections').delete().eq('id',id);if(error)return toast('No se pudo eliminar: '+error.message);toast('Colección eliminada; los libros se conservaron.');await loadUser(me)}
 function content(){if(page==='account')return accountPage();if(page==='upload'&&role==='admin')return uploadPage();if((page==='books'||page==='pending')&&role==='admin')return booksPage();if(page==='users'&&role==='admin')return usersPage();if(page==='settings'&&role==='admin')return '<div class="heading"><h1>Configuración</h1></div><div class="panel"><h2>Almacenamiento privado</h2><p>Bucket R2 privado conectado. Los PDFs se entregan por pasarela autenticada.</p><h2>Miniaturas de portada</h2><p>Generá desde este navegador las miniaturas de los PDFs guardados. El proceso omite las que ya existen y almacena cada JPEG en <code>thumbnails/</code> dentro del bucket privado.</p><p><button class="primary" id="generate-thumbnails" '+(thumbnailBatchRunning?'disabled':'')+'>Generar miniaturas faltantes</button></p><progress id="thumbnail-batch-progress" value="0" max="1" style="width:100%;height:10px"></progress><p class="muted" id="thumbnail-batch-status">'+(thumbnailBatchRunning?'Procesamiento en curso…':'Listo. Podés cerrar esta sección, pero mantené abierta la pestaña mientras se procesa.')+'</p><p class="muted">Podés ejecutar el proceso nuevamente: las miniaturas ya guardadas no se vuelven a generar. Si cerrás la pestaña, lo que ya se haya subido permanece en R2.</p><h2>Metadatos</h2><p>Los nuevos PDFs se analizan al subirlos; las sugerencias deben revisarse antes de publicar.</p></div>';if(page==='collections')return collectionsPage();let list=filtered(),title=page==='favorites'?'Mis favoritos':page==='catalog'?'Todos los libros':'Tu biblioteca',controls=page==='catalog'||page==='favorites'?catalogControls():'';return '<div class="heading"><div><h1>'+title+'</h1><p>Hola, '+esc(me.name)+'. Tu biblioteca organizada en un solo lugar.</p></div><span class="tag" data-results-count>'+list.length+' libros</span></div>'+(page==='home'?'<div class="stats"><div>Documentos<b>'+books.length+'</b></div><div>Colecciones<b>'+collections.length+'</b></div><div>Favoritos<b>'+favs.size+'</b></div><div>Lecturas<b>'+history.length+'</b></div></div><h2 class="section-heading">Tus colecciones</h2>'+collectionShelves():'')+controls+'<div class="'+(viewMode==='list'?'book-list':'grid')+'" style="--book-min-width:'+({2:215,3:185,4:160,5:140}[density]||185)+'px">'+list.map(card).join('')+'</div><p class="footnote">'+(live?'Acceso a documentos autorizados por tu cuenta.':'PDF ficticios de demostración.')+'</p>'}
-function render(){window.__BIBLIOTECA_READY__=true;root.innerHTML=(live?'':'<div class="demo-strip">MODO DEMOSTRACIÓN · sin autenticación real</div>')+'<aside class="sidebar"><div class="brand"><b>B</b> MI BIBLIOTECA</div><small>BIBLIOTECA</small>'+nav('home','⌂ Inicio')+nav('catalog','▤ Todos los libros')+nav('favorites','♡ Favoritos')+nav('collections','▦ Colecciones')+nav('account','♙ Mi cuenta')+(role==='admin'?'<small>ADMINISTRACIÓN</small>'+nav('users','♟ Usuarios')+nav('books','▤ Administrar libros')+nav('upload','＋ Subir PDFs')+nav('settings','⚙ Configuración'):'')+'<div class="side-bottom"><b>'+esc(me.name)+'</b><small>'+label(role)+'</small><button id="logout">Cerrar sesión</button></div></aside><main class="main"><header><span class="header-crumb">Mi Biblioteca / '+esc(page)+'</span><input id="search" placeholder="Buscar título, autor o tema..." value="'+esc(query)+'"><b>'+esc(me.name)+'</b><button id="theme-toggle" class="theme-toggle" type="button">'+(themeMode==='dark'?'☀ Modo claro':'☾ Modo oscuro')+'</button></header><section class="page">'+content()+'</section></main>';document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>{page=x.dataset.page;render()});document.querySelector('#logout').onclick=signOut;document.querySelector('#theme-toggle').onclick=toggleTheme;document.querySelector('#generate-thumbnails')?.addEventListener('click',runThumbnailBatch);document.querySelector('#search').oninput=e=>{query=e.target.value;refreshFilteredBooks();if(page==='books'||page==='pending')bindBookManagement()};document.querySelectorAll('[data-cat]').forEach(x=>x.onclick=()=>{page='catalog';filterCategory=x.dataset.cat;filterCollection='';render()});document.querySelector('#add')?.addEventListener('click',addUser);document.querySelector('#account-form')?.addEventListener('submit',saveAccount);document.querySelector('#sort-by')?.addEventListener('change',e=>{sortBy=e.target.value;render()});document.querySelector('#sort-dir')?.addEventListener('click',()=>{sortDir=sortDir==='asc'?'desc':'asc';render()});document.querySelector('#view-mode')?.addEventListener('change',e=>{viewMode=e.target.value;render()});document.querySelector('#density')?.addEventListener('change',e=>{density=Number(e.target.value);render()});document.querySelector('#filter-collection')?.addEventListener('change',e=>{filterCollection=e.target.value;render()});document.querySelector('#filter-category')?.addEventListener('change',e=>{filterCategory=e.target.value;render()});document.querySelector('[data-tag-filter-toggle]')?.addEventListener('click',e=>{const control=e.currentTarget.closest('.tag-filter-control'),menu=control.querySelector('.tag-filter-menu'),opening=menu.hidden;menu.hidden=!opening;control.classList.toggle('is-open',opening);e.currentTarget.setAttribute('aria-expanded',String(opening))});document.querySelectorAll('[data-tag-filter]').forEach(input=>input.onchange=()=>{input.checked?filterTags.add(input.value):filterTags.delete(input.value);refreshFilteredBooks()});document.querySelector('[data-clear-tag-filters]')?.addEventListener('click',()=>{filterTags.clear();refreshFilteredBooks()});document.querySelectorAll('[data-tag-filter]').forEach(input=>input.onchange=()=>{input.checked?filterTags.add(input.value):filterTags.delete(input.value);refreshFilteredBooks()});document.querySelector('[data-clear-tag-filters]')?.addEventListener('click',()=>{filterTags.clear();refreshFilteredBooks()});document.querySelectorAll('[data-collection]').forEach(x=>x.onclick=()=>{page='catalog';filterCollection=x.dataset.collection;render()});document.querySelector('#add-collection')?.addEventListener('click',addCollection);document.querySelectorAll('[data-edit-collection]').forEach(x=>x.onclick=()=>editCollection(x.dataset.editCollection));document.querySelectorAll('[data-delete-collection]').forEach(x=>x.onclick=()=>deleteCollection(x.dataset.deleteCollection));document.querySelector('[data-clear-filters]')?.addEventListener('click',()=>{filterCollection='';filterCategory='';filterTags.clear();query='';render()});document.querySelector('#upload-form')?.addEventListener('submit',uploadMultiple);document.querySelector('#upload-files')?.addEventListener('change',e=>{if(uploadInProgress)return;selectedFiles=Array.from(e.target.files||[]);renderUploadSelection()});const drop=document.querySelector('#upload-drop');drop?.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('dragging')});drop?.addEventListener('dragleave',()=>drop.classList.remove('dragging'));drop?.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('dragging');if(uploadInProgress)return;selectedFiles=Array.from(e.dataTransfer?.files||[]);renderUploadSelection()});document.querySelectorAll('[data-edit-doc]').forEach(x=>x.onclick=()=>editDocumentMetadata(x.dataset.editDoc));document.querySelectorAll('[data-edit-book]').forEach(x=>x.onclick=()=>editDocumentMetadata(x.dataset.editBook));document.querySelectorAll('[data-delete-book]').forEach(x=>x.onclick=()=>deleteDocument(x.dataset.deleteBook));document.querySelectorAll('[data-analyze-doc]').forEach(x=>x.onclick=async()=>{try{await analyzeStoredDocument(x.dataset.analyzeDoc,true);await loadUser(me)}catch(e){toast('No se pudo analizar: '+e.message)}});document.querySelectorAll('[data-edit-user]').forEach(x=>x.onclick=()=>editUser(x.dataset.editUser));document.querySelectorAll('[data-delete-user]').forEach(x=>x.onclick=()=>deleteUser(x.dataset.deleteUser));bindBooks();if(page==='books'||page==='pending')bindBookManagement()}
+function render(){window.__BIBLIOTECA_READY__=true;root.innerHTML=(live?'':'<div class="demo-strip">MODO DEMOSTRACIÓN · sin autenticación real</div>')+'<aside class="sidebar"><div class="brand"><b>B</b> MI BIBLIOTECA</div><small>BIBLIOTECA</small>'+nav('home','⌂ Inicio')+nav('catalog','▤ Todos los libros')+nav('favorites','♡ Favoritos')+nav('collections','▦ Colecciones')+nav('account','♙ Mi cuenta')+(role==='admin'?'<small>ADMINISTRACIÓN</small>'+nav('users','♟ Usuarios')+nav('books','▤ Administrar libros')+nav('upload','＋ Subir PDFs')+nav('settings','⚙ Configuración'):'')+'<div class="side-bottom"><b>'+esc(me.name)+'</b><small>'+label(role)+'</small><button id="logout">Cerrar sesión</button></div></aside><main class="main"><header><span class="header-crumb">Mi Biblioteca / '+esc(page)+'</span><input id="search" placeholder="Buscar título, autor o tema..." value="'+esc(query)+'"><b>'+esc(me.name)+'</b><button id="theme-toggle" class="theme-toggle" type="button">'+(themeMode==='dark'?'☀ Modo claro':'☾ Modo oscuro')+'</button></header><section class="page">'+content()+'</section></main>';document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>{page=x.dataset.page;render()});document.querySelector('#logout').onclick=signOut;document.querySelector('#theme-toggle').onclick=toggleTheme;document.querySelector('#generate-thumbnails')?.addEventListener('click',runThumbnailBatch);document.querySelector('#search').oninput=e=>{query=e.target.value;refreshFilteredBooks();if(page==='books'||page==='pending')bindBookManagement()};document.querySelectorAll('[data-cat]').forEach(x=>x.onclick=()=>{page='catalog';filterCategory=x.dataset.cat;filterCollection='';render()});document.querySelector('#add')?.addEventListener('click',addUser);document.querySelector('#account-form')?.addEventListener('submit',saveAccount);document.querySelector('#sort-by')?.addEventListener('change',e=>{sortBy=e.target.value;render()});document.querySelector('#sort-dir')?.addEventListener('click',()=>{sortDir=sortDir==='asc'?'desc':'asc';render()});document.querySelector('#view-mode')?.addEventListener('change',e=>{viewMode=e.target.value;render()});document.querySelector('#density')?.addEventListener('change',e=>{density=Number(e.target.value);render()});document.querySelector('#filter-collection')?.addEventListener('change',e=>{filterCollection=e.target.value;render()});document.querySelector('#filter-category')?.addEventListener('change',e=>{filterCategory=e.target.value;render()});document.querySelector('[data-tag-filter-toggle]')?.addEventListener('click',e=>{const control=e.currentTarget.closest('.tag-filter-control'),menu=control.querySelector('.tag-filter-menu'),opening=menu.hidden;menu.hidden=!opening;control.classList.toggle('is-open',opening);e.currentTarget.setAttribute('aria-expanded',String(opening))});document.querySelectorAll('[data-tag-filter]').forEach(input=>input.onchange=()=>{input.checked?filterTags.add(input.value):filterTags.delete(input.value);refreshFilteredBooks()});document.querySelector('[data-clear-tag-filters]')?.addEventListener('click',()=>{filterTags.clear();refreshFilteredBooks()});document.querySelectorAll('[data-collection]').forEach(x=>x.onclick=()=>{page='catalog';filterCollection=x.dataset.collection;render()});document.querySelector('#add-collection')?.addEventListener('click',addCollection);document.querySelectorAll('[data-edit-collection]').forEach(x=>x.onclick=()=>editCollection(x.dataset.editCollection));document.querySelectorAll('[data-delete-collection]').forEach(x=>x.onclick=()=>deleteCollection(x.dataset.deleteCollection));document.querySelector('[data-clear-filters]')?.addEventListener('click',()=>{filterCollection='';filterCategory='';filterTags.clear();query='';render()});document.querySelector('#upload-form')?.addEventListener('submit',uploadMultiple);document.querySelector('#upload-files')?.addEventListener('change',e=>{if(uploadInProgress)return;selectedFiles=Array.from(e.target.files||[]);renderUploadSelection()});const drop=document.querySelector('#upload-drop');drop?.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('dragging')});drop?.addEventListener('dragleave',()=>drop.classList.remove('dragging'));drop?.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('dragging');if(uploadInProgress)return;selectedFiles=Array.from(e.dataTransfer?.files||[]);renderUploadSelection()});document.querySelectorAll('[data-edit-doc]').forEach(x=>x.onclick=()=>editDocumentMetadata(x.dataset.editDoc));document.querySelectorAll('[data-edit-book]').forEach(x=>x.onclick=()=>editDocumentMetadata(x.dataset.editBook));document.querySelectorAll('[data-delete-book]').forEach(x=>x.onclick=()=>deleteDocument(x.dataset.deleteBook));document.querySelectorAll('[data-analyze-doc]').forEach(x=>x.onclick=async()=>{try{await analyzeStoredDocument(x.dataset.analyzeDoc,true);await loadUser(me)}catch(e){toast('No se pudo analizar: '+e.message)}});document.querySelectorAll('[data-edit-user]').forEach(x=>x.onclick=()=>editUser(x.dataset.editUser));document.querySelectorAll('[data-delete-user]').forEach(x=>x.onclick=()=>deleteUser(x.dataset.deleteUser));bindBooks();if(page==='books'||page==='pending')bindBookManagement()}
 function bindBooks(){document.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openBook(x.dataset.open));document.querySelectorAll('[data-fav]').forEach(x=>x.onclick=()=>{favs.has(x.dataset.fav)?favs.delete(x.dataset.fav):favs.add(x.dataset.fav);render()});document.querySelectorAll('[data-tags-toggle]').forEach(x=>x.onclick=()=>{const panel=x.nextElementSibling,opening=panel.hidden;panel.hidden=!opening;x.setAttribute('aria-expanded',String(opening));x.textContent=opening?'⌑ Ocultar etiquetas':'⌑ Etiquetas'});bindCoverThumbnails()}
 function applyCoverThumbnail(id,imageUrl){
  document.querySelectorAll('[data-cover-id]').forEach(node=>{
@@ -1164,11 +1164,45 @@ function metadataTitleIsSpecific(value){
   return words.length>=2&&words.some(x=>x.length>=3);
 }
 function metadataTitleSimilarity(a,b){
-  const aa=metadataTextKey(a).split(' ').filter(x=>x.length>1),bb=metadataTextKey(b).split(' ').filter(x=>x.length>1);
-  if(!aa.length||!bb.length)return 0;
-  if(aa.join(' ')===bb.join(' '))return 1;
-  const uniqueA=[...new Set(aa)],uniqueB=[...new Set(bb)],common=uniqueA.filter(x=>uniqueB.includes(x)).length;
-  return common/Math.max(uniqueA.length,uniqueB.length);
+ const stop=new Set(['a','an','and','the','of','in','on','for','with','to','from','by','de','del','la','el','los','las','y','e','en','por','para','un','una','unos','unas','al','do','da','das','dos','le','les','des','du','et','der','die','das','und','von','zu','im','am','book','libro','livro','volume','volumen','vol']);
+ const aliases={
+  teoria:'theory',teorico:'theory',teorica:'theory',music:'music',musica:'music',
+  aula:'classroom',classroom:'classroom',armonia:'harmony',harmonia:'harmony',
+  cancion:'song',canciones:'song',songs:'song',song:'song',
+  infantil:'children',infantiles:'children',children:'children',
+  ensenanza:'teaching',ensenanzas:'teaching',teaching:'teaching',
+  aprendizaje:'learning',learning:'learning',metodo:'method',method:'method'
+ };
+ const variants=value=>String(value||'').split(/\s*[\/|;]\s*/).map(part=>{
+  const tokens=metadataTextKey(part).split(' ').filter(token=>token.length>1&&!stop.has(token));
+  return [...new Set(tokens.map(token=>aliases[token]||token))];
+ }).filter(tokens=>tokens.length);
+ const near=(left,right)=>{
+  if(left===right)return true;
+  if(Math.abs(left.length-right.length)>1||Math.min(left.length,right.length)<6)return false;
+  let i=0,j=0,diff=0;
+  while(i<left.length&&j<right.length){
+   if(left[i]===right[j]){i++;j++;continue}
+   diff++;if(diff>1)return false;
+   if(left.length>right.length)i++;else if(right.length>left.length)j++;else{i++;j++}
+  }
+  if(i<left.length||j<right.length)diff++;
+  return diff<=1;
+ };
+ const score=(left,right)=>{
+  if(!left.length||!right.length)return 0;
+  const unmatched=[...right],common=left.filter(token=>{
+   const index=unmatched.findIndex(candidate=>near(token,candidate));
+   if(index<0)return false;
+   unmatched.splice(index,1);return true;
+  }).length;
+  return common/Math.max(left.length,right.length);
+ };
+ const left=variants(a),right=variants(b);
+ if(!left.length||!right.length)return 0;
+ let best=0;
+ for(const l of left)for(const r of right)best=Math.max(best,score(l,r));
+ return best;
 }
 let openLibraryRequestChain=Promise.resolve(),openLibraryLastRequest=0;
 async function openLibraryFetch(url){
@@ -1183,11 +1217,26 @@ async function openLibraryFetch(url){
 }
 
 function metadataParseFilename(filename){
- const raw=metadataTitleClean(String(filename||'').split(/[\\/]/).pop()||'').replace(/\.pdf$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim(),title=raw;let authors=[];
+ const raw=metadataTitleClean(String(filename||'').split(/[\\/]/).pop()||'').replace(/\.pdf$/i,'').replace(/[_]+/g,' ').replace(/\s+/g,' ').trim();
+ let title=raw,authors=[];
  const by=raw.match(/^(.+?)\s+(?:por|by)\s+(.+)$/i);
- if(by&&metadataTitleUsable(by[1])){if(metadataNameLike(by[2]))authors=[metadataAuthorClean(by[2])];return{raw,title:metadataTitleClean(by[1]),authors:authors.filter(metadataAuthorUsable)}}
+ if(by&&metadataTitleUsable(by[1])){
+  if(metadataNameLike(by[2]))authors=[metadataAuthorClean(by[2])];
+  return{raw,title:metadataTitleClean(by[1]),authors:authors.filter(metadataAuthorUsable)};
+ }
+ // Common library filename convention: "Title (Author)".
+ const suffix=raw.match(/^(.*?)\s+\(([^()]{2,100})\)$/);
+ if(suffix&&metadataNameLike(suffix[2])&&metadataAuthorUsable(suffix[2])){
+  title=metadataTitleClean(suffix[1]);
+  authors=[metadataAuthorClean(suffix[2])];
+  if(metadataTitleUsable(title))return{raw,title,authors};
+ }
  const parts=raw.split(/\s+(?:[-–—|])\s+/).map(metadataTitleClean).filter(Boolean);
- if(parts.length===2){const l=metadataNameLike(parts[0]),r=metadataNameLike(parts[1]);if(r&&!l){authors=[metadataAuthorClean(parts[1])];return{raw,title:parts[0],authors:authors.filter(metadataAuthorUsable)}}if(l&&!r){authors=[metadataAuthorClean(parts[0])];return{raw,title:parts[1],authors:authors.filter(metadataAuthorUsable)}}}
+ if(parts.length===2){
+  const leftIsName=metadataNameLike(parts[0]),rightIsName=metadataNameLike(parts[1]);
+  if(rightIsName&&!leftIsName)return{raw,title:parts[0],authors:[metadataAuthorClean(parts[1])].filter(metadataAuthorUsable)};
+  if(leftIsName&&!rightIsName)return{raw,title:parts[1],authors:[metadataAuthorClean(parts[0])].filter(metadataAuthorUsable)};
+ }
  return{raw,title:metadataTitleUsable(title)?title:raw,authors:[]};
 }
 function metadataAuthorsMatch(expected,found){
@@ -1661,7 +1710,7 @@ async function lookupBibliographicCandidate(contexts,identifiers=[],documentKind
   }
   if(best&&metadataCandidateAccepted(best))return best;
  }
- if(['music_score','periodical','article'].includes(documentKind))return best;
+ if(['periodical','article'].includes(documentKind))return best;
  for(const context of contexts){
   if(!context.title&&!context.isbn)continue;
   try{scoreCandidates(await googleBooksSearch(context),context);if(best&&metadataCandidateAccepted(best))return best}catch(e){console.info('Google Books lookup unavailable:',e?.message||e)}
@@ -1775,11 +1824,11 @@ async function analyzeStoredDocument(id,showToast=true,tokenOverride=null,additi
   }
   const text=pageLines.map(x=>x.text).join('\n');
   const normalized=[text,info.Subject||'',info.Keywords||''].join('\n').replace(/[\t\u00a0]+/g,' ').replace(/ {2,}/g,' ').replace(/\r/g,'\n');
-  const firstPageLines=pageLines.filter(x=>x.page<=3);
+  const firstPageLines=pageLines.filter(x=>x.page<=5);
   const titleLines=firstPageLines.filter(x=>metadataTitleUsable(x.text)&&metadataTitleIsSpecific(x.text)&&!metadataNameLike(x.text));
   const maxFont=Math.max(1,...titleLines.filter(x=>x.page<=2).map(x=>x.font));
   titleLines.sort((a,b)=>{
-   const score=x=>(x.font/maxFont)*4+(x.page===1?2:x.page===2?1:0)-Math.max(0,x.text.length-80)/80;
+   const score=x=>(x.font/maxFont)*4+(x.page===1?2.5:x.page===2?1.5:x.page===3?0.75:0)-Math.max(0,x.text.length-80)/80;
    return score(b)-score(a);
   });
   const embeddedTitle=metadataTitleClean(info.Title||''),pageTitle=titleLines[0]?.text||'';
@@ -1815,7 +1864,8 @@ async function analyzeStoredDocument(id,showToast=true,tokenOverride=null,additi
   const fallbackTitle=metadataTitleIsSpecific(extractedTitle)&&metadataTitleUsable(extractedTitle)?extractedTitle:(metadataTitleIsSpecific(d.title)&&metadataTitleUsable(d.title)?metadataTitleClean(d.title):'');
   const primaryTitle=filenameTitle||fallbackTitle;
   const titles=[primaryTitle,extractedTitle].filter((x,i,a)=>x&&metadataTitleIsSpecific(x)&&a.findIndex(y=>metadataTextKey(y)===metadataTextKey(x))===i);
-  const kind=metadataDetectDocumentKind(originalFilename||d.title,normalized,null,identifiers);
+  const frontMatterText=[firstPageLines.map(x=>x.text).join(' '),info.Subject||'',info.Keywords||''].join(' ');
+  const kind=metadataDetectDocumentKind(originalFilename||d.title,frontMatterText,null,identifiers);
   const contexts=titles.map(title=>({title,authors:pdfAuthors,isbn,publisher:pdfPublisher,year:pdfYear,identifiers}));
   const lookupTrace=[];
   const external=await lookupBibliographicCandidate(contexts,identifiers,kind,lookupTrace);
