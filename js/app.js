@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-isbn-ar-lookup-v11';
+const APP_BUILD='20261128-isbn-ar-lookup-v12';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1570,7 +1570,11 @@ async function isbnArgentinaSearch(value){
  const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(18000)});
  let payload={};try{payload=await response.json()}catch{}
  if(response.status===404||payload.notFound)return[];
- if(!response.ok)throw new Error(payload.error||('ISBN Argentina gateway HTTP '+response.status)+(payload.detail?': '+payload.detail:''));
+ if(!response.ok){
+  const detail=String(payload.detail||'').trim();
+  const reason=payload.error||('ISBN Argentina gateway HTTP '+response.status);
+  throw new Error(reason+(detail?' · '+detail:''));
+ }
  return(payload.items||[]).map(item=>({
   ...item,
   source:item.source||'ISBN Argentina · Agencia Argentina de ISBN',
