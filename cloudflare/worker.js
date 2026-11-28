@@ -1314,6 +1314,7 @@ export default {
     if (pathname === "/catalog/isbnlab" && request.method === "GET") return lookupIsbnLabBook(request, env, headers);
     if (pathname === "/catalog/melos" && request.method === "GET") return lookupMelosProduct(request, env, headers);
     if (pathname === "/catalog/ricordi" && request.method === "GET") return lookupRicordiProduct(request, env, headers);
+    if (pathname === "/catalog/isbn-ar" && request.method === "GET") return lookupIsbnArgentina(request, env, headers);
     if (pathname === "/upload/start" && request.method === "POST") return uploadStart(request, env, headers);
     if (pathname === "/upload/part" && request.method === "PUT") return uploadPart(request, env, headers);
     if (pathname === "/upload/complete" && request.method === "POST") return uploadComplete(request, env, headers, ctx);
@@ -1779,6 +1780,135 @@ async function lookupGoogleBooks(request, env, headers) {
   }, 200, headers);
 }
 
+
+
+function isbnArgentinaNormalizeIsbn(value) {
+  return String(value || "").replace(/[\s-]/g, "").toUpperCase();
+}
+function isbnArgentinaCellLinks(html, baseUrl) {
+  const links = [];
+  const pattern = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  let match;
+  while ((match = pattern.exec(String(html || "")))) {
+    const href = (match[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i) || [])[2] || "";
+    if (!href || /^(?:javascript:|mailto:|#)/i.test(href)) continue;
+    try {
+      const url = new URL(decodeMelosHtml(href), baseUrl);
+      if (url.hostname === "www.isbn.org.ar" || url.hostname === "isbn.org.ar") {
+        url.hash = "";
+        links.push({ text: melosHtmlText(match[2]), url: url.toString() });
+      }
+    } catch {}
+  }
+  return links;
+}
+function isbnArgentinaReadCells(rowHtml) {
+  const cells = [];
+  const pattern = /<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi;
+  let match;
+  while ((match = pattern.exec(rowHtml))) cells.push(melosHtmlText(match[1]));
+  return cells;
+}
+function isbnArgentinaField(rows, labels) {
+  const wanted = new Set(labels.map(melosNormLabel));
+  for (const row of rows) if (wanted.has(melosNormLabel(row.label))) return row.value;
+  return "";
+}
+function isbnArgentinaCandidate(title, author, isbnValues, publisher, year, sourceUrl, searchUrl) {
+  title = melosHtmlText(title).replace(/^(?:t[ií]tulo|title)\s*:?\s*/i, "").trim();
+  if (!title || title.length < 3 || /^(?:resultados?|sin resultados|buscar|isbn argentina)$/i.test(title)) return null;
+  const isbns = [...new Set((isbnValues || []).map(isbnArgentinaNormalizeIsbn).filter(value => /^(?:97[89]\d{10}|\d{9}[\dX])$/.test(value)))];
+  const authors = melosHtmlText(author || "").split(/\s*[;|]\s*/).map(value => value.trim()).filter(Boolean).slice(0, 12);
+  const yearMatch = String(year || "").match(/(?:18|19|20|21)\d{2}/);
+  const identifiers = isbns.map(value => ({ type: "isbn", value, normalized: value, source: "ISBN Argentina · Agencia Argentina de ISBN" }));
+  const url = sourceUrl || searchUrl;
+  return { title:title.slice(0,300), authors, isbns, identifiers, publisher:melosHtmlText(publisher||"").slice(0,200),
+    year:yearMatch?Number(yearMatch[0]):null, description:"", tags:[], pageCount:null,
+    source:"ISBN Argentina · Agencia Argentina de ISBN", sourceId:url, sourceUrl:url, printType:"BOOK", documentKind:"book" };
+}
+function isbnArgentinaExtractCandidates(html, searchUrl) {
+  const found = [];
+  const add = candidate => {
+    if (!candidate) return;
+    const key = melosNormLabel(candidate.title) + "|" + candidate.isbns.join(",");
+    if (!found.some(item => melosNormLabel(item.title) + "|" + item.isbns.join(",") === key)) found.push(candidate);
+  };
+  const tablePattern = /<table\b[^>]*>([\s\S]*?)<\/table>/gi;
+  let table;
+  while ((table = tablePattern.exec(html))) {
+    const rowHtml = [...table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map(match => match[1]);
+    const parsed = rowHtml.map(source => ({ source, cells: isbnArgentinaReadCells(source) })).filter(row => row.cells.length);
+    if (!parsed.length) continue;
+    const headerIndex = parsed.findIndex(row => row.cells.some(cell => /isbn|t[ií]tulo|autor|editorial|sello editor|a[nñ]o|fecha/i.test(cell)));
+    const headers = headerIndex >= 0 ? parsed[headerIndex].cells.map(melosNormLabel) : [];
+    for (let index = 0; index < parsed.length; index++) {
+      if (index === headerIndex) continue;
+      const row = parsed[index], links = isbnArgentinaCellLinks(row.source, searchUrl);
+      const valueFor = pattern => { const at = headers.findIndex(label => pattern.test(label)); return at >= 0 ? row.cells[at] || "" : ""; };
+      let title = valueFor(/t[ií]tulo|title|nombre de la obra|nombre del libro|obra/);
+      if (!title) title = links.map(link => link.text).find(value => value && value.length >= 3) || "";
+      if (!title && headers.length === 0) title = row.cells.find(value => value.length >= 4 &&
+        !/^(?:isbn|\d{4}|resultados?)$/i.test(value) &&
+        !/^(?:97[89]\d{10}|\d{9}[\dX])$/.test(isbnArgentinaNormalizeIsbn(value))) || "";
+      const isbnValues = row.cells.flatMap(value => (value.match(/(?:97[89](?:[\s-]?\d){10}|\d{9}[\s-]?[\dX])/gi) || []).map(isbnArgentinaNormalizeIsbn));
+      const author=valueFor(/autor|responsable|autor\/es/), publisher=valueFor(/editorial|editor|sello/), year=valueFor(/a[nñ]o|fecha|publicaci[oó]n/);
+      const link=links.find(item=>item.text===title)||links[0];
+      add(isbnArgentinaCandidate(title,author,isbnValues,publisher,year,link?.url||"",searchUrl));
+    }
+  }
+  const detailRows = melosReadRows(html);
+  if (detailRows.length) {
+    const title=isbnArgentinaField(detailRows,["Título","Titulo","Título de la obra","Título del libro","Nombre"]);
+    const author=isbnArgentinaField(detailRows,["Autor","Autores","Responsable","Autor/es"]);
+    const isbnText=isbnArgentinaField(detailRows,["ISBN","ISBN 10","ISBN 13","ISBN-10","ISBN-13"]);
+    const publisher=isbnArgentinaField(detailRows,["Editorial","Sello editor","Editor"]);
+    const year=isbnArgentinaField(detailRows,["Año","Año de publicación","Fecha de publicación"]);
+    const links=isbnArgentinaCellLinks(html,searchUrl);
+    add(isbnArgentinaCandidate(title,author,(isbnText.match(/(?:97[89](?:[\s-]?\d){10}|\d{9}[\s-]?[\dX])/gi)||[]),publisher,year,links[0]?.url||"",searchUrl));
+  }
+  if (!found.length) {
+    const title=melosHtmlText((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)||html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
+    const plain=melosHtmlText(html);
+    const isbnValues=plain.match(/(?:97[89](?:[\s-]?\d){10}|\d{9}[\s-]?[\dX])/gi)||[];
+    const author=(plain.match(/(?:Autor(?:es)?|Responsable)\s*:\s*([^\n]+)/i)||[])[1]||"";
+    const publisher=(plain.match(/(?:Editorial|Sello editor)\s*:\s*([^\n]+)/i)||[])[1]||"";
+    const year=(plain.match(/(?:Año|Fecha de publicación)\s*:\s*([^\n]+)/i)||[])[1]||"";
+    const links=isbnArgentinaCellLinks(html,searchUrl);
+    add(isbnArgentinaCandidate(title,author,isbnValues,publisher,year,links[0]?.url||"",searchUrl));
+  }
+  return found.slice(0,20);
+}
+async function lookupIsbnArgentina(request, env, headers) {
+  const auth=await requireAdmin(request,env,headers);
+  if(auth.response)return auth.response;
+  const url=new URL(request.url), query=String(url.searchParams.get("textobu")||"").trim().slice(0,180);
+  if(!query)return jsonReply({error:"An ISBN or title search term is required.",code:"missing_query"},400,headers);
+  const hosts=["www.isbn.org.ar","isbn.org.ar"], failures=[];
+  let upstream=null,searchUrl=null;
+  for(const host of hosts) {
+    const target=new URL("https://"+host+"/weblib/index.php"); target.searchParams.set("textobu",query);
+    try {
+      const response=await fetch(target.toString(),{
+        headers:{Accept:"text/html,application/xhtml+xml","Accept-Language":"es-AR,es;q=0.9",
+          "User-Agent":"Mozilla/5.0 (compatible; MiBibliotecaDigital/1.0; +https://mibibliotecadigital.github.io/)",
+          Referer:"https://www.isbn.org.ar/"},
+        redirect:"follow",signal:AbortSignal.timeout(10000)
+      });
+      if(response.ok){upstream=response;searchUrl=target.toString();break;}
+      failures.push(host+" HTTP "+response.status);
+    } catch(error){failures.push(host+": "+String(error?.message||error).slice(0,140));}
+  }
+  if(!upstream)return jsonReply({
+    error:"ISBN Argentina no respondió desde el gateway.",code:"isbn_ar_unavailable",
+    detail:failures.join(" · "),
+    searchUrl:"https://www.isbn.org.ar/weblib/index.php?textobu="+encodeURIComponent(query)
+  },502,headers);
+  const html=await upstream.text();
+  if(html.length>5*1024*1024)return jsonReply({error:"ISBN Argentina returned an oversized result page."},502,headers);
+  const finalUrl=upstream.url||searchUrl,items=isbnArgentinaExtractCandidates(html,finalUrl);
+  return jsonReply({match:items.length>0,items,query,searchUrl:finalUrl,
+    pageTitle:melosHtmlText((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"")},200,headers);
+}
 
 async function lookupIsbnLabBook(request, env, headers) {
   const auth = await requireAdmin(request, env, headers);
