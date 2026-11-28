@@ -540,7 +540,7 @@ function editDocumentMetadata(id){
   const lookupLine=lookupEvidence?'<small>Consultas externas: '+(lookupAttempts||'Sin consultas registradas')+'</small>'+(selectedLookup?'<small>Coincidencia: '+esc(selectedLookup.source||'Catálogo')+(lookupIds?' · Identificadores recuperados: '+esc(lookupIds):'')+(selectedLookup.sourceUrl?' · <a href="'+esc(selectedLookup.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir registro ↗</a>':'')+'</small>':'<small>No se encontró una coincidencia exacta en las fuentes automáticas consultadas.</small>')+worldcatLinks:'';  
   const evidenceBox=(detectedIds.length||repeatedSummary||evidence.sampledPages?.length||lookupEvidence)?'<div class="notice metadata-suggestion"><b>Evidencia extraída del PDF y catálogos</b><small>Páginas examinadas: '+esc((evidence.sampledPages||candidate?.evidence?.sampledPages||[]).join(', ')||'No disponible')+' · '+esc(evidence.pageCount||'')+' páginas totales</small>'+(detectedIds.length?'<small>Identificadores detectados en el PDF: '+esc(detectedIds.join(' · '))+'</small>':'')+(repeatedSummary?'<small>Texto repetido: '+esc(repeatedSummary)+'</small>':'')+lookupLine+'</div>':'';
  const box=candidate?'<div class="notice metadata-suggestion"><b>Sugerencia de '+esc(candidate.source||'catálogo')+' · '+esc(candidate.score||0)+'/100</b><p>'+esc(candidate.title||'Sin título')+' · '+esc((candidate.authors||[]).join(', ')||'Autor no identificado')+' · '+esc(candidate.year||'Año sin indicar')+'</p><small>'+esc(candidateIdText)+' · Editorial: '+esc(candidate.publisher||'No informada')+'</small>'+(detectedIds.length?'<small>Detectado en el PDF: '+esc(detectedIds.join(' · '))+'</small>':'')+(repeatedSummary?'<small>Texto repetido: '+esc(repeatedSummary)+'</small>':'')+(candidate.sourceUrl?'<small><a href="'+esc(candidate.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir ficha del producto ↗</a></small>':'')+'<button type="button" class="secondary" id="use-catalog-candidate">Usar esta sugerencia en el formulario</button></div>':'';
- m.innerHTML='<section class="modal metadata-modal"><header><b>Ficha bibliográfica</b><button id="close" type="button">Cerrar ×</button></header>'+box+evidenceBox+melosEvidence+'<form id="metadata-form"><label>Título<input name="title" maxlength="300" required value="'+esc(d.title)+'"></label><label>Autor/es<input name="authors" maxlength="1000" value="'+esc(d.authors.join(', '))+'" placeholder="Separar varios autores con coma"></label><div class="upload-grid"><label>Tipo de documento<select name="documentKind">'+[['unknown','Sin clasificar'],['book','Libro'],['academic','Tesis / trabajo académico'],['article','Artículo'],['music_score','Partitura / cancionero'],['periodical','Revista / publicación periódica'],['manual','Manual / guía'],['reference','Obra de referencia'],['other','Otro documento']].map(([v,t])=>'<option value="'+v+'" '+((d.documentKind||'unknown')===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Categoría<input name="category" maxlength="100" value="'+esc(d.category)+'" required></label><label>Año de publicación<input name="publicationYear" type="number" min="1000" max="2100" value="'+esc(d.year)+'" placeholder="Opcional"></label><label>Colección<select name="collectionId"><option value="">Sin colección</option>'+collections.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===d.collectionId?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label><label>Cantidad de páginas<input name="pageCount" type="number" min="1" max="100000" value="'+esc(d.pageCount||'')+'" placeholder="Opcional"></label><label>ISBN<input name="isbn" maxlength="32" value="'+esc(d.isbn||'')+'"></label><label>Editorial<input name="publisher" maxlength="200" value="'+esc(d.publisher||'')+'"></label></div><label>Otros identificadores bibliográficos<textarea name="bibliographicIdentifiers" rows="4" maxlength="2000" placeholder="ISSN: 1234-567X&#10;DOI: 10.xxxx/xxxxx&#10;ISMN: 9790...&#10;Número editorial: BA 11111 o MEL9152">'+esc(metadataFormatIdentifiers(d.bibliographicIdentifiers||[]))+'</textarea><small>Un identificador por línea. Se admiten ISBN, ISSN, DOI, ISMN, ISWC, OCLC y números editoriales o de plancha, incluidos BA y MEL de Ediciones Melos.</small></label><label>Temas / etiquetas<input name="tags" maxlength="1000" value="'+esc((d.tags||[]).join(', '))+'" placeholder="guitarra, armonía, piano…"></label><label>Descripción<textarea name="description" rows="4" maxlength="3000">'+esc(d.description)+'</textarea></label><p class="muted">Origen: '+esc(metadataSourceLabel(d.metadataSource||'filename'))+' · Coincidencia: '+esc(metadataMatchLabel(d.metadataMatchStatus,d.metadataConfidence))+' · Tipo probable: '+esc(metadataKindLabel(d.documentKind))+'</p><div class="metadata-actions"><button class="secondary" id="save-private" type="button">'+(published?'Guardar cambios':'Guardar sin publicar')+'</button><button class="primary" id="publish-toggle" type="button">'+(published?'Guardar y retirar del catálogo':'Guardar y publicar')+'</button></div></form></section>';
+ m.innerHTML='<section class="modal metadata-modal"><header><b>Ficha bibliográfica</b><button id="close" type="button">Cerrar ×</button></header>'+box+evidenceBox+melosEvidence+'<form id="metadata-form"><label>Título<input name="title" maxlength="300" required value="'+esc(d.title)+'"></label><label>Autor/es<input name="authors" maxlength="1000" value="'+esc(d.authors.join(', '))+'" placeholder="Separar varios autores con coma"></label><div class="upload-grid"><label>Tipo de documento<select name="documentKind">'+[['unknown','Sin clasificar'],['book','Libro'],['academic','Tesis / trabajo académico'],['article','Artículo'],['music_score','Partitura / cancionero'],['periodical','Revista / publicación periódica'],['manual','Manual / guía'],['reference','Obra de referencia'],['other','Otro documento']].map(([v,t])=>'<option value="'+v+'" '+((d.documentKind||'unknown')===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label><label>Categoría<input name="category" maxlength="100" value="'+esc(d.category)+'" required></label><label>Año de publicación<input name="publicationYear" type="number" min="1000" max="2100" value="'+esc(d.year)+'" placeholder="Opcional"></label><label>Colección<select name="collectionId"><option value="">Sin colección</option>'+collections.map(x=>'<option value="'+esc(x.id)+'" '+(x.id===d.collectionId?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></label><label>Cantidad de páginas<input name="pageCount" type="number" min="1" max="100000" value="'+esc(d.pageCount||'')+'" placeholder="Opcional"></label><label>ISBN principal<input name="isbn" maxlength="32" value="'+esc(d.isbn||'')+'"></label><div class="isbn-lookup-panel"><label>ISBN para buscar (puede ser alternativo)<input id="manual-isbn-value" type="text" inputmode="numeric" maxlength="24" placeholder="978… o ISBN-10" value="'+esc(metadataValidIsbn(d.isbn)||'')+'"></label><button class="secondary" id="manual-isbn-search" type="button">Buscar ISBN en catálogos</button><small>La búsqueda consulta ISBNLab, Google Books y Open Library. Si ya hay otro ISBN principal, el consultado se conserva como identificador alternativo.</small><div id="manual-isbn-status" role="status" aria-live="polite"></div><div id="manual-isbn-results"></div></div><label>Editorial<input name="publisher" maxlength="200" value="'+esc(d.publisher||'')+'"></label></div><label>Otros identificadores bibliográficos<textarea name="bibliographicIdentifiers" rows="4" maxlength="2000" placeholder="ISSN: 1234-567X&#10;DOI: 10.xxxx/xxxxx&#10;ISMN: 9790...&#10;Número editorial: BA 11111 o MEL9152">'+esc(metadataFormatIdentifiers(d.bibliographicIdentifiers||[]))+'</textarea><small>Un identificador por línea. Se admiten ISBN, ISSN, DOI, ISMN, ISWC, OCLC y números editoriales o de plancha, incluidos BA y MEL de Ediciones Melos.</small></label><label>Temas / etiquetas<input name="tags" maxlength="1000" value="'+esc((d.tags||[]).join(', '))+'" placeholder="guitarra, armonía, piano…"></label><label>Descripción<textarea name="description" rows="4" maxlength="3000">'+esc(d.description)+'</textarea></label><p class="muted">Origen: '+esc(metadataSourceLabel(d.metadataSource||'filename'))+' · Coincidencia: '+esc(metadataMatchLabel(d.metadataMatchStatus,d.metadataConfidence))+' · Tipo probable: '+esc(metadataKindLabel(d.documentKind))+'</p><div class="metadata-actions"><button class="secondary" id="save-private" type="button">'+(published?'Guardar cambios':'Guardar sin publicar')+'</button><button class="primary" id="publish-toggle" type="button">'+(published?'Guardar y retirar del catálogo':'Guardar y publicar')+'</button></div></form></section>';
  document.body.append(m);m.querySelector('#close').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()};
  const use=m.querySelector('#use-catalog-candidate');if(use)use.onclick=()=>{
   const form=m.querySelector('#metadata-form'),set=(n,v)=>{const field=form.elements.namedItem(n);if(field&&v!==undefined&&v!==null&&v!=='')field.value=v};
@@ -550,6 +550,120 @@ function editDocumentMetadata(id){
   if(candidate.identifiers?.length)set('bibliographicIdentifiers',metadataFormatIdentifiers(metadataUniqueIdentifiers([...(d.bibliographicIdentifiers||[]),...candidate.identifiers])));
   toast('Sugerencia cargada. Revisá título, autor e identificadores antes de guardar.');
  };
+
+ let manualIsbnCandidates=[];
+ const manualIsbnButton=m.querySelector('#manual-isbn-search');
+ const manualIsbnInput=m.querySelector('#manual-isbn-value');
+ const manualIsbnStatus=m.querySelector('#manual-isbn-status');
+ const manualIsbnResults=m.querySelector('#manual-isbn-results');
+ const applyManualIsbnCandidate=(item)=>{
+  const form=m.querySelector('#metadata-form'),queryIsbn=item.queryIsbn,candidate=item.candidate;
+  const set=(name,value)=>{
+   const field=form.elements.namedItem(name);
+   if(field&&value!==undefined&&value!==null&&value!=='')field.value=value;
+  };
+  set('title',candidate.title);
+  set('authors',(candidate.authors||[]).join(', '));
+  set('publicationYear',candidate.year);
+  set('publisher',candidate.publisher);
+  set('description',candidate.description);
+  set('tags',(candidate.tags||[]).join(', '));
+  set('pageCount',candidate.pageCount);
+  const kind=candidate.documentKind||(candidate.printType==='BOOK'?'book':'unknown');
+  set('documentKind',kind);
+  set('category',metadataCategoryFromTags(candidate.tags||[],kind));
+  const currentIsbn=String(form.elements.namedItem('isbn')?.value||'').trim();
+  if(!metadataValidIsbn(currentIsbn))set('isbn',queryIsbn);
+  const typedIdentifiers=metadataParseIdentifierInput(String(form.elements.namedItem('bibliographicIdentifiers')?.value||''));
+  const queryIdentifier={type:'isbn',value:queryIsbn,normalized:queryIsbn,source:'manual_lookup',pages:[],occurrences:0,confidence:100};
+  const allIdentifiers=metadataUniqueIdentifiers([
+   ...(d.bibliographicIdentifiers||[]),
+   ...typedIdentifiers,
+   queryIdentifier,
+   ...(candidate.identifiers||metadataCandidateIdentifiers(candidate))
+  ]);
+  set('bibliographicIdentifiers',metadataFormatIdentifiers(allIdentifiers));
+  manualIsbnStatus.textContent='Ficha cargada en el formulario. El ISBN consultado quedó conservado entre los identificadores; revisá los datos antes de guardar.';
+  toast('Ficha encontrada por ISBN cargada. Revisá los datos antes de guardar.');
+ };
+
+ if(manualIsbnButton)manualIsbnButton.onclick=async()=>{
+  const queryIsbn=metadataValidIsbn(manualIsbnInput?.value||'');
+  if(!queryIsbn){
+   manualIsbnStatus.textContent='El número ingresado no supera la validación ISBN-10/ISBN-13.';
+   manualIsbnResults.innerHTML='';
+   return toast('Ingresá un ISBN-10 o ISBN-13 válido.');
+  }
+  manualIsbnInput.value=queryIsbn;
+  manualIsbnButton.disabled=true;
+  manualIsbnResults.innerHTML='';
+  manualIsbnStatus.textContent='Consultando ISBNLab, Google Books y Open Library…';
+  try{
+   const form=m.querySelector('#metadata-form'),formData=new FormData(form);
+   const enteredAuthors=String(formData.get('authors')||'').split(',').map(x=>x.trim()).filter(Boolean);
+   const priorIds=d.bibliographicIdentifiers||[];
+   const queryIdentifier={type:'isbn',value:queryIsbn,normalized:queryIsbn,source:'manual_lookup',pages:[],occurrences:0,confidence:100};
+   const context={
+    title:String(formData.get('title')||'').trim(),
+    authors:enteredAuthors,
+    isbn:queryIsbn,
+    publisher:String(formData.get('publisher')||'').trim(),
+    year:Number(formData.get('publicationYear'))||null,
+    identifiers:[...priorIds,queryIdentifier]
+   };
+   const sources=[
+    {name:'ISBNLab',run:()=>isbnLabSearch(queryIsbn)},
+    {name:'Google Books',run:()=>googleBooksSearch({isbn:queryIsbn})},
+    {name:'Open Library',run:()=>openLibrarySearch({isbn:queryIsbn})}
+   ];
+   const settled=await Promise.allSettled(sources.map(source=>source.run()));
+   const found=[],sourceStatus=[];
+   settled.forEach((result,index)=>{
+    const source=sources[index].name;
+    if(result.status==='fulfilled'){
+     const items=(result.value||[]).filter(x=>metadataTitleUsable(x.title));
+     sourceStatus.push(source+': '+items.length+' resultado(s)');
+     for(const candidate of items)found.push({...candidate,lookupSource:candidate.source||source});
+    }else sourceStatus.push(source+': '+String(result.reason?.message||result.reason||'error').slice(0,180));
+   });
+   const unique=new Map();
+   for(const candidate of found){
+    const key=metadataTextKey(candidate.title)+'|'+metadataTextKey((candidate.authors||[]).join(' '))+'|'+metadataTextKey(candidate.publisher||'');
+    const previous=unique.get(key);
+    if(!previous)unique.set(key,candidate);
+    else{
+     const sourcesFound=[...new Set([...(previous.lookupSources||[previous.lookupSource]),candidate.lookupSource])];
+     if((candidate.isbns||[]).length>(previous.isbns||[]).length)unique.set(key,{...candidate,lookupSources:sourcesFound});
+     else previous.lookupSources=sourcesFound;
+    }
+   }
+   const ranked=[...unique.values()].map(candidate=>({
+    candidate:metadataRankCandidate(candidate,context),
+    queryIsbn,
+    exactIsbn:(candidate.isbns||[]).some(value=>metadataValidIsbn(value)===queryIsbn),
+   })).sort((a,b)=>b.candidate.score-a.candidate.score||b.candidate.titleSimilarity-a.candidate.titleSimilarity);
+   manualIsbnCandidates=ranked;
+   manualIsbnStatus.textContent=sourceStatus.join(' · ');
+   if(!ranked.length){
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">Ninguna de las tres fuentes devolvió una ficha para este ISBN. El número es formalmente válido, pero no se encontró un registro bibliográfico.</div>';
+   }else{
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div>'+ranked.slice(0,8).map((item,index)=>{
+     const candidate=item.candidate;
+     const identifiers=(candidate.isbns||[]).slice(0,5).join(' · ');
+     const link=candidate.sourceUrl&&/^https?:\/\//i.test(candidate.sourceUrl)?'<a href="'+esc(candidate.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir registro ↗</a>':'';
+     return '<article class="isbn-lookup-result"><div><b>'+esc(candidate.title||'Sin título')+'</b><small>'+esc((candidate.authors||[]).join(', ')||'Autor no informado')+' · '+esc(candidate.publisher||'Editorial no informada')+'</small><small>'+esc(candidate.source||'Catálogo')+' · '+esc(candidate.score)+'/100 · '+(item.exactIsbn?'ISBN consultado presente en la ficha':'resultado de búsqueda por ISBN')+'</small>'+(identifiers?'<small>ISBN de la ficha: '+esc(identifiers)+'</small>':'')+(link?'<small>'+link+'</small>':'')+'</div><button class="small-action" type="button" data-use-manual-isbn="'+index+'">Usar esta ficha</button></article>';
+    }).join('');
+    manualIsbnResults.querySelectorAll('[data-use-manual-isbn]').forEach(button=>{
+     button.onclick=()=>{const item=manualIsbnCandidates[Number(button.dataset.useManualIsbn)];if(item)applyManualIsbnCandidate(item)};
+    });
+   }
+  }catch(error){
+   manualIsbnStatus.textContent='No se pudo completar la búsqueda: '+(error?.message||'error inesperado');
+   manualIsbnResults.innerHTML='';
+   console.warn('Manual ISBN lookup failed:',error);
+  }finally{manualIsbnButton.disabled=false}
+ };
+
  const save=async publish=>{
   const data=new FormData(m.querySelector('#metadata-form')),title=String(data.get('title')||'').trim(),year=String(data.get('publicationYear')||''),pages=String(data.get('pageCount')||''),kind=String(data.get('documentKind')||'unknown');
   const parsedIdentifiers=metadataParseIdentifierInput(String(data.get('bibliographicIdentifiers')||''));
