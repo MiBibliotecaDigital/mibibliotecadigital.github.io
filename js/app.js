@@ -4,7 +4,19 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-interface-audit-search-v5';
+const APP_BUILD='20261128-identifiers-era-v6';
+function cleanBuildUrl(){
+ try{
+  const url=new URL(location.href);
+  let changed=false;
+  for(const key of ['mbd-build','refresh','mbd-refresh']){
+   if(url.searchParams.has(key)){url.searchParams.delete(key);changed=true}
+  }
+  if(changed)window.history.replaceState(window.history.state,'',url.toString());
+ }catch{}
+}
+cleanBuildUrl();
+const BUILD_ATTEMPT_KEY='mbd-build-attempted';
 let buildCheckRunning=false;
 async function checkForNewBuild(){
  if(buildCheckRunning||!navigator.onLine)return;
@@ -15,29 +27,15 @@ async function checkForNewBuild(){
   const remote=await response.json();
   const remoteBuild=String(remote?.build||'');
   if(!remoteBuild)return;
-  const currentUrl=new URL(location.href);
-  const requestedBuild=currentUrl.searchParams.get('mbd-build');
-  if(remoteBuild===APP_BUILD){
-   if(currentUrl.searchParams.has('mbd-build')||currentUrl.searchParams.has('refresh')){
-    currentUrl.searchParams.delete('mbd-build');
-    currentUrl.searchParams.delete('refresh');
-    history.replaceState(null,'',currentUrl.toString());
-   }
-   return;
-  }
-  // The same remote build has already triggered a reload. Keep the marker
-  // so stale cached app.js cannot cause an endless redirect loop.
-  if(requestedBuild===remoteBuild){
-   if(currentUrl.searchParams.has('refresh')){
-    currentUrl.searchParams.delete('refresh');
-    history.replaceState(null,'',currentUrl.toString());
-   }
-   return;
-  }
+  if(remoteBuild===APP_BUILD){try{sessionStorage.removeItem(BUILD_ATTEMPT_KEY)}catch{};return}
+  let attempted='';
+  try{attempted=sessionStorage.getItem(BUILD_ATTEMPT_KEY)||''}catch{return}
+  if(attempted===remoteBuild)return;
   if(uploadInProgress||metadataInProgress||thumbnailBatchRunning)return;
-  currentUrl.searchParams.set('mbd-build',remoteBuild);
-  currentUrl.searchParams.set('refresh',String(Date.now()));
-  location.replace(currentUrl.toString());
+  try{sessionStorage.setItem(BUILD_ATTEMPT_KEY,remoteBuild)}catch{return}
+  const target=new URL(location.href);
+  target.searchParams.set('refresh',String(Date.now()));
+  location.replace(target.toString());
  }catch(error){console.debug('No se pudo consultar la versión nueva:',error?.message||error)}
  finally{buildCheckRunning=false}
 }
@@ -45,7 +43,6 @@ setTimeout(checkForNewBuild,2500);
 setInterval(checkForNewBuild,60000);
 window.addEventListener('focus',checkForNewBuild);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForNewBuild()});
-
 const coverThumbnailCache=new Map(),coverThumbnailPending=new Set(),coverThumbnailFailed=new Set(),coverThumbnailPromises=new Map();let coverObserver=null,coverQueue=[],coverWorkers=0;let coverSessionEpoch=0;
 const sample=[['d1','Atlas del Archipielago Luminario','Elena Mar de Papel','Geografia imaginaria','atlas-luminario.pdf','sea'],['d2','Herbario de Arrecife Azul','Tomas del Invernadero','Naturaleza','herbario-arrecife-azul.pdf','leaf'],['d3','Cuaderno musical de Ciudad Resonante','Mara Afinacion','Musica','cuaderno-musica-ciudad.pdf','amber']].map(x=>({id:x[0],title:x[1],author:x[2],category:x[3],year:2026,pages:1,size:'PDF de muestra',provider:'demo',path:'/demo/pdfs/'+x[4],tone:x[5]}));
 const demoUsers=[{name:'Administracion de prueba',email:'admin@biblioteca.local',role:'admin',status:'Activo'},{name:'Lector de ejemplo',email:'demo@biblioteca.local',role:'reader',status:'Activo'}];
