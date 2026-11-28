@@ -1039,7 +1039,7 @@ function metadataNormalizeIdentifier(type,value){
   if(type==='ismn')return metadataValidIsmn(raw)||raw.replace(/[^0-9A-Z]/g,'').toUpperCase();
   if(type==='issn')return metadataValidIssn(raw)||raw.replace(/[^0-9Xx]/g,'').toUpperCase();
   if(type==='doi')return metadataNormalizeDoi(raw);
-  if(type==='publisher_number'){const upper=raw.toUpperCase(),compact=upper.replace(/[^A-Z0-9]/g,'');if(/^(?:BA|MEL|ERA)\d+$/.test(compact))return compact;return upper.replace(/\s+/g,' ').replace(/\s*([-./])\s*/g,'$1').trim();}
+  if(type==='publisher_number'){const upper=raw.toUpperCase(),compact=upper.replace(/[^A-Z0-9]/g,'');if(/^(?:BA|MEL|ERA)\d+$/.test(compact))return compact.replace(/^(BA|ERA)0+([0-9]+)$/,'$1$2');return upper.replace(/\s+/g,' ').replace(/\s*([-./])\s*/g,'$1').trim();}
   if(type==='iswc')return raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(type==='oclc')return raw.replace(/[^0-9]/g,'');
   return raw;
@@ -1057,6 +1057,7 @@ function metadataUniqueIdentifiers(items){
     if(old){
       old.pages=[...new Set([...(old.pages||[]),...(item.pages||[])])].sort((a,b)=>a-b);
       old.occurrences=Math.max(old.occurrences||0,item.occurrences||0);
+      if(item.sourceRecord&&!old.sourceRecord)old.sourceRecord=item.sourceRecord;
       if(item.confidence)old.confidence=Math.max(old.confidence||0,item.confidence);
     }else map.set(key,{type,value,normalized,source:item.source||'pdf_text',pages:[...(item.pages||[])],occurrences:item.occurrences||0,confidence:item.confidence||null});
   }
@@ -1669,7 +1670,7 @@ async function melosLookupPublisherNumber(identifier,trace=[]){
 }
 
 async function ricordiLookupPublisherNumber(identifier,trace=[]){
- if(identifier?.type!=='publisher_number'||!/^ERA\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||''))return[];
+ if(identifier?.type!=='publisher_number'||!/^(?:BA|ERA)\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||''))return[];
  const base=(c.pdfGatewayUrl||'').replace(/\/+$/,'');
  if(!base)throw new Error('Falta configurar el gateway de catálogo.');
  const {data:{session}}=await db.auth.getSession();
@@ -1711,13 +1712,17 @@ async function lookupBibliographicCandidate(contexts,identifiers=[],documentKind
  for(const identifier of orderedIdentifiers){
   if(identifier.type==='publisher_number'){
    let candidates=[];
-   if(/^ERA\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||'')){
+   if(/^(?:BA|ERA)\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||'')&&(identifier.value.toUpperCase().includes('ERA')||contexts.some(context=>metadataTextKey(context.publisher||'').includes('ricordi')))){
     try{candidates=await ricordiLookupPublisherNumber(identifier,trace)}
     catch(error){addTrace('Ricordi · catálogo oficial',identifier,[],error);console.info('Ricordi lookup unavailable:',error?.message||error)}
    }
-   if(/^(?:BA|MEL)\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||'')){
+   if(!candidates.length&&/^(?:BA|MEL)\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||'')){
     try{candidates=await melosLookupPublisherNumber(identifier,trace)}
     catch(error){addTrace('Melos · catálogo oficial',identifier,[],error);console.info('Melos lookup unavailable:',error?.message||error)}
+   }
+   if(!candidates.length&&/^BA\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||'')){
+    try{candidates=await ricordiLookupPublisherNumber(identifier,trace)}
+    catch(error){addTrace('Ricordi · catálogo oficial',identifier,[],error);console.info('Ricordi lookup unavailable:',error?.message||error)}
    }
    if(!candidates.length){
     try{candidates=await rismLookupPublisherNumber(identifier,contexts);addTrace('RISM Online',identifier,candidates)}
