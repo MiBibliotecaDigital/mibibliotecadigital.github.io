@@ -1826,12 +1826,85 @@ function isbnArgentinaCandidate(title, author, isbnValues, publisher, year, sour
     year:yearMatch?Number(yearMatch[0]):null, description:"", tags:[], pageCount:null,
     source:"ISBN Argentina · Agencia Argentina de ISBN", sourceId:url, sourceUrl:url, printType:"BOOK", documentKind:"book" };
 }
-function isbnArgentinaExtractCandidates(html, searchUrl) {
+
+function isbnArgentinaDecodeProxyHtml(value) {
+  let html = String(value || "");
+  for (let i = 0; i < 4; i++) {
+    const decoded = decodeMelosHtml(html);
+    if (decoded === html) break;
+    html = decoded;
+  }
+  return html;
+}
+function isbnArgentinaParagraphCandidates(html, searchUrl, query) {
+  const groups = [];
+  const paragraphs = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
+  let match, current = null;
+  while ((match = paragraphs.exec(html))) {
+    const text = melosHtmlText(match[1]);
+    const colon = text.indexOf(":");
+    if (colon < 1) continue;
+    const label = melosNormLabel(text.slice(0, colon));
+    const value = text.slice(colon + 1).replace(/^[\s\-–—/:]+/, "").trim();
+    if (/^(?:titulo|nombre de la obra|nombre del libro|title)$/.test(label)) {
+      current = { title: value, authors: "", publisher: "", seal: "", year: "", pages: "", topic: "", isbn: "", type: "" };
+      groups.push(current);
+      continue;
+    }
+    if (!current || !value) continue;
+    if (/^(?:autor|autores|responsable|autor es)$/.test(label)) current.authors = value;
+    else if (/^(?:editorial|editor)$/.test(label)) current.publisher = value;
+    else if (/^(?:sello editor|sello)$/.test(label)) current.seal = value;
+    else if (/^(?:fecha publicacion|fecha de publicacion|ano)$/.test(label)) current.year = value;
+    else if (/^(?:paginas|cantidad de paginas)$/.test(label)) current.pages = value;
+    else if (/^(?:tematica|tema|materia|tematicas)$/.test(label)) current.topic = value;
+    else if (/^isbn(?: 10| 13|-10|-13)?$/.test(label)) current.isbn = value;
+    else if (/^(?:tipo|formato)$/.test(label)) current.type = value;
+  }
+  const candidates = [];
+  for (const record of groups) {
+    const title = melosHtmlText(record.title);
+    if (!title || title.length < 3) continue;
+    const queryIsbn = isbnArgentinaNormalizeIsbn(query);
+    const isbnValues = [
+      ...(record.isbn.match(/(?:97[89](?:[\s-]?\d){10}|\d{9}[\s-]?[\dX])/gi) || []),
+      ...(queryIsbn ? [queryIsbn] : [])
+    ].map(isbnArgentinaNormalizeIsbn);
+    const isbns = [...new Set(isbnValues.filter(value => /^(?:97[89]\d{10}|\d{9}[\dX])$/.test(value)))];
+    const authorNames = melosHtmlText(record.authors).split(/\s*\/\s*|\s*;\s*/).map(value => value.trim().replace(/[,.]+$/, "")).filter(Boolean);
+    const yearMatch = String(record.year || "").match(/(?:18|19|20|21)\d{2}/);
+    const pagesMatch = String(record.pages || "").match(/\d{1,5}/);
+    const tags = record.topic ? [melosHtmlText(record.topic).replace(/^[-/: ]+/, "")] : [];
+    if (record.type && /electron|impreso|digital|papel/i.test(record.type)) tags.push(melosHtmlText(record.type));
+    candidates.push({
+      title: title.slice(0, 300), authors: [...new Set(authorNames)].slice(0, 12), isbns,
+      identifiers: isbns.map(value => ({ type: "isbn", value, normalized: value, source: "ISBN Argentina · Agencia Argentina de ISBN" })),
+      publisher: melosHtmlText(record.publisher || record.seal || "").slice(0, 200),
+      year: yearMatch ? Number(yearMatch[0]) : null, description: "", tags: [...new Set(tags)].slice(0, 20),
+      pageCount: pagesMatch ? Number(pagesMatch[0]) : null,
+      source: "ISBN Argentina · Agencia Argentina de ISBN", sourceId: searchUrl, sourceUrl: searchUrl,
+      printType: "BOOK", documentKind: "book"
+    });
+  }
+  return candidates;
+}
+
+function isbnArgentinaExtractCandidates(html, searchUrl, query) {
   const found = [];
   const add = candidate => {
     if (!candidate) return;
-    const key = melosNormLabel(candidate.title) + "|" + candidate.isbns.join(",");
-    if (!found.some(item => melosNormLabel(item.title) + "|" + item.isbns.join(",") === key)) found.push(candidate);
+    const key = melosNormLabel(candidate.title);
+    const previous = found.find(item => melosNormLabel(item.title) === key);
+    if (!previous) { found.push(candidate); return; }
+    previous.isbns = [...new Set([...(previous.isbns || []), ...(candidate.isbns || [])])];
+    previous.identifiers = [...(previous.identifiers || []), ...(candidate.identifiers || [])]
+      .filter((item, index, all) => all.findIndex(other => other.type === item.type && other.value === item.value) === index);
+    for (const field of ["authors", "publisher", "year", "description", "tags", "pageCount", "sourceId", "sourceUrl"]) {
+      const value = candidate[field];
+      const empty = value == null || value === "" || (Array.isArray(value) && !value.length);
+      const oldEmpty = previous[field] == null || previous[field] === "" || (Array.isArray(previous[field]) && !previous[field].length);
+      if (!empty && (oldEmpty || (Array.isArray(value) && value.length > (previous[field] || []).length))) previous[field] = value;
+    }
   };
   const tablePattern = /<table\b[^>]*>([\s\S]*?)<\/table>/gi;
   let table;
@@ -1866,6 +1939,8 @@ function isbnArgentinaExtractCandidates(html, searchUrl) {
     const links=isbnArgentinaCellLinks(html,searchUrl);
     add(isbnArgentinaCandidate(title,author,(isbnText.match(/(?:97[89](?:[\s-]?\d){10}|\d{9}[\s-]?[\dX])/gi)||[]),publisher,year,links[0]?.url||"",searchUrl));
   }
+  const paragraphItems = isbnArgentinaParagraphCandidates(html, searchUrl, query);
+  for (const item of paragraphItems) add(item);
   if (!found.length) {
     const title=melosHtmlText((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i)||html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"");
     const plain=melosHtmlText(html);
@@ -1898,15 +1973,49 @@ async function lookupIsbnArgentina(request, env, headers) {
       failures.push(host+" HTTP "+response.status);
     } catch(error){failures.push(host+": "+String(error?.message||error).slice(0,140));}
   }
-  if(!upstream)return jsonReply({
-    error:"ISBN Argentina no respondió desde el gateway.",code:"isbn_ar_unavailable",
-    detail:failures.join(" · "),
-    searchUrl:"https://www.isbn.org.ar/weblib/index.php?textobu="+encodeURIComponent(query)
-  },502,headers);
-  const html=await upstream.text();
+  const officialUrl="https://www.isbn.org.ar/weblib/index.php?textobu="+encodeURIComponent(query);
+  let html="",finalUrl=searchUrl||officialUrl,transport="official";
+  if(upstream){
+    html=await upstream.text();
+  }else{
+    const proxyUrl=new URL("https://www-isbn-org-ar.translate.goog/weblib/index.php");
+    proxyUrl.searchParams.set("textobu",query);
+    proxyUrl.searchParams.set("_x_tr_sl","auto");
+    proxyUrl.searchParams.set("_x_tr_tl","en");
+    proxyUrl.searchParams.set("_x_tr_hl","en");
+    try{
+      const proxyResponse=await fetch(proxyUrl.toString(),{
+        headers:{Accept:"text/html,application/xhtml+xml","Accept-Language":"en-US,en;q=0.9",
+          "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36"},
+        redirect:"follow",signal:AbortSignal.timeout(20000)
+      });
+      html=await proxyResponse.text();
+      if(!proxyResponse.ok)throw new Error("Google Translate HTTP "+proxyResponse.status);
+      if(/unusual traffic|g-recaptcha|captcha-form|recaptcha\/enterprise/i.test(html)){
+        throw new Error("Google Translate solicitó una verificación CAPTCHA al intermediario.");
+      }
+      html=isbnArgentinaDecodeProxyHtml(html);
+      finalUrl=officialUrl;
+      transport="Google Translate mirror";
+    }catch(error){
+      failures.push("intermediario: "+String(error?.message||error).slice(0,180));
+      return jsonReply({
+        error:"ISBN Argentina no pudo consultarse desde el gateway ni desde el intermediario.",
+        code:"isbn_ar_unavailable",detail:failures.join(" · "),searchUrl:officialUrl
+      },502,headers);
+    }
+  }
   if(html.length>5*1024*1024)return jsonReply({error:"ISBN Argentina returned an oversized result page."},502,headers);
-  const finalUrl=upstream.url||searchUrl,items=isbnArgentinaExtractCandidates(html,finalUrl);
-  return jsonReply({match:items.length>0,items,query,searchUrl:finalUrl,
+  const items=isbnArgentinaExtractCandidates(html,finalUrl,query);
+  if(!items.length){
+    const plain=melosHtmlText(html);
+    const saysNone=/mostrando\s+0\s+resultados?|no se encontraron? resultados?|sin resultados/i.test(plain);
+    if(!saysNone)return jsonReply({
+      error:"ISBN Argentina respondió, pero el gateway no pudo interpretar el formato del registro.",
+      code:"isbn_ar_parse_failed",transport,detail:plain.slice(0,260),searchUrl:officialUrl
+    },502,headers);
+  }
+  return jsonReply({match:items.length>0,items,query,searchUrl:officialUrl,transport,
     pageTitle:melosHtmlText((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"")},200,headers);
 }
 
