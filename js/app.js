@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-identifiers-era-v6';
+const APP_BUILD='20261128-identifiers-era-v7';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -33,9 +33,7 @@ async function checkForNewBuild(){
   if(attempted===remoteBuild)return;
   if(uploadInProgress||metadataInProgress||thumbnailBatchRunning)return;
   try{sessionStorage.setItem(BUILD_ATTEMPT_KEY,remoteBuild)}catch{return}
-  const target=new URL(location.href);
-  target.searchParams.set('refresh',String(Date.now()));
-  location.replace(target.toString());
+  window.location.reload();
  }catch(error){console.debug('No se pudo consultar la versión nueva:',error?.message||error)}
  finally{buildCheckRunning=false}
 }
