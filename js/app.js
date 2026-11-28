@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-perlego-catalog-v1';
+const APP_BUILD='20261128-interface-audit-search-v4';
 let buildCheckRunning=false;
 async function checkForNewBuild(){
  if(buildCheckRunning||!navigator.onLine)return;
