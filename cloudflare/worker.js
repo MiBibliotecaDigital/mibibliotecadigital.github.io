@@ -1185,7 +1185,7 @@ function ricordiExtractProduct(html, productUrl, expectedCode) {
     }
     return "";
   };
-  const title = read(["(?:Image\s+)?Nome", "Título", "Titulo"]) || melosHtmlText((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
+  const title = read(["(?:Image\\s+)?Nome", "Título", "Titulo"]) || melosHtmlText((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "");
   const code = read(["Código", "Codigo", "Cod"]);
   const publisher = read(["Editora", "Editorial", "Publisher"]);
   const author = read(["AUTOR\\/ARTISTA", "Autor", "Artista", "Compositor"]);
