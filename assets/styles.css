@@ -414,3 +414,266 @@ header b{white-space:nowrap}
  .book-author{font-size:10px!important}
  .catalog-controls label,.catalog-controls>.tag-filter-control{flex-basis:100%}
 }
+
+
+/* Final GUI consistency pass: accessible light/dark controls and modal stacking. */
+:root{
+ --control-height:38px;
+}
+button, a, input, select, textarea{accent-color:#477f78}
+button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid #5b9b92;
+ outline-offset:2px;
+}
+#search,
+.catalog-controls select,
+.catalog-controls .tag-filter-trigger,
+.books-admin-controls input,
+.books-admin-controls select{
+ height:var(--control-height);
+ min-height:var(--control-height);
+ border-radius:8px;
+}
+#search{padding:0 12px;border:1px solid var(--l);background:var(--surface);color:var(--text)}
+#search::placeholder{color:var(--m);opacity:1}
+.catalog-controls select{padding:0 11px;font-size:12px}
+.theme-toggle,.login-theme-toggle,.primary,.secondary,.pdf-tools button,.danger-button{
+ min-height:var(--control-height);
+ height:var(--control-height);
+ padding:0 13px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ line-height:1.2;
+ border-radius:8px;
+}
+.primary{border:1px solid var(--n)}
+.secondary{border:1px solid var(--l)}
+.small-action,.danger-button.small-action{
+ min-height:30px;
+ height:30px;
+ padding:0 9px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ line-height:1.15;
+}
+.tags-toggle,.book-perlego .tags-toggle{
+ min-height:28px;
+ height:28px;
+ padding:0 8px;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+}
+.book-favorite{
+ width:32px;
+ height:32px;
+ min-height:32px;
+}
+.book-title-button{min-height:0}
+.modal-bg{
+ z-index:10000;
+ isolation:isolate;
+}
+.modal-bg .modal{
+ position:relative;
+ z-index:10001;
+}
+.pdf-modal{z-index:10002}
+.toast{z-index:11000}
+:root[data-theme="dark"]{
+ --control-height:38px;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #app{
+ background:var(--page);
+ color:var(--text);
+}
+:root[data-theme="dark"] button{color:var(--text)}
+:root[data-theme="dark"] .primary{
+ background:#397c73!important;
+ color:#ffffff!important;
+ border-color:#5ca69b!important;
+}
+:root[data-theme="dark"] .primary:hover{background:#468d83!important}
+:root[data-theme="dark"] .primary:disabled{background:#344b4e!important;color:#aebcc4!important;border-color:#455b60!important}
+:root[data-theme="dark"] .secondary,
+:root[data-theme="dark"] .small-action,
+:root[data-theme="dark"] .danger-button,
+:root[data-theme="dark"] .pdf-tools button{
+ background:#2a3948!important;
+ color:#e5edf4!important;
+ border:1px solid #506276!important;
+}
+:root[data-theme="dark"] .secondary:hover,
+:root[data-theme="dark"] .small-action:hover,
+:root[data-theme="dark"] .pdf-tools button:hover{background:#35495a!important}
+:root[data-theme="dark"] .secondary:disabled,
+:root[data-theme="dark"] .small-action:disabled,
+:root[data-theme="dark"] .pdf-tools button:disabled{
+ opacity:.48;
+ color:#aeb8c3!important;
+}
+:root[data-theme="dark"] .danger,
+:root[data-theme="dark"] .small-action.danger,
+:root[data-theme="dark"] .danger-button{
+ background:#542f37!important;
+ color:#ffe1e3!important;
+ border-color:#88515b!important;
+}
+:root[data-theme="dark"] .danger:hover,
+:root[data-theme="dark"] .small-action.danger:hover,
+:root[data-theme="dark"] .danger-button:hover{background:#693943!important}
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .login-theme-toggle,
+:root[data-theme="dark"] .tag-filter-trigger,
+:root[data-theme="dark"] #search{
+ background:#253342!important;
+ color:#e5edf4!important;
+ border-color:#526476!important;
+}
+:root[data-theme="dark"] #search::placeholder{color:#aebdca}
+:root[data-theme="dark"] .tag-filter-trigger:hover,
+:root[data-theme="dark"] .theme-toggle:hover{background:#324457!important}
+:root[data-theme="dark"] .tag-filter-trigger,
+:root[data-theme="dark"] .catalog-controls select,
+:root[data-theme="dark"] .books-admin-controls input,
+:root[data-theme="dark"] .books-admin-controls select,
+:root[data-theme="dark"] .login-side input,
+:root[data-theme="dark"] .modal input,
+:root[data-theme="dark"] .modal select,
+:root[data-theme="dark"] .modal textarea,
+:root[data-theme="dark"] .account-panel input,
+:root[data-theme="dark"] .user-modal input,
+:root[data-theme="dark"] .user-modal select{
+ background:#253342!important;
+ color:#e5edf4!important;
+ border-color:#526476!important;
+}
+:root[data-theme="dark"] .tag-filter-menu{
+ background:#1c2835!important;
+ color:#e5edf4!important;
+ border-color:#526476!important;
+}
+:root[data-theme="dark"] .tag-filter-menu-head,
+:root[data-theme="dark"] .tag-filter-menu-head strong{color:#e5edf4}
+:root[data-theme="dark"] .tag-filter-menu-head button,
+:root[data-theme="dark"] .shelf-heading button,
+:root[data-theme="dark"] .collection-open{color:#9dc6c1!important}
+:root[data-theme="dark"] .demo-strip{
+ background:#3b3326!important;
+ color:#f4dcae!important;
+ border-bottom:1px solid #68573a;
+}
+:root[data-theme="dark"] .pending-tag{
+ background:#4a3d2b!important;
+ color:#f3d6a2!important;
+ border:1px solid #77613f;
+}
+:root[data-theme="dark"] .published-tag{
+ background:#24483e!important;
+ color:#bce8d7!important;
+ border-color:#397560!important;
+}
+:root[data-theme="dark"] .duplicate-warning{
+ background:#493923!important;
+ color:#f6d59e!important;
+ border:1px solid #765d32;
+}
+:root[data-theme="dark"] .upload-result-success{
+ background:#1e4037!important;
+ color:#c1ebd9!important;
+ border-color:#397a65!important;
+}
+:root[data-theme="dark"] .upload-result-error{
+ background:#482b31!important;
+ color:#ffdbdf!important;
+ border-color:#88515c!important;
+}
+:root[data-theme="dark"] .upload-result-skipped{
+ background:#463a28!important;
+ color:#f2dba9!important;
+ border-color:#80683e!important;
+}
+:root[data-theme="dark"] .upload-error{color:#ffb9c0!important}
+:root[data-theme="dark"] .upload-note,
+:root[data-theme="dark"] .upload-drop,
+:root[data-theme="dark"] .upload-file-row,
+:root[data-theme="dark"] .upload-result,
+:root[data-theme="dark"] .metadata-queue-status,
+:root[data-theme="dark"] .bulk-selection-bar{
+ background:#243342!important;
+ color:#e2eaf1!important;
+ border-color:#45596c!important;
+}
+:root[data-theme="dark"] .upload-drop span,
+:root[data-theme="dark"] .upload-file-row small,
+:root[data-theme="dark"] .upload-result-status,
+:root[data-theme="dark"] .pdf-status,
+:root[data-theme="dark"] .metadata-help span{color:#bac7d2!important}
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] .demo-box{
+ background:#453b2c!important;
+ color:#f7dfb0!important;
+ border:1px solid #716044;
+}
+:root[data-theme="dark"] .book-tags span{
+ background:#314451!important;
+ color:#c7e0df!important;
+}
+:root[data-theme="dark"] .book-favorite{
+ background:#f0f4f6!important;
+ color:#24384a!important;
+ border:1px solid #d0dce2!important;
+}
+:root[data-theme="dark"] .book-perlego .cover.cover-thumbnail,
+:root[data-theme="dark"] .book-perlego .cover-image{background:#263644}
+:root[data-theme="dark"] .book-cover-open{background:#17243bef;color:#fff}
+:root[data-theme="dark"] .pdf-tools .pdf-download{
+ background:#397c73!important;
+ color:#fff!important;
+ border:1px solid #5ca69b;
+}
+:root[data-theme="dark"] .pdf-native-wrap,
+:root[data-theme="dark"] .pdf-scroll{background:#253443}
+:root[data-theme="dark"] .pdf-status{color:#b7c5d2}
+:root[data-theme="dark"] .modal-bg{background:#050a10e8}
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .pdf-modal,
+:root[data-theme="dark"] .metadata-modal,
+:root[data-theme="dark"] .user-modal{
+ background:#1c2835!important;
+ color:#e4ebf2!important;
+ border:1px solid #46596b;
+}
+:root[data-theme="dark"] .modal header{background:transparent;color:#e4ebf2;border-color:#3a4a5b}
+:root[data-theme="dark"] .modal header button{
+ background:#2a3948!important;
+ color:#e5edf4!important;
+ border:1px solid #506276!important;
+ border-radius:8px;
+ min-height:34px;
+}
+:root[data-theme="dark"] .modal a{color:#9dc6c1}
+:root[data-theme="dark"] table,
+:root[data-theme="dark"] td,
+:root[data-theme="dark"] th{color:#e4ebf2;border-color:#3a4a5b}
+:root[data-theme="dark"] .row-category,
+:root[data-theme="dark"] .row-meta-detail,
+:root[data-theme="dark"] .row-author,
+:root[data-theme="dark"] .muted{color:#aebdca!important}
+:root[data-theme="dark"] .toast{
+ background:#293f51!important;
+ color:#fff!important;
+ border:1px solid #59778c;
+}
+:root[data-theme="dark"] .collection-tile:hover{background:#263746!important;border-color:#547c7a}
+:root[data-theme="dark"] .upload-drop.dragging{background:#26453f!important;border-color:#62a79a}
+@media(max-width:700px){
+ #search,.catalog-controls select,.catalog-controls .tag-filter-trigger{width:100%}
+ .theme-toggle{flex:0 0 auto}
+ .modal-bg{padding:10px}
+}
