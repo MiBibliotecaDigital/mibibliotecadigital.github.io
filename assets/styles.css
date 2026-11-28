@@ -677,3 +677,43 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .theme-toggle{flex:0 0 auto}
  .modal-bg{padding:10px}
 }
+/* Manual ISBN catalog lookup inside the bibliographic editor. */
+.isbn-lookup-panel{
+ grid-column:1/-1;
+ display:grid;
+ gap:8px;
+ padding:12px;
+ border:1px solid var(--l);
+ border-radius:9px;
+ background:var(--panel,#f8fafb);
+}
+.isbn-lookup-panel>small,
+#manual-isbn-status,
+.isbn-lookup-result small,
+.isbn-lookup-result-count,
+.isbn-lookup-empty{
+ color:var(--m);
+ font-size:11px;
+ line-height:1.45;
+}
+#manual-isbn-search{justify-self:start;padding:9px 13px}
+#manual-isbn-results{display:grid;gap:8px}
+.isbn-lookup-result{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:10px;
+ border:1px solid var(--l);
+ border-radius:8px;
+ background:var(--card,#fff);
+}
+.isbn-lookup-result>div{display:grid;gap:3px;min-width:0}
+.isbn-lookup-result b{font-size:12px;overflow-wrap:anywhere}
+.isbn-lookup-result a{color:var(--accent,#476e69)}
+.isbn-lookup-result .small-action{flex:0 0 auto}
+.isbn-lookup-empty{padding:10px;border-radius:7px;background:var(--soft,#f0f3f4)}
+@media(max-width:700px){
+ .isbn-lookup-result{align-items:stretch;flex-direction:column}
+ .isbn-lookup-result .small-action,#manual-isbn-search{width:100%;text-align:center}
+}
