@@ -1041,7 +1041,7 @@ function metadataNormalizeIdentifier(type,value){
   if(type==='ismn')return metadataValidIsmn(raw)||raw.replace(/[^0-9A-Z]/g,'').toUpperCase();
   if(type==='issn')return metadataValidIssn(raw)||raw.replace(/[^0-9Xx]/g,'').toUpperCase();
   if(type==='doi')return metadataNormalizeDoi(raw);
-  if(type==='publisher_number'){const upper=raw.toUpperCase(),compact=upper.replace(/[^A-Z0-9]/g,'');if(/^(?:BA|MEL)\d+$/.test(compact))return compact;return upper.replace(/\s+/g,' ').replace(/\s*([-./])\s*/g,'$1').trim();}
+  if(type==='publisher_number'){const upper=raw.toUpperCase(),compact=upper.replace(/[^A-Z0-9]/g,'');if(/^(?:BA|MEL|ERA)\d+$/.test(compact))return compact;return upper.replace(/\s+/g,' ').replace(/\s*([-./])\s*/g,'$1').trim();}
   if(type==='iswc')return raw.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(type==='oclc')return raw.replace(/[^0-9]/g,'');
   return raw;
@@ -1067,7 +1067,7 @@ function metadataUniqueIdentifiers(items){
 function metadataExtractPublisherNumbers(pageLines){
   const found=new Map();
   const patterns=[
-    /\b(?:BA\s*[-.]?\s*\d{4,7}(?:[-.]\d{2,3})?|MEL\s*[-.]?\s*\d{3,8})\b/gi,
+    /\b(?:BA\s*[-.]?\s*\d{4,7}(?:[-.]\d{2,3})?|MEL\s*[-.]?\s*\d{3,8}|ERA\s*[-.]?\s*\d{3,8})\b/gi,
     /\b(?:Bestell[- ]?(?:Nr\.?|Nummer)|Verlags[- ]?(?:Nr\.?|Nummer)|Publisher(?:'s)?\s*(?:No\.?|Number)|Plate\s*(?:No\.?|Number)|Plattennummer|Número\s+de\s+plancha|Cat(?:alogue|alog)?\s*(?:No\.?|Number))\s*[:#-]?\s*([A-Z]{1,5}\s*[-.]?\s*\d{3,8}(?:[-.]\d{2,3})?)/gi
   ];
   for(const line of pageLines||[]){
@@ -1145,7 +1145,7 @@ function metadataParseIdentifierInput(value){
       else if(label==='iswc')type='iswc';
       else if(label==='oclc')type='oclc';
       else type='publisher_number';
-    }else if(/^(?:BA\s*[-.]?\s*\d{4,7}|MEL\s*[-.]?\s*\d{3,8})/i.test(line)){type='publisher_number';raw=line}
+    }else if(/^(?:BA\s*[-.]?\s*\d{4,7}|MEL\s*[-.]?\s*\d{3,8}|ERA\s*[-.]?\s*\d{3,8})/i.test(line)){type='publisher_number';raw=line}
     else continue;
     const normalized=metadataNormalizeIdentifier(type,raw);
     if(normalized&&raw)output.push({type,value:raw,normalized,source:'manual',pages:[],occurrences:0,confidence:100});
@@ -1668,6 +1668,36 @@ async function melosLookupPublisherNumber(identifier,trace=[]){
  }].filter(x=>metadataTitleUsable(x.title));
 }
 
+async function ricordiLookupPublisherNumber(identifier,trace=[]){
+ if(identifier?.type!=='publisher_number'||!/^ERA\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||''))return[];
+ const base=(c.pdfGatewayUrl||'').replace(/\/+$/,'');
+ if(!base)throw new Error('Falta configurar el gateway de catálogo.');
+ const {data:{session}}=await db.auth.getSession();
+ if(!session?.access_token)throw new Error('Sesión vencida.');
+ const endpoint=new URL(base+'/catalog/ricordi');
+ endpoint.searchParams.set('code',String(identifier.value).replace(/[^A-Z0-9]/gi,'').toUpperCase());
+ const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+session.access_token}});
+ let payload={};try{payload=await response.json()}catch{}
+ if(!response.ok)throw new Error(payload.error||('Gateway Ricordi HTTP '+response.status)+(payload.detail?': '+payload.detail:''));
+ if(!payload.match||!payload.product){
+  trace.push({source:'Ricordi · catálogo oficial',identifier:identifier.value,results:0,note:'No se encontró una ficha con ese código exacto.',url:payload.query||null});
+  return[];
+ }
+ const product=payload.product,normalized=metadataNormalizeIdentifier('publisher_number',identifier.value);
+ if(metadataNormalizeIdentifier('publisher_number',product.code)!==normalized){
+  trace.push({source:'Ricordi · catálogo oficial',identifier:identifier.value,results:0,note:'El código de la ficha no coincide exactamente.'});
+  return[];
+ }
+ const identifiers=[{...identifier,value:product.code,normalized,source:'Ricordi · código exacto verificado',sourceRecord:product.url,pages:identifier.pages||[],occurrences:identifier.occurrences||0,confidence:100}];
+ const authors=metadataMelosPersonNames(product.author||'').map(metadataAuthorClean).filter(metadataAuthorUsable);
+ trace.push({source:'Ricordi · catálogo oficial',identifier:identifier.value,results:1,note:'Código ERA exacto verificado',url:product.url||null});
+ return [{
+  title:metadataTitleClean(product.title||''),authors,isbns:[],identifiers,
+  publisher:product.publisher||'Ricordi Argentina',year:null,description:'',
+  tags:['Música','Partituras'],pageCount:null,source:'Ricordi · catálogo oficial',
+  sourceId:product.url||product.code,sourceUrl:product.url||null,printType:'MUSIC',documentKind:'music_score'
+ }].filter(x=>metadataTitleUsable(x.title));
+}
 async function lookupBibliographicCandidate(contexts,identifiers=[],documentKind='unknown',trace=[]){
  let best=null;
  const seenIsbnLookups=new Set();
@@ -1681,6 +1711,10 @@ async function lookupBibliographicCandidate(contexts,identifiers=[],documentKind
  for(const identifier of orderedIdentifiers){
   if(identifier.type==='publisher_number'){
    let candidates=[];
+   if(/^ERA\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||'')){
+    try{candidates=await ricordiLookupPublisherNumber(identifier,trace)}
+    catch(error){addTrace('Ricordi · catálogo oficial',identifier,[],error);console.info('Ricordi lookup unavailable:',error?.message||error)}
+   }
    if(/^(?:BA|MEL)\s*[-.]?\s*\d{3,8}$/i.test(identifier.value||'')){
     try{candidates=await melosLookupPublisherNumber(identifier,trace)}
     catch(error){addTrace('Melos · catálogo oficial',identifier,[],error);console.info('Melos lookup unavailable:',error?.message||error)}
