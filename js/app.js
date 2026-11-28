@@ -1110,7 +1110,7 @@ function metadataExtractIdentifiers(text,pageLines=[]){
   while((m=oclcRe.exec(source)))add('oclc',m[1]);
   const isbnRe=/\bISBN(?:[-\s]?1[03])?(?:\s*\([^)]{0,30}\))?\s*[:#-]?\s*([0-9Xx][0-9Xx\s-]{8,24})/ig;
   while((m=isbnRe.exec(source))){const v=metadataValidIsbn(m[1]);if(v)add('isbn',v)}
-  const eanRe=/\b(?:EAN(?:-13)?|GTIN(?:-13)?)\s*[:#-]?\s*((?:97[89][\s-]?\d){10})\b/ig;
+  const eanRe=/\b(?:EAN(?:-13)?|GTIN(?:-13)?)\s*[:#-]?\s*(97[89](?:[\s-]?\d){10})\b/ig;
   while((m=eanRe.exec(source))){const v=metadataValidIsbn(m[1]);if(v)add('isbn',v)}
   for(const item of source.match(/\b(?:97[89](?:[\s-]?\d){10}|(?:\d[\s-]?){9}[\dXx])\b/g)||[]){const v=metadataValidIsbn(item);if(v)add('isbn',v)}
   return metadataUniqueIdentifiers([...found,...metadataExtractPublisherNumbers(pageLines)]);
