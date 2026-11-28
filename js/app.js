@@ -1226,7 +1226,9 @@ function metadataParseFilename(filename){
  }
  // Common library filename convention: "Title (Author)".
  const suffix=raw.match(/^(.*?)\s+\(([^()]{2,100})\)$/);
- if(suffix&&metadataNameLike(suffix[2])&&metadataAuthorUsable(suffix[2])){
+ const suffixKey=suffix?metadataTextKey(suffix[2]):'';
+ const nonAuthorSuffix=/^(?:spanish|english|french|german|italian|portuguese|russian|japanese|chinese|digital|print|ebook|e book|pdf|scan|scanned|nodrm|no drm|second edition|third edition|first edition|revised edition|special edition|student edition|international edition|spanish edition|english edition|french edition|german edition|italian edition|portuguese edition|digital edition|ebook edition)$/;
+ if(suffix&&!nonAuthorSuffix.test(suffixKey)&&metadataNameLike(suffix[2])&&metadataAuthorUsable(suffix[2])){
   title=metadataTitleClean(suffix[1]);
   authors=[metadataAuthorClean(suffix[2])];
   if(metadataTitleUsable(title))return{raw,title,authors};
