@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261128-interface-audit-search-v4';
+const APP_BUILD='20261128-interface-audit-search-v5';
 let buildCheckRunning=false;
 async function checkForNewBuild(){
  if(buildCheckRunning||!navigator.onLine)return;
@@ -13,12 +13,31 @@ async function checkForNewBuild(){
   const response=await fetch('version.json?check='+Date.now(),{cache:'no-store',headers:{Accept:'application/json'}});
   if(!response.ok)return;
   const remote=await response.json();
-  if(!remote?.build||remote.build===APP_BUILD)return;
+  const remoteBuild=String(remote?.build||'');
+  if(!remoteBuild)return;
+  const currentUrl=new URL(location.href);
+  const requestedBuild=currentUrl.searchParams.get('mbd-build');
+  if(remoteBuild===APP_BUILD){
+   if(currentUrl.searchParams.has('mbd-build')||currentUrl.searchParams.has('refresh')){
+    currentUrl.searchParams.delete('mbd-build');
+    currentUrl.searchParams.delete('refresh');
+    history.replaceState(null,'',currentUrl.toString());
+   }
+   return;
+  }
+  // The same remote build has already triggered a reload. Keep the marker
+  // so stale cached app.js cannot cause an endless redirect loop.
+  if(requestedBuild===remoteBuild){
+   if(currentUrl.searchParams.has('refresh')){
+    currentUrl.searchParams.delete('refresh');
+    history.replaceState(null,'',currentUrl.toString());
+   }
+   return;
+  }
   if(uploadInProgress||metadataInProgress||thumbnailBatchRunning)return;
-  const target=new URL(location.href);
-  target.searchParams.set('mbd-build',String(remote.build));
-  target.searchParams.set('refresh',String(Date.now()));
-  location.replace(target.toString());
+  currentUrl.searchParams.set('mbd-build',remoteBuild);
+  currentUrl.searchParams.set('refresh',String(Date.now()));
+  location.replace(currentUrl.toString());
  }catch(error){console.debug('No se pudo consultar la versión nueva:',error?.message||error)}
  finally{buildCheckRunning=false}
 }
