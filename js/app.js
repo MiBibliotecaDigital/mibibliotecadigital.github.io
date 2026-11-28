@@ -1108,8 +1108,10 @@ function metadataExtractIdentifiers(text,pageLines=[]){
   while((m=iswcRe.exec(source)))add('iswc',m[1]);
   const oclcRe=/\bOCLC(?:\s*(?:No\.?|number))?\s*[:#]?\s*(\d{5,12})\b/ig;
   while((m=oclcRe.exec(source)))add('oclc',m[1]);
-  const isbnRe=/\bISBN(?:-1[03])?\s*[:#-]?\s*([0-9Xx][0-9Xx\s-]{8,24})/ig;
+  const isbnRe=/\bISBN(?:[-\s]?1[03])?(?:\s*\([^)]{0,30}\))?\s*[:#-]?\s*([0-9Xx][0-9Xx\s-]{8,24})/ig;
   while((m=isbnRe.exec(source))){const v=metadataValidIsbn(m[1]);if(v)add('isbn',v)}
+  const eanRe=/\b(?:EAN(?:-13)?|GTIN(?:-13)?)\s*[:#-]?\s*((?:97[89][\s-]?\d){10})\b/ig;
+  while((m=eanRe.exec(source))){const v=metadataValidIsbn(m[1]);if(v)add('isbn',v)}
   for(const item of source.match(/\b(?:97[89](?:[\s-]?\d){10}|(?:\d[\s-]?){9}[\dXx])\b/g)||[]){const v=metadataValidIsbn(item);if(v)add('isbn',v)}
   return metadataUniqueIdentifiers([...found,...metadataExtractPublisherNumbers(pageLines)]);
 }
@@ -1127,9 +1129,9 @@ function metadataExtractRepeatedLines(pageLines){
 }
 function metadataSamplePages(total){
   const count=Math.max(0,Number(total)||0);if(!count)return[];
-  const pages=new Set();
-  for(let p=1;p<=Math.min(10,count);p++)pages.add(p);
-  for(let p=Math.max(1,count-9);p<=count;p++)pages.add(p);
+  const sampleCount=Math.min(18,count),pages=new Set();
+  if(sampleCount===1)return[1];
+  for(let i=0;i<sampleCount;i++)pages.add(Math.min(count,Math.max(1,Math.round(1+i*(count-1)/(sampleCount-1)))));
   return [...pages].sort((a,b)=>a-b);
 }
 function metadataParseIdentifierInput(value){
