@@ -1155,6 +1155,110 @@ async function processMissingCoverThumbnails(env, maxPerRun = 1) {
 
 }
 
+function ricordiProductLinks(html) {
+  const links = [], seen = new Set();
+  const pattern = /\b(?:href|data-href)\s*=\s*(["'])(.*?)\1/gi;
+  let match;
+  while ((match = pattern.exec(html))) {
+    let url;
+    try { url = new URL(decodeMelosHtml(match[2]), "https://ricordi.com.br"); } catch { continue; }
+    if (!/^(?:www\.)?ricordi\.com\.br$/i.test(url.hostname) || !/^\/produtos_detalhes\.asp$/i.test(url.pathname)) continue;
+    if (!url.searchParams.has("shw_ukey")) continue;
+    url.hash = "";
+    const canonical = "https://ricordi.com.br" + url.pathname + url.search;
+    if (!seen.has(canonical)) { seen.add(canonical); links.push(canonical); }
+    if (links.length >= 15) break;
+  }
+  return links;
+}
+
+function ricordiExtractProduct(html, productUrl, expectedCode) {
+  const text = melosHtmlText(html);
+  const lines = text.split("\n").map(line => line.trim()).filter(Boolean);
+  const read = (labels) => {
+    for (const line of lines) {
+      for (const label of labels) {
+        const pattern = new RegExp("(?:^|\\s)" + label + "\\s*:\\s*(.+)$", "i");
+        const match = line.match(pattern);
+        if (match && match[1]) return match[1].trim();
+      }
+    }
+    return "";
+  };
+  const title = read(["(?:Image\\s+)?Nome", "Título", "Titulo"]) || melosHtmlText((html.match(/<h1\\b[^>]*>([\\s\\S]*?)<\\/h1>/i) || [])[1] || "");
+  const code = read(["Código", "Codigo", "Cod"]);
+  const publisher = read(["Editora", "Editorial", "Publisher"]);
+  const author = read(["AUTOR\\/ARTISTA", "Autor", "Artista", "Compositor"]);
+  if (normalizeMelosCode(code) !== expectedCode) return null;
+  if (!title || title.length < 3) return null;
+  return { title: title.slice(0, 300), author: author.slice(0, 300), code, publisher: publisher.slice(0, 200) || "Ricordi Argentina", url: productUrl };
+}
+
+async function lookupRicordiProduct(request, env, headers) {
+  const auth = await requireAdmin(request, env, headers);
+  if (auth.response) return auth.response;
+  const url = new URL(request.url);
+  const suppliedCode = String(url.searchParams.get("code") || "").trim().toUpperCase();
+  const normalized = normalizeMelosCode(suppliedCode);
+  if (!/^ERA\\d{3,8}$/.test(normalized)) {
+    return jsonReply({ error: "Invalid Ricordi product code. An ERA code is required." }, 400, headers);
+  }
+  const searches = ["ERA " + normalized.slice(3), normalized];
+  let searchUrl = null, productUrls = [], lastSearchStatus = 0;
+  for (const query of searches) {
+    const candidateUrl = new URL("https://ricordi.com.br/busca_codigo.asp");
+    candidateUrl.searchParams.set("palavrachave", query);
+    candidateUrl.searchParams.set("x", "16");
+    candidateUrl.searchParams.set("y", "6");
+    let searchResponse;
+    try {
+      searchResponse = await fetch(candidateUrl.toString(), {
+        headers: {
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "pt-BR,es-AR,es;q=0.9,en;q=0.6",
+          "User-Agent": "Mozilla/5.0 (compatible; MiBibliotecaDigital/1.0; +https://mibibliotecadigital.github.io/)"
+        },
+        signal: AbortSignal.timeout(12000)
+      });
+    } catch (error) {
+      console.error("Ricordi code search failed", error);
+      return jsonReply({ error: "Ricordi search request failed.", detail: String(error?.message || error).slice(0, 240), query: candidateUrl.toString() }, 502, headers);
+    }
+    if (!searchResponse.ok) {
+      lastSearchStatus = searchResponse.status;
+      continue;
+    }
+    const searchHtml = await searchResponse.text();
+    if (searchHtml.length > 5 * 1024 * 1024) return jsonReply({ error: "Ricordi search response is too large." }, 502, headers);
+    searchUrl = candidateUrl;
+    productUrls = ricordiProductLinks(searchHtml);
+    if (productUrls.length) break;
+  }
+  const checked = [];
+  for (const productUrl of productUrls.slice(0, 10)) {
+    try {
+      const productResponse = await fetch(productUrl, {
+        headers: {
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "pt-BR,es-AR,es;q=0.9,en;q=0.6",
+          "User-Agent": "Mozilla/5.0 (compatible; MiBibliotecaDigital/1.0; +https://mibibliotecadigital.github.io/)",
+          Referer: searchUrl?.toString() || "https://ricordi.com.br/"
+        },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!productResponse.ok) { checked.push({ url: productUrl, status: productResponse.status }); continue; }
+      const html = await productResponse.text();
+      if (html.length > 5 * 1024 * 1024) continue;
+      const product = ricordiExtractProduct(html, productUrl, normalized);
+      if (product) return jsonReply({ match: true, query: searchUrl?.toString() || null, checked: checked.length + 1, product }, 200, headers);
+      checked.push({ url: productUrl, status: "code-mismatch-or-incomplete" });
+    } catch (error) {
+      checked.push({ url: productUrl, status: String(error?.message || error).slice(0, 160) });
+    }
+  }
+  return jsonReply({ match: false, code: suppliedCode, query: searchUrl?.toString() || "https://ricordi.com.br/busca_codigo.asp", upstreamStatus: lastSearchStatus || null, productCandidates: productUrls.length, checked: checked.slice(0, 10) }, 200, headers);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const appOrigin = env.APP_ORIGIN || APP_ORIGIN_FALLBACK;
@@ -1196,6 +1300,7 @@ export default {
     if (pathname === "/catalog/google-books" && request.method === "GET") return lookupGoogleBooks(request, env, headers);
     if (pathname === "/catalog/isbnlab" && request.method === "GET") return lookupIsbnLabBook(request, env, headers);
     if (pathname === "/catalog/melos" && request.method === "GET") return lookupMelosProduct(request, env, headers);
+    if (pathname === "/catalog/ricordi" && request.method === "GET") return lookupRicordiProduct(request, env, headers);
     if (pathname === "/upload/start" && request.method === "POST") return uploadStart(request, env, headers);
     if (pathname === "/upload/part" && request.method === "PUT") return uploadPart(request, env, headers);
     if (pathname === "/upload/complete" && request.method === "POST") return uploadComplete(request, env, headers, ctx);
