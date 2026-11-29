@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261129-google-session-fallback-v26';
+const APP_BUILD='20261129-google-lookup-no-popup-v27';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -597,16 +597,6 @@ function editDocumentMetadata(id){
   manualIsbnInput.value=queryIsbn;
   manualIsbnButton.disabled=true;
   const googleSearchUrl='https://www.google.com/search?hl=es&tbo=p&tbm=bks&q=isbn:'+encodeURIComponent(queryIsbn);
-  let googleSessionTab=null,googleFallbackNeeded=false,googleFallbackOpened=false;
-  // Reserve a tab synchronously during the user's click. Navigate it only if Google
-  // rate-limits the gateway request, so the top-level request uses the browser session.
-  try{googleSessionTab=window.open('about:blank','_blank')}catch{}
-  if(googleSessionTab){
-   try{
-    googleSessionTab.document.title='Mi Biblioteca Digital · Búsqueda Google';
-    if(googleSessionTab.document.body)googleSessionTab.document.body.textContent='Esta pestaña se utilizará si Google limita la consulta automática.';
-   }catch{}
-  }
   manualIsbnResults.innerHTML='';
   manualIsbnStatus.textContent='Consultando ISBNLab, Open Library, Google Search e ISBN Argentina…';
   try{
@@ -638,13 +628,6 @@ function editDocumentMetadata(id){
     }catch(error){
      const detail=String(error?.message||error||'error').slice(0,180);
      let displayDetail=source.name==='Google Search'?detail.replace(/^Google Search\s+/,''):detail;
-     if(source.name==='Google Search'&&/\bHTTP 429\b/.test(detail)){
-      googleFallbackNeeded=true;
-      if(googleSessionTab&&!googleSessionTab.closed){
-       try{googleSessionTab.location.replace(googleSearchUrl);googleFallbackOpened=true}catch{}
-      }
-      displayDetail+=' · '+(googleFallbackOpened?'búsqueda abierta en una pestaña de tu navegador':'abrí el enlace para buscar desde tu navegador');
-     }
      sourceStatus.push(source.name+': '+displayDetail);
      unavailable.push(source.name);
     }
@@ -672,18 +655,10 @@ function editDocumentMetadata(id){
     const emptyMessage=unavailable.length
      ?'No se pudo confirmar si existe una ficha para este ISBN porque no respondieron correctamente estas fuentes: '+unavailable.join(', ')+'. Un error de conexión no significa que el ISBN no exista.'
      :'Ninguna fuente devolvió una ficha para este ISBN. El número es formalmente válido, pero no se encontró un registro bibliográfico.';
-    const googleSessionNote=googleFallbackNeeded
-     ?'<p class="muted">La búsqueda se abrió (o quedó disponible para abrir) en tu navegador, usando tu sesión habitual de Google. La ficha de esa pestaña no se importa automáticamente: podés copiar sus datos a los campos del formulario.</p>'
-     :'';
-    const googleLinkLabel=googleFallbackNeeded?'Abrir búsqueda en Google desde mi navegador ↗':'Buscar este ISBN en Google ↗';
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div>'+googleSessionNote+'<small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la búsqueda oficial de ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">'+googleLinkLabel+'</a></small>';
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div>'+ '<small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la búsqueda oficial de ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>';
    }else{
     const agencyUrl='https://www.isbn.org.ar/web/busqueda-simple.html';
-    const googleSessionNote=googleFallbackNeeded
-     ?'<p class="muted">La búsqueda se abrió (o quedó disponible para abrir) en tu navegador, usando tu sesión habitual de Google. La ficha de esa pestaña no se importa automáticamente: podés copiar sus datos a los campos del formulario.</p>'
-     :'';
-    const googleLinkLabel=googleFallbackNeeded?'Abrir búsqueda en Google desde mi navegador ↗':'Buscar este ISBN en Google ↗';
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div>'+googleSessionNote+'<small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la búsqueda oficial de ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">'+googleLinkLabel+'</a></small>'+ranked.slice(0,8).map((item,index)=>{
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div>'+ '<small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la búsqueda oficial de ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>'+ranked.slice(0,8).map((item,index)=>{
      const candidate=item.candidate;
      const identifiers=(candidate.isbns||[]).slice(0,5).join(' · ');
      const link=candidate.sourceUrl&&/^https?:\/\//i.test(candidate.sourceUrl)?'<a href="'+esc(candidate.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir registro ↗</a>':'';
@@ -698,9 +673,6 @@ function editDocumentMetadata(id){
    manualIsbnResults.innerHTML='';
    console.warn('Manual ISBN lookup failed:',error);
   }finally{
-  if(googleSessionTab&&!googleFallbackOpened&&!googleSessionTab.closed){
-   try{googleSessionTab.close()}catch{}
-  }
   manualIsbnButton.disabled=false
  }
  };
