@@ -1986,7 +1986,7 @@ async function lookupIsbnArgentina(request, env, headers) {
   }
 
   if (!upstream) {
-    const upstreamStatus = failures.some(value => /HTTP 526\\b/.test(value)) ? 526 : null;
+    const upstreamStatus = failures.some(value => /HTTP 526\b/.test(value)) ? 526 : null;
     const tlsOriginError = upstreamStatus === 526;
     return jsonReply({
       error: tlsOriginError
@@ -2007,7 +2007,7 @@ async function lookupIsbnArgentina(request, env, headers) {
   const items = isbnArgentinaExtractCandidates(html, searchUrl, query);
   if (!items.length) {
     const plain = melosHtmlText(html);
-    const saysNone = /mostrando\\s+0\\s+resultados?|no se encontraron? resultados?|sin resultados/i.test(plain);
+    const saysNone = /mostrando\s+0\s+resultados?|no se encontraron? resultados?|sin resultados/i.test(plain);
     if (!saysNone) {
       return jsonReply({
         error: "ISBN Argentina respondió, pero el gateway no pudo interpretar el formato del registro.",
@@ -2024,7 +2024,7 @@ async function lookupIsbnArgentina(request, env, headers) {
     query,
     searchUrl: officialUrl,
     transport: "official",
-    pageTitle: melosHtmlText((html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || "")
+    pageTitle: melosHtmlText((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "")
   }, 200, headers);
 }
 
