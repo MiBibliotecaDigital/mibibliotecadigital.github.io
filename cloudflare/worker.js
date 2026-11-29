@@ -1708,13 +1708,21 @@ async function lookupGoogleBooks(request, env, headers) {
     return jsonReply({ error: "An ISBN or title is required.", code: "missing_query" }, 400, headers);
   }
 
-  // Keep the exact agreed Google web-search URL: only the ISBN query changes.
-  const searchUrl = new URL("https://www.google.es/search");
-  searchUrl.searchParams.set("q", query);
+  // Agreed books-search URL; for ISBN lookups, only the ISBN value changes.
+  const searchUrl = isbn
+    ? "https://www.google.com/search?hl=es&tbo=p&tbm=bks&q=isbn:" + encodeURIComponent(isbn)
+    : (() => {
+        const target = new URL("https://www.google.com/search");
+        target.searchParams.set("hl", "es");
+        target.searchParams.set("tbo", "p");
+        target.searchParams.set("tbm", "bks");
+        target.searchParams.set("q", query);
+        return target.toString();
+      })();
 
   let searchResponse;
   try {
-    searchResponse = await fetch(searchUrl.toString(), {
+    searchResponse = await fetch(searchUrl, {
       headers: {
         Accept: "text/html,application/xhtml+xml",
         "Accept-Language": "es-AR,es;q=0.9,en;q=0.7",
@@ -1728,7 +1736,7 @@ async function lookupGoogleBooks(request, env, headers) {
       error: "Google web search request failed.",
       code: "google_search_unavailable",
       detail: String(error?.message || error).slice(0, 240),
-      queryUrl: searchUrl.toString()
+      queryUrl: searchUrl
     }, 502, headers);
   }
 
@@ -1749,7 +1757,7 @@ async function lookupGoogleBooks(request, env, headers) {
       code: responseStatus === 429 ? "google_search_rate_limited" : "google_search_unavailable",
       retryAfterSeconds,
       upstreamStatus: responseStatus,
-      queryUrl: searchUrl.toString()
+      queryUrl: searchUrl
     }, responseStatus, headers);
   }
   if (!searchResponse.ok) {
@@ -1757,7 +1765,7 @@ async function lookupGoogleBooks(request, env, headers) {
       error: "Google Search returned HTTP " + searchResponse.status,
       code: "google_search_upstream_error",
       upstreamStatus: searchResponse.status,
-      queryUrl: searchUrl.toString()
+      queryUrl: searchUrl
     }, 502, headers);
   }
 
@@ -1767,7 +1775,7 @@ async function lookupGoogleBooks(request, env, headers) {
       error: "Google Search presentó un desafío anti-automatización. No es un resultado sin coincidencias.",
       code: "google_search_challenge",
       retryAfterSeconds: null,
-      queryUrl: searchUrl.toString()
+      queryUrl: searchUrl
     }, 429, headers);
   }
 
@@ -1793,11 +1801,11 @@ async function lookupGoogleBooks(request, env, headers) {
   if (!candidates.length) {
     const searchText = melosHtmlText(searchHtml).slice(0, 6000);
     const noResults = /no se han encontrado resultados|no results found|did not match any books|no hay resultados/i.test(searchText);
-    if (noResults) return jsonReply({ items: [], totalItems: 0, queryUrl: searchUrl.toString() }, 200, headers);
+    if (noResults) return jsonReply({ items: [], totalItems: 0, queryUrl: searchUrl }, 200, headers);
     return jsonReply({
       error: "Google Search respondió, pero no se pudo extraer una ficha verificable con el ISBN consultado.",
       code: "google_search_unparsed",
-      queryUrl: searchUrl.toString(),
+      queryUrl: searchUrl,
       resultLinksChecked: links.length
     }, 502, headers);
   }
@@ -1805,7 +1813,7 @@ async function lookupGoogleBooks(request, env, headers) {
   return jsonReply({
     items: candidates,
     totalItems: candidates.length,
-    queryUrl: searchUrl.toString(),
+    queryUrl: searchUrl,
     transport: "google_web_search"
   }, 200, headers);
 }
@@ -2258,7 +2266,7 @@ async function lookupMelosProduct(request, env, headers) {
   searchUrl.searchParams.set("s", normalized.toLowerCase());
   let searchResponse;
   try {
-    searchResponse = await fetch(searchUrl.toString(), {
+    searchResponse = await fetch(searchUrl, {
       headers: {
         Accept: "text/html,application/xhtml+xml",
         "Accept-Language": "es-AR,es;q=0.9,en;q=0.6",
@@ -2284,7 +2292,7 @@ async function lookupMelosProduct(request, env, headers) {
           Accept: "text/html,application/xhtml+xml",
           "Accept-Language": "es-AR,es;q=0.9,en;q=0.6",
           "User-Agent": "Mozilla/5.0 (compatible; MiBibliotecaDigital/1.0; +https://mibibliotecadigital.github.io/)",
-          Referer: searchUrl.toString()
+          Referer: searchUrl
         },
         signal: AbortSignal.timeout(10000)
       });
@@ -2296,7 +2304,7 @@ async function lookupMelosProduct(request, env, headers) {
       if (html.length > 5 * 1024 * 1024) continue;
       const product = melosExtractProduct(html, productUrl, normalized);
       if (product) {
-        return jsonReply({ match: true, query: searchUrl.toString(), checked: checked.length + 1, product }, 200, headers);
+        return jsonReply({ match: true, query: searchUrl, checked: checked.length + 1, product }, 200, headers);
       }
       checked.push({ url: productUrl, status: "code-mismatch" });
     } catch (error) {
@@ -2306,7 +2314,7 @@ async function lookupMelosProduct(request, env, headers) {
   return jsonReply({
     match: false,
     code: suppliedCode,
-    query: searchUrl.toString(),
+    query: searchUrl,
     productCandidates: productUrls.length,
     checked: checked.slice(0, 8)
   }, 200, headers);
