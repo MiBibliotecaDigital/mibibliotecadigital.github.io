@@ -1674,6 +1674,14 @@ async function lookupGoogleBooks(request, env, headers) {
   const auth = await requireAdmin(request, env, headers);
   if (auth.response) return auth.response;
 
+  const apiKey = String(env.GOOGLE_BOOKS_API_KEY || "").trim();
+  if (!apiKey) {
+    return jsonReply({
+      error: "Google Books necesita una clave API propia. Configurá el secreto GOOGLE_BOOKS_API_KEY en el Worker.",
+      code: "google_books_api_key_missing"
+    }, 503, headers);
+  }
+
   const url = new URL(request.url);
   const isbn = String(url.searchParams.get("isbn") || "").replace(/[\s-]/g, "").toUpperCase();
   const title = String(url.searchParams.get("title") || "").trim().slice(0, 180);
@@ -1697,6 +1705,8 @@ async function lookupGoogleBooks(request, env, headers) {
   searchUrl.searchParams.set("maxResults", "10");
   searchUrl.searchParams.set("projection", "full");
   searchUrl.searchParams.set("printType", "books");
+  const diagnosticUrl = searchUrl.toString();
+  searchUrl.searchParams.set("key", apiKey);
 
   let response;
   try {
@@ -1714,7 +1724,7 @@ async function lookupGoogleBooks(request, env, headers) {
       error: "Google Books API request failed.",
       code: "google_books_api_unavailable",
       detail: String(error?.message || error).slice(0, 240),
-      queryUrl: searchUrl.toString()
+      queryUrl: diagnosticUrl
     }, 502, headers);
   }
 
@@ -1724,24 +1734,38 @@ async function lookupGoogleBooks(request, env, headers) {
       error: "Google Books API returned an invalid JSON response.",
       code: "google_books_api_invalid_response",
       upstreamStatus: response.status,
-      queryUrl: searchUrl.toString()
+      queryUrl: diagnosticUrl
     }, 502, headers);
   }
 
   if (!response.ok) {
     const apiMessage = String(payload?.error?.message || "").slice(0, 300);
     const reasons = (payload?.error?.errors || []).map(item => String(item?.reason || "")).join(" ");
-    const limited = response.status === 429 ||
-      (response.status === 403 && /quota|rateLimit|userRateLimit|dailyLimit/i.test(reasons + " " + apiMessage));
+    const rateLimited = response.status === 429 ||
+      /userRateLimitExceeded|rateLimitExceeded/i.test(reasons);
+    const dailyQuota = /dailyLimitExceeded|quotaExceeded/i.test(reasons);
+    let retryAfterSeconds = null;
+    if (rateLimited) {
+      const retryHeader = response.headers.get("Retry-After");
+      const numericRetry = Number(retryHeader);
+      const dateRetry = retryHeader && !Number.isFinite(numericRetry) ? Date.parse(retryHeader) : NaN;
+      retryAfterSeconds = Number.isFinite(numericRetry) && numericRetry > 0
+        ? Math.ceil(numericRetry)
+        : Number.isFinite(dateRetry) && dateRetry > Date.now()
+          ? Math.ceil((dateRetry - Date.now()) / 1000)
+          : 30;
+    }
     return jsonReply({
-      error: limited
-        ? "Google Books API quota or rate limit reached."
-        : "Google Books API returned HTTP " + response.status + (apiMessage ? ": " + apiMessage : ""),
-      code: limited ? "google_books_api_rate_limited" : "google_books_api_error",
-      retryAfterSeconds: limited ? Math.max(60, Number(response.headers.get("Retry-After")) || 300) : null,
+      error: dailyQuota
+        ? "Google Books agotó la cuota diaria del proyecto; una espera de unos minutos no lo resolverá."
+        : rateLimited
+          ? "Google Books aplicó un límite temporal de solicitudes."
+          : "Google Books API returned HTTP " + response.status + (apiMessage ? ": " + apiMessage : ""),
+      code: dailyQuota ? "google_books_daily_quota" : rateLimited ? "google_books_api_rate_limited" : "google_books_api_error",
+      retryAfterSeconds,
       upstreamStatus: response.status,
-      queryUrl: searchUrl.toString()
-    }, limited ? 429 : 502, headers);
+      queryUrl: diagnosticUrl
+    }, rateLimited ? 429 : dailyQuota ? 503 : 502, headers);
   }
 
   const items = Array.isArray(payload.items)
@@ -1751,7 +1775,7 @@ async function lookupGoogleBooks(request, env, headers) {
   return jsonReply({
     items,
     totalItems: Number(payload.totalItems) || items.length,
-    queryUrl: searchUrl.toString(),
+    queryUrl: diagnosticUrl,
     transport: "google_books_api"
   }, 200, headers);
 }
