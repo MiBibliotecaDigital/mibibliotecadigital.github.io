@@ -637,8 +637,8 @@ function editDocumentMetadata(id){
      if(items.length)break;
     }catch(error){
      const detail=String(error?.message||error||'error').slice(0,180);
-     let displayDetail=source.name==='Google Search'?detail.replace(/^Google Search\\s+/,''):detail;
-     if(source.name==='Google Search'&&/\\bHTTP 429\\b/.test(detail)){
+     let displayDetail=source.name==='Google Search'?detail.replace(/^Google Search\s+/,''):detail;
+     if(source.name==='Google Search'&&/\bHTTP 429\b/.test(detail)){
       googleFallbackNeeded=true;
       if(googleSessionTab&&!googleSessionTab.closed){
        try{googleSessionTab.location.replace(googleSearchUrl);googleFallbackOpened=true}catch{}
