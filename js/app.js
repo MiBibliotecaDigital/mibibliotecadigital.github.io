@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261129-google-session-fallback-v25';
+const APP_BUILD='20261129-google-session-fallback-v26';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1548,7 +1548,7 @@ async function isbnLabSearch(value) {
 }
 
 const googleBooksCache=new Map();
-let googleBooksRequestChain=Promise.resolve(),googleBooksLastRequest=0,googleBooksBackoffUntil=0;
+let googleBooksRequestChain=Promise.resolve(),googleBooksLastRequest=0,googleBooksBackoffUntil=0,googleBooksBrowserFallbackOnly=false;
 async function googleBooksSearch(context){
  const isbn=metadataValidIsbn(context.isbn||"");
  const title=String(context.title||"").trim();
@@ -1558,6 +1558,7 @@ async function googleBooksSearch(context){
  if(googleBooksCache.has(cacheKey))return googleBooksCache.get(cacheKey);
  const request=googleBooksRequestChain.then(async()=>{
   if(googleBooksCache.has(cacheKey))return googleBooksCache.get(cacheKey);
+  if(googleBooksBrowserFallbackOnly)throw new Error("Google Search HTTP 429 (detectado anteriormente en esta sesión) · se evitarán nuevas consultas automáticas; se usará la búsqueda desde el navegador.");
   if(Date.now()<googleBooksBackoffUntil)throw new Error("Google Search en pausa por límite temporal; reintentar en "+Math.ceil((googleBooksBackoffUntil-Date.now())/1000)+" s");
   const wait=Math.max(0,1000-(Date.now()-googleBooksLastRequest));
   if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
@@ -1575,6 +1576,7 @@ async function googleBooksSearch(context){
   const response=await fetch(endpoint,{headers:{Authorization:"Bearer "+session.access_token},signal:AbortSignal.timeout(16000)});
   let payload={};try{payload=await response.json()}catch{}
   if(response.status===429){
+    googleBooksBrowserFallbackOnly=true;
     const seconds=Math.max(0,Number(payload.retryAfterSeconds)||0);
     if(seconds>0)googleBooksBackoffUntil=Date.now()+seconds*1000;
     throw new Error("Google Search HTTP 429 · "+(payload.error||"Google limitó la consulta automática desde el gateway; no significa que el ISBN no exista.")+(seconds>0?" · reintentar en "+seconds+" s":""));
