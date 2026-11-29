@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261129-isbn-sequential-lookups-v19';
+const APP_BUILD='20261129-isbn-gateway-cache-v20';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1559,10 +1559,42 @@ async function googleBooksSearch(context){
 }
 
 async function openLibrarySearch(context){
- const p=new URLSearchParams({fields:'key,title,author_name,first_publish_year,isbn,publisher,subject,number_of_pages_median',limit:'10'});
- if(context.isbn)p.set('isbn',context.isbn);else{p.set('title',context.title);if(context.authors?.[0])p.set('author',context.authors[0])}
- const r=await openLibraryFetch('https://openlibrary.org/search.json?'+p);if(!r.ok)throw new Error('Open Library HTTP '+r.status);const data=await r.json();
- return(data.docs||[]).map(x=>{const isbns=(x.isbn||[]).map(metadataValidIsbn).filter(Boolean);return{title:metadataTitleClean(x.title||''),authors:(x.author_name||[]).map(metadataAuthorClean).filter(metadataAuthorUsable),isbns,publisher:(x.publisher||[])[0]||'',year:Number(x.first_publish_year)||null,description:'',tags:(x.subject||[]).slice(0,30),pageCount:x.number_of_pages_median||null,source:'Open Library',printType:'BOOK',sourceId:x.key||null,identifiers:isbns.map(value=>({type:'isbn',value,normalized:value}))}}).filter(x=>metadataTitleUsable(x.title));
+ const isbn=metadataValidIsbn(context.isbn||'');
+ const title=String(context.title||'').trim();
+ const author=String(context.authors?.[0]||'').trim();
+ if(!isbn&&!title)return[];
+ const base=(c.pdfGatewayUrl||'').replace(/\/+$/,'');
+ if(!base)throw new Error('Falta configurar el gateway de Open Library.');
+ const {data:{session}}=await db.auth.getSession();
+ if(!session?.access_token)throw new Error('Sesión vencida.');
+ const endpoint=new URL(base+'/catalog/open-library');
+ if(isbn)endpoint.searchParams.set('isbn',isbn);
+ else{
+  endpoint.searchParams.set('title',title.slice(0,180));
+  if(author)endpoint.searchParams.set('author',author.slice(0,120));
+ }
+ const response=await fetch(endpoint,{headers:{Authorization:'Bearer '+session.access_token},signal:AbortSignal.timeout(16000)});
+ let payload={};try{payload=await response.json()}catch{}
+ if(!response.ok)throw new Error((payload.error||'Open Library gateway HTTP '+response.status)+(payload.detail?' · '+payload.detail:''));
+ return(payload.docs||[]).map(x=>{
+  const isbns=(x.isbn||[]).map(metadataValidIsbn).filter(Boolean);
+  const sourceUrl=x.key?'https://openlibrary.org'+x.key:null;
+  return{
+   title:metadataTitleClean(x.title||''),
+   authors:(x.author_name||[]).map(metadataAuthorClean).filter(metadataAuthorUsable),
+   isbns,
+   publisher:(x.publisher||[])[0]||'',
+   year:Number(x.first_publish_year)||null,
+   description:'',
+   tags:(x.subject||[]).slice(0,30),
+   pageCount:x.number_of_pages_median||null,
+   source:'Open Library',
+   printType:'BOOK',
+   sourceId:x.key||null,
+   sourceUrl,
+   identifiers:isbns.map(value=>({type:'isbn',value,normalized:value}))
+  };
+ }).filter(x=>metadataTitleUsable(x.title));
 }
 
 async function isbnArgentinaSearch(value){
