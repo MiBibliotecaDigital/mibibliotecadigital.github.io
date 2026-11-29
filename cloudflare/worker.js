@@ -1990,7 +1990,7 @@ async function lookupIsbnArgentina(request, env, headers) {
     const tlsOriginError = upstreamStatus === 526;
     return jsonReply({
       error: tlsOriginError
-        ? "ISBN Argentina devolvió HTTP 526: su proxy Cloudflare no pudo validar el certificado TLS del servidor de origen. No es un ISBN inexistente."
+        ? "ISBN Argentina devolvió HTTP 526: Cloudflare Workers no pudo validar el certificado TLS presentado por el servidor de ISBN Argentina. No es un ISBN inexistente."
         : "ISBN Argentina no pudo consultarse directamente desde el gateway.",
       code: tlsOriginError ? "isbn_ar_origin_tls_error" : "isbn_ar_unavailable",
       upstreamStatus,
