@@ -1311,6 +1311,7 @@ export default {
       catch (error) { console.error("Internal thumbnail source failed", error); return reply("Thumbnail source unavailable", 502, headers); }
     }
     if (pathname === "/catalog/google-books" && request.method === "GET") return lookupGoogleBooks(request, env, headers);
+    if (pathname === "/catalog/open-library" && request.method === "GET") return lookupOpenLibrary(request, env, headers);
     if (pathname === "/catalog/isbnlab" && request.method === "GET") return lookupIsbnLabBook(request, env, headers);
     if (pathname === "/catalog/melos" && request.method === "GET") return lookupMelosProduct(request, env, headers);
     if (pathname === "/catalog/ricordi" && request.method === "GET") return lookupRicordiProduct(request, env, headers);
@@ -2024,6 +2025,120 @@ async function lookupIsbnArgentina(request, env, headers) {
     searchUrl: officialUrl,
     transport: "official",
     pageTitle: melosHtmlText((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || "")
+  }, 200, headers);
+}
+
+async function lookupOpenLibrary(request, env, headers) {
+  const auth = await requireAdmin(request, env, headers);
+  if (auth.response) return auth.response;
+
+  const url = new URL(request.url);
+  const isbn = String(url.searchParams.get("isbn") || "").replace(/[\s-]/g, "").toUpperCase();
+  const title = String(url.searchParams.get("title") || "").trim().slice(0, 180);
+  const author = String(url.searchParams.get("author") || "").trim().slice(0, 120);
+
+  if (isbn && !/^(?:\d{9}[\dX]|\d{13})$/.test(isbn)) {
+    return jsonReply({ error: "A valid ISBN-10 or ISBN-13 is required.", code: "invalid_isbn" }, 400, headers);
+  }
+  if (!isbn && title.length < 2) {
+    return jsonReply({ error: "An ISBN or title is required.", code: "missing_query" }, 400, headers);
+  }
+
+  const cacheIdentity = isbn ? "isbn:" + isbn : "title:" + title.toLowerCase() + "|author:" + author.toLowerCase();
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cacheIdentity));
+  const digestHex = [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2, "0")).join("");
+  const cacheKey = "catalog-cache/openlibrary/" + digestHex + ".json";
+  const now = Date.now();
+
+  try {
+    const cachedObject = await env.BIBLIOTECA.get(cacheKey);
+    if (cachedObject) {
+      const cached = JSON.parse(await cachedObject.text());
+      const ttl = cached?.docs?.length ? 180 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+      if (Number(cached.cachedAt) && now - Number(cached.cachedAt) < ttl) {
+        return jsonReply({
+          docs: cached.docs,
+          numFound: cached.numFound || cached.docs.length,
+          queryUrl: cached.queryUrl,
+          cacheHit: true
+        }, 200, headers);
+      }
+    }
+  } catch (error) {
+    console.warn("Open Library cache read failed", String(error?.message || error));
+  }
+
+  const params = new URLSearchParams({
+    fields: "key,title,author_name,first_publish_year,isbn,publisher,subject,number_of_pages_median",
+    limit: "10"
+  });
+  if (isbn) params.set("isbn", isbn);
+  else {
+    params.set("title", title);
+    if (author) params.set("author", author);
+  }
+
+  const queryUrl = "https://openlibrary.org/search.json?" + params.toString();
+  let response;
+  try {
+    response = await fetch(queryUrl, {
+      headers: {
+        Accept: "application/json",
+        "Accept-Language": "es-AR,es;q=0.9,en;q=0.7",
+        "User-Agent": "MiBibliotecaDigital/1.0 (+https://mibibliotecadigital.github.io/)"
+      },
+      signal: AbortSignal.timeout(12000)
+    });
+  } catch (error) {
+    return jsonReply({
+      error: "Open Library could not be reached from the catalog gateway.",
+      code: "openlibrary_unavailable",
+      detail: String(error?.message || error).slice(0, 240),
+      queryUrl
+    }, 502, headers);
+  }
+
+  if (!response.ok) {
+    const retryAfter = Number(response.headers.get("Retry-After")) || null;
+    return jsonReply({
+      error: "Open Library returned HTTP " + response.status,
+      code: response.status === 429 ? "openlibrary_rate_limited" : "openlibrary_upstream_error",
+      upstreamStatus: response.status,
+      retryAfterSeconds: retryAfter,
+      queryUrl
+    }, response.status === 429 ? 429 : 502, headers);
+  }
+
+  let payload;
+  try {
+    payload = await response.json();
+  } catch {
+    return jsonReply({
+      error: "Open Library returned an invalid JSON response.",
+      code: "openlibrary_invalid_response",
+      queryUrl
+    }, 502, headers);
+  }
+
+  const docs = Array.isArray(payload?.docs) ? payload.docs.slice(0, 10) : [];
+  try {
+    await env.BIBLIOTECA.put(cacheKey, JSON.stringify({
+      cachedAt: now,
+      docs,
+      numFound: Number(payload?.numFound) || docs.length,
+      queryUrl
+    }), {
+      httpMetadata: { contentType: "application/json; charset=utf-8" }
+    });
+  } catch (error) {
+    console.warn("Open Library cache write failed", String(error?.message || error));
+  }
+
+  return jsonReply({
+    docs,
+    numFound: Number(payload?.numFound) || docs.length,
+    queryUrl,
+    cacheHit: false
   }, 200, headers);
 }
 
