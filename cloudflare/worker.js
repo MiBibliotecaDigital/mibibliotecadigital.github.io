@@ -1575,6 +1575,7 @@ function googleJsonBooks(html) {
 
 function googleBookFromHtml(html, bookUrl, queriedIsbn, fallbackTitle = "") {
   const structured = googleJsonBooks(html)[0] || {};
+  const plainText = melosHtmlText(html);
   const rows = [];
   const rowPattern = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
   let row;
@@ -1589,6 +1590,7 @@ function googleBookFromHtml(html, bookUrl, queriedIsbn, fallbackTitle = "") {
     const keyset = new Set(labels.map(x => x.toLowerCase()));
     return rows.find(([label, value]) => keyset.has(label) && value)?.[1] || "";
   };
+  const textValue = pattern => (plainText.match(pattern) || [])[1]?.trim() || "";
   const heading = (html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || "";
   const title = structured.title ||
     googleMetaValue(html, ["og:title", "twitter:title", "name"]) ||
@@ -1597,21 +1599,28 @@ function googleBookFromHtml(html, bookUrl, queriedIsbn, fallbackTitle = "") {
 
   const authors = structured.authors?.length ? structured.authors :
     googleItempropValues(html, "author").concat(
-      rowValue("author", "authors").split(/\s*[,;]\s*/).filter(Boolean)
+      rowValue("author", "authors").split(/\s*[,;]\s*/).filter(Boolean),
+      [textValue(/(?:^|\n)\s*Autor(?:es)?(?:\/Marca)?\s*[:|]\s*([^\n]+)/i)].filter(Boolean)
     );
-  const publisher = structured.publisher || rowValue("publisher");
-  const publishedDate = structured.publishedDate || rowValue("published", "publication date", "date");
+  const publisher = structured.publisher || rowValue("publisher") ||
+    textValue(/(?:^|\n)\s*(?:Editorial|Sello editor|Publisher)\s*[:|]\s*([^\n]+)/i) ||
+    ((/\b(?:Ediciones Melos|Melos Ediciones Musicales)\b/i.test(plainText)) ? "Ediciones Melos" : "");
+  const publishedDate = structured.publishedDate || rowValue("published", "publication date", "date") ||
+    textValue(/(?:^|\n)\s*(?:Año|Fecha de publicación|Published)\s*[:|]\s*([^\n]+)/i);
   const description = structured.description || googleMetaValue(html, ["og:description", "description"]) ||
+    textValue(/(?:^|\n)\s*Descripción\s*[:|]\s*([^\n]{20,1000})/i) ||
     rowValue("description");
-  const pageText = structured.pageCount || rowValue("length", "pages");
+  const pageText = structured.pageCount || rowValue("length", "pages") ||
+    textValue(/(?:^|\n)\s*(?:Cantidad de p[aá]ginas|P[aá]ginas|Pages|Length)\s*[:|]\s*(\d+)/i);
   const pageCount = Number(String(pageText || "").match(/\d+/)?.[0]) || null;
-  const subjectText = rowValue("subjects", "subject");
+  const subjectText = rowValue("subjects", "subject") ||
+    textValue(/(?:^|\n)\s*(?:Tags|Temas)\s*[:|]\s*([^\n]+)/i);
   const categories = structured.categories?.length ? structured.categories :
     subjectText.split(/\s*[›;|]\s*/).filter(Boolean);
   const rawIsbns = [
     ...(structured.industryIdentifiers || []).map(x => x.identifier),
     ...googleItempropValues(html, "isbn"),
-    ...(html.match(/(?:97[89]\d{10}|\b\d{9}[\dXx]\b)/g) || [])
+    ...(html.match(/(?:97[89](?:[\s-]?\d){10}|\b\d{9}[\s-]?[\dXx]\b)/g) || [])
   ];
   const identifierMap = new Map();
   for (const raw of rawIsbns) {
@@ -1620,16 +1629,19 @@ function googleBookFromHtml(html, bookUrl, queriedIsbn, fallbackTitle = "") {
       identifierMap.set(id, { type: id.length === 10 ? "ISBN_10" : "ISBN_13", identifier: id });
     }
   }
-  // Search results are returned for this exact ISBN query. Attach the query ISBN
-  // so the client can independently compare it with title and author before accepting.
-  if (queriedIsbn && !identifierMap.has(queriedIsbn)) {
-    identifierMap.set(queriedIsbn, { type: queriedIsbn.length === 10 ? "ISBN_10" : "ISBN_13", identifier: queriedIsbn });
+  const normalizedQuery = String(queriedIsbn || "").replace(/[^0-9Xx]/g, "").toUpperCase();
+  const compactPage = plainText.replace(/[^0-9Xx]/g, "").toUpperCase();
+  const queryIsPresent = !normalizedQuery || identifierMap.has(normalizedQuery) || compactPage.includes(normalizedQuery);
+  if (!queryIsPresent) return null;
+  if (normalizedQuery && !identifierMap.has(normalizedQuery)) {
+    identifierMap.set(normalizedQuery, { type: normalizedQuery.length === 10 ? "ISBN_10" : "ISBN_13", identifier: normalizedQuery });
   }
+
   const id = (() => { try { return new URL(bookUrl).searchParams.get("id") || bookUrl; } catch { return bookUrl; } })();
   return {
     id,
     volumeInfo: {
-      title: String(title).replace(/\s*-\s*Google Books\s*$/i, "").trim(),
+      title: String(title).replace(/\s*(?:[-|–—])\s*(?:Google Books|Melos)\s*$/i, "").trim(),
       authors: [...new Set(authors.map(x => String(x).trim()).filter(Boolean))],
       publisher,
       publishedDate,
@@ -1646,9 +1658,10 @@ function googleBookFromHtml(html, bookUrl, queriedIsbn, fallbackTitle = "") {
 function googleBookResultLinks(html) {
   const links = [];
   const seen = new Set();
+  const allowedHost = /^(?:books\.google\.(?:com|es)|play\.google\.com|(?:www\.)?melos\.com\.ar|(?:www\.)?isbn\.org\.ar|(?:www\.)?todocoleccion\.net|(?:www\.)?buscalibre\.com\.ar)$/i;
   const anchors = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
   let anchor;
-  while ((anchor = anchors.exec(html))) {
+  while ((anchor = anchors.exec(String(html || "")))) {
     const hrefMatch = anchor[1].match(/\bhref\s*=\s*(["'])(.*?)\1/i);
     let href = hrefMatch ? decodeMelosHtml(hrefMatch[2]) : "";
     if (!href) continue;
@@ -1659,13 +1672,17 @@ function googleBookResultLinks(html) {
         if (!wrapped) continue;
         url = new URL(wrapped);
       }
-      if (!/^books\.google\.(?:com|es)$/i.test(url.hostname) || !/^\/books(?:\/|$)/i.test(url.pathname)) continue;
+      if (url.protocol !== "https:" || !allowedHost.test(url.hostname)) continue;
+      if (url.port && url.port !== "443") continue;
       url.hash = "";
       const canonical = url.href;
       if (seen.has(canonical)) continue;
+      const heading = (anchor[2].match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/i) || [])[1] || anchor[2];
+      const title = melosHtmlText(heading).slice(0, 240);
+      if (!title) continue;
       seen.add(canonical);
-      links.push({ url: canonical, title: melosHtmlText(anchor[2]) });
-      if (links.length >= 5) break;
+      links.push({ url: canonical, title });
+      if (links.length >= 8) break;
     } catch {}
   }
   return links;
@@ -1674,6 +1691,7 @@ function googleBookResultLinks(html) {
 async function lookupGoogleBooks(request, env, headers) {
   const auth = await requireAdmin(request, env, headers);
   if (auth.response) return auth.response;
+
   const url = new URL(request.url);
   const isbn = String(url.searchParams.get("isbn") || "").replace(/[\s-]/g, "").toUpperCase();
   const title = String(url.searchParams.get("title") || "").trim().slice(0, 180);
@@ -1683,18 +1701,15 @@ async function lookupGoogleBooks(request, env, headers) {
     if (!/^(?:\d{9}[\dX]|\d{13})$/.test(isbn)) {
       return jsonReply({ error: "A valid ISBN-10 or ISBN-13 is required.", code: "invalid_isbn" }, 400, headers);
     }
-    query = "isbn:" + isbn;
+    query = "ISBN:" + isbn;
   } else if (title) {
-    query = '"' + title.replace(/["<>]/g, " ") + '"';
-    if (author) query += ' "' + author.replace(/["<>]/g, " ") + '"';
+    query = title + (author ? " " + author : "");
   } else {
     return jsonReply({ error: "An ISBN or title is required.", code: "missing_query" }, 400, headers);
   }
 
+  // Keep the exact agreed Google web-search URL: only the ISBN query changes.
   const searchUrl = new URL("https://www.google.es/search");
-  searchUrl.searchParams.set("hl", "es");
-  searchUrl.searchParams.set("tbo", "p");
-  searchUrl.searchParams.set("tbm", "bks");
   searchUrl.searchParams.set("q", query);
 
   let searchResponse;
@@ -1708,28 +1723,39 @@ async function lookupGoogleBooks(request, env, headers) {
       signal: AbortSignal.timeout(12000)
     });
   } catch (error) {
-    console.error("Google Books web search failed", error);
+    console.error("Google web search failed", error);
     return jsonReply({
-      error: "Google Books web search request failed.",
-      code: "google_books_unavailable",
+      error: "Google web search request failed.",
+      code: "google_search_unavailable",
       detail: String(error?.message || error).slice(0, 240),
       queryUrl: searchUrl.toString()
     }, 502, headers);
   }
 
   if (searchResponse.status === 429 || searchResponse.status === 503) {
+    const retryHeader = searchResponse.headers.get("Retry-After");
+    const retryNumber = Number(retryHeader);
+    const retryDate = retryHeader && !Number.isFinite(retryNumber) ? Date.parse(retryHeader) : NaN;
+    const retryAfterSeconds = Number.isFinite(retryNumber) && retryNumber > 0
+      ? Math.ceil(retryNumber)
+      : Number.isFinite(retryDate) && retryDate > Date.now()
+        ? Math.ceil((retryDate - Date.now()) / 1000)
+        : null;
+    const responseStatus = searchResponse.status;
     return jsonReply({
-      error: "Google Books web search is temporarily rate-limited or unavailable.",
-      code: "google_books_rate_limited",
-      retryAfterSeconds: Number(searchResponse.headers.get("Retry-After")) || 30,
-      upstreamStatus: searchResponse.status,
+      error: responseStatus === 429
+        ? "Google Search limitó la consulta automática desde el gateway (HTTP 429). Esto no significa que el ISBN no exista."
+        : "Google Search no está disponible temporalmente desde el gateway (HTTP 503).",
+      code: responseStatus === 429 ? "google_search_rate_limited" : "google_search_unavailable",
+      retryAfterSeconds,
+      upstreamStatus: responseStatus,
       queryUrl: searchUrl.toString()
-    }, 429, headers);
+    }, responseStatus, headers);
   }
   if (!searchResponse.ok) {
     return jsonReply({
-      error: "Google Books web search returned HTTP " + searchResponse.status,
-      code: "google_books_upstream_error",
+      error: "Google Search returned HTTP " + searchResponse.status,
+      code: "google_search_upstream_error",
       upstreamStatus: searchResponse.status,
       queryUrl: searchUrl.toString()
     }, 502, headers);
@@ -1738,9 +1764,9 @@ async function lookupGoogleBooks(request, env, headers) {
   const searchHtml = await searchResponse.text();
   if (/unusual traffic|our systems have detected|recaptcha|\/sorry\/index/i.test(searchHtml)) {
     return jsonReply({
-      error: "Google Books is presenting an anti-automation challenge; this is not a no-results response.",
-      code: "google_books_challenge",
-      retryAfterSeconds: 30,
+      error: "Google Search presentó un desafío anti-automatización. No es un resultado sin coincidencias.",
+      code: "google_search_challenge",
+      retryAfterSeconds: null,
       queryUrl: searchUrl.toString()
     }, 429, headers);
   }
@@ -1752,8 +1778,9 @@ async function lookupGoogleBooks(request, env, headers) {
         headers: {
           Accept: "text/html,application/xhtml+xml",
           "Accept-Language": "es-AR,es;q=0.9,en;q=0.7",
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36"
+          "User-Agent": "Mozilla/5.0 (compatible; MiBibliotecaDigital/1.0; +https://mibibliotecadigital.github.io/)"
         },
+        redirect: "follow",
         signal: AbortSignal.timeout(8000)
       });
       if (!response.ok) return null;
@@ -1765,19 +1792,21 @@ async function lookupGoogleBooks(request, env, headers) {
   const candidates = detailResults.filter(Boolean);
   if (!candidates.length) {
     const searchText = melosHtmlText(searchHtml).slice(0, 6000);
-    const noResults = /no se han encontrado resultados|no results found|did not match any books/i.test(searchText);
+    const noResults = /no se han encontrado resultados|no results found|did not match any books|no hay resultados/i.test(searchText);
     if (noResults) return jsonReply({ items: [], totalItems: 0, queryUrl: searchUrl.toString() }, 200, headers);
     return jsonReply({
-      error: "Google Books responded, but the book result pages could not be extracted. It is not being treated as ISBN not found.",
-      code: "google_books_unparsed",
-      queryUrl: searchUrl.toString()
+      error: "Google Search respondió, pero no se pudo extraer una ficha verificable con el ISBN consultado.",
+      code: "google_search_unparsed",
+      queryUrl: searchUrl.toString(),
+      resultLinksChecked: links.length
     }, 502, headers);
   }
 
   return jsonReply({
     items: candidates,
     totalItems: candidates.length,
-    queryUrl: searchUrl.toString()
+    queryUrl: searchUrl.toString(),
+    transport: "google_web_search"
   }, 200, headers);
 }
 
@@ -1990,7 +2019,7 @@ async function lookupIsbnArgentina(request, env, headers) {
     const tlsOriginError = upstreamStatus === 526;
     return jsonReply({
       error: tlsOriginError
-        ? "ISBN Argentina devolvió HTTP 526: Cloudflare Workers no pudo validar el certificado TLS presentado por el servidor de ISBN Argentina. No es un ISBN inexistente."
+        ? "ISBN Argentina respondió HTTP 526: el proxy de Cloudflare de ese dominio no pudo validar el certificado TLS de su servidor de origen. No es un error del certificado público que ves en el navegador ni significa que el ISBN no exista."
         : "ISBN Argentina no pudo consultarse directamente desde el gateway.",
       code: tlsOriginError ? "isbn_ar_origin_tls_error" : "isbn_ar_unavailable",
       upstreamStatus,
