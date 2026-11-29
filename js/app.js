@@ -600,13 +600,13 @@ function editDocumentMetadata(id){
   let googleSessionTab=null,googleFallbackNeeded=false,googleFallbackOpened=false;
   // Reserve a tab synchronously during the user's click. Navigate it only if Google
   // rate-limits the gateway request, so the top-level request uses the browser session.
-  try{
-   googleSessionTab=window.open('about:blank','_blank');
-   if(googleSessionTab){
+  try{googleSessionTab=window.open('about:blank','_blank')}catch{}
+  if(googleSessionTab){
+   try{
     googleSessionTab.document.title='Mi Biblioteca Digital · Búsqueda Google';
-    googleSessionTab.document.body.textContent='Esta pestaña se utilizará si Google limita la consulta automática.';
-   }
-  }catch{googleSessionTab=null}
+    if(googleSessionTab.document.body)googleSessionTab.document.body.textContent='Esta pestaña se utilizará si Google limita la consulta automática.';
+   }catch{}
+  }
   manualIsbnResults.innerHTML='';
   manualIsbnStatus.textContent='Consultando ISBNLab, Open Library, Google Search e ISBN Argentina…';
   try{
