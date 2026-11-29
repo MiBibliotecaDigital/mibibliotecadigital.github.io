@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261129-google-books-api-v18';
+const APP_BUILD='20261129-isbn-sequential-lookups-v19';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -613,20 +613,23 @@ function editDocumentMetadata(id){
    };
    const sources=[
     {name:'ISBNLab',run:()=>isbnLabSearch(queryIsbn)},
-    {name:'Google Books',run:()=>googleBooksSearch({isbn:queryIsbn})},
     {name:'Open Library',run:()=>openLibrarySearch({isbn:queryIsbn})},
+    {name:'Google Books',run:()=>googleBooksSearch({isbn:queryIsbn})},
     {name:'ISBN Argentina',run:()=>isbnArgentinaSearch(queryIsbn)}
    ];
-   const settled=await Promise.allSettled(sources.map(source=>source.run()));
-   const found=[],sourceStatus=[];
-   settled.forEach((result,index)=>{
-    const source=sources[index].name;
-    if(result.status==='fulfilled'){
-     const items=(result.value||[]).filter(x=>metadataTitleUsable(x.title));
-     sourceStatus.push(source+': '+items.length+' resultado(s)');
-     for(const candidate of items)found.push({...candidate,lookupSource:candidate.source||source});
-    }else sourceStatus.push(source+': '+String(result.reason?.message||result.reason||'error').slice(0,180));
-   });
+   const found=[],sourceStatus=[],unavailable=[];
+   for(const source of sources){
+    try{
+     const items=(await source.run()||[]).filter(x=>metadataTitleUsable(x.title));
+     sourceStatus.push(source.name+': '+items.length+' resultado(s)');
+     for(const candidate of items)found.push({...candidate,lookupSource:candidate.source||source.name});
+     if(items.length)break;
+    }catch(error){
+     const detail=String(error?.message||error||'error').slice(0,180);
+     sourceStatus.push(source.name+': '+detail);
+     unavailable.push(source.name);
+    }
+   }
    const unique=new Map();
    for(const candidate of found){
     const key=metadataTextKey(candidate.title)+'|'+metadataTextKey((candidate.authors||[]).join(' '))+'|'+metadataTextKey(candidate.publisher||'');
@@ -648,7 +651,6 @@ function editDocumentMetadata(id){
    if(!ranked.length){
     const agencyUrl='https://www.isbn.org.ar/weblib/index.php?textobu='+encodeURIComponent(queryIsbn);
     const googleSearchUrl='https://www.google.com/search?q='+encodeURIComponent('ISBN:'+queryIsbn);
-    const unavailable=sources.filter((source,index)=>settled[index].status==='rejected').map(source=>source.name);
     const emptyMessage=unavailable.length
      ?'No se pudo confirmar si existe una ficha para este ISBN porque no respondieron correctamente estas fuentes: '+unavailable.join(', ')+'. Un error de conexión no significa que el ISBN no exista.'
      :'Ninguna fuente devolvió una ficha para este ISBN. El número es formalmente válido, pero no se encontró un registro bibliográfico.';
@@ -1543,7 +1545,7 @@ async function googleBooksSearch(context){
   const response=await fetch(endpoint,{headers:{Authorization:"Bearer "+session.access_token},signal:AbortSignal.timeout(16000)});
   let payload={};try{payload=await response.json()}catch{}
   if(response.status===429){
-   const seconds=Math.max(1,Number(payload.retryAfterSeconds)||60);
+   const seconds=Math.max(1,Number(payload.retryAfterSeconds)||30);
    googleBooksBackoffUntil=Date.now()+seconds*1000;
    throw new Error("Google Books HTTP 429 · "+(payload.error||"cuota excedida")+" · reintentar en "+seconds+" s");
   }
