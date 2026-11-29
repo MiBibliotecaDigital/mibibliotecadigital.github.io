@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261129-isbn-gateway-cache-v20';
+const APP_BUILD='20261129-google-es-books-v21';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -650,15 +650,15 @@ function editDocumentMetadata(id){
    manualIsbnStatus.textContent=sourceStatus.join(' · ');
    if(!ranked.length){
     const agencyUrl='https://www.isbn.org.ar/weblib/index.php?textobu='+encodeURIComponent(queryIsbn);
-    const googleSearchUrl='https://www.google.com/search?q='+encodeURIComponent('ISBN:'+queryIsbn);
+    const googleSearchUrl='https://www.google.es/search?hl=es&tbm=bks&q='+encodeURIComponent('ISBN:'+queryIsbn);
     const emptyMessage=unavailable.length
      ?'No se pudo confirmar si existe una ficha para este ISBN porque no respondieron correctamente estas fuentes: '+unavailable.join(', ')+'. Un error de conexión no significa que el ISBN no exista.'
      :'Ninguna fuente devolvió una ficha para este ISBN. El número es formalmente válido, pero no se encontró un registro bibliográfico.';
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la consulta directamente en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>';
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la consulta directamente en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google Books ↗</a></small>';
    }else{
     const agencyUrl='https://www.isbn.org.ar/weblib/index.php?textobu='+encodeURIComponent(queryIsbn);
-    const googleSearchUrl='https://www.google.com/search?q='+encodeURIComponent('ISBN:'+queryIsbn);
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la consulta oficial en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>'+ranked.slice(0,8).map((item,index)=>{
+    const googleSearchUrl='https://www.google.es/search?hl=es&tbm=bks&q='+encodeURIComponent('ISBN:'+queryIsbn);
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la consulta oficial en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google Books ↗</a></small>'+ranked.slice(0,8).map((item,index)=>{
      const candidate=item.candidate;
      const identifiers=(candidate.isbns||[]).slice(0,5).join(' · ');
      const link=candidate.sourceUrl&&/^https?:\/\//i.test(candidate.sourceUrl)?'<a href="'+esc(candidate.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir registro ↗</a>':'';
