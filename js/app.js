@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261129-google-es-books-v21';
+const APP_BUILD='20261129-google-general-search-v22';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -597,7 +597,7 @@ function editDocumentMetadata(id){
   manualIsbnInput.value=queryIsbn;
   manualIsbnButton.disabled=true;
   manualIsbnResults.innerHTML='';
-  manualIsbnStatus.textContent='Consultando ISBNLab, Google Books, Open Library e ISBN Argentina…';
+  manualIsbnStatus.textContent='Consultando ISBNLab, Open Library, Google Search e ISBN Argentina…';
   try{
    const form=m.querySelector('#metadata-form'),formData=new FormData(form);
    const enteredAuthors=String(formData.get('authors')||'').split(',').map(x=>x.trim()).filter(Boolean);
@@ -614,7 +614,7 @@ function editDocumentMetadata(id){
    const sources=[
     {name:'ISBNLab',run:()=>isbnLabSearch(queryIsbn)},
     {name:'Open Library',run:()=>openLibrarySearch({isbn:queryIsbn})},
-    {name:'Google Books',run:()=>googleBooksSearch({isbn:queryIsbn})},
+    {name:'Google Search',run:()=>googleBooksSearch({isbn:queryIsbn})},
     {name:'ISBN Argentina',run:()=>isbnArgentinaSearch(queryIsbn)}
    ];
    const found=[],sourceStatus=[],unavailable=[];
@@ -649,16 +649,16 @@ function editDocumentMetadata(id){
    manualIsbnCandidates=ranked;
    manualIsbnStatus.textContent=sourceStatus.join(' · ');
    if(!ranked.length){
-    const agencyUrl='https://www.isbn.org.ar/weblib/index.php?textobu='+encodeURIComponent(queryIsbn);
-    const googleSearchUrl='https://www.google.es/search?hl=es&tbm=bks&q='+encodeURIComponent('ISBN:'+queryIsbn);
+    const agencyUrl='https://www.isbn.org.ar/web/busqueda-simple.html';
+    const googleSearchUrl='https://www.google.es/search?q='+encodeURIComponent('ISBN:'+queryIsbn);
     const emptyMessage=unavailable.length
      ?'No se pudo confirmar si existe una ficha para este ISBN porque no respondieron correctamente estas fuentes: '+unavailable.join(', ')+'. Un error de conexión no significa que el ISBN no exista.'
      :'Ninguna fuente devolvió una ficha para este ISBN. El número es formalmente válido, pero no se encontró un registro bibliográfico.';
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la consulta directamente en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google Books ↗</a></small>';
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la búsqueda oficial de ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>';
    }else{
-    const agencyUrl='https://www.isbn.org.ar/weblib/index.php?textobu='+encodeURIComponent(queryIsbn);
-    const googleSearchUrl='https://www.google.es/search?hl=es&tbm=bks&q='+encodeURIComponent('ISBN:'+queryIsbn);
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la consulta oficial en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google Books ↗</a></small>'+ranked.slice(0,8).map((item,index)=>{
+    const agencyUrl='https://www.isbn.org.ar/web/busqueda-simple.html';
+    const googleSearchUrl='https://www.google.es/search?q='+encodeURIComponent('ISBN:'+queryIsbn);
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la búsqueda oficial de ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>'+ranked.slice(0,8).map((item,index)=>{
      const candidate=item.candidate;
      const identifiers=(candidate.isbns||[]).slice(0,5).join(' · ');
      const link=candidate.sourceUrl&&/^https?:\/\//i.test(candidate.sourceUrl)?'<a href="'+esc(candidate.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir registro ↗</a>':'';
@@ -1433,7 +1433,7 @@ function metadataCandidateAccepted(candidate){
 
 function metadataCandidateFromGoogle(item){
  const v=item?.volumeInfo||{},ids=(v.industryIdentifiers||[]).map(x=>metadataValidIsbn(x.identifier)).filter(Boolean),date=String(v.publishedDate||'').match(/(?:18|19|20)\d{2}/);
- return{title:metadataTitleClean(v.title||''),authors:(v.authors||[]).map(metadataAuthorClean).filter(metadataAuthorUsable),isbns:[...new Set(ids)],identifiers:[...new Set(ids)].map(value=>({type:'isbn',value,normalized:value})),publisher:String(v.publisher||''),year:date?Number(date[0]):null,description:metadataCleanDescription(v.description),tags:(v.categories||[]).flatMap(x=>String(x).split(/[\/;|]/)).map(x=>x.trim()).filter(Boolean).slice(0,30),pageCount:v.pageCount||null,source:'Google Books',printType:String(v.printType||'').toUpperCase(),sourceId:item?.id||null,sourceUrl:v.infoLink||v.canonicalVolumeLink||null};
+ return{title:metadataTitleClean(v.title||''),authors:(v.authors||[]).map(metadataAuthorClean).filter(metadataAuthorUsable),isbns:[...new Set(ids)],identifiers:[...new Set(ids)].map(value=>({type:'isbn',value,normalized:value})),publisher:String(v.publisher||''),year:date?Number(date[0]):null,description:metadataCleanDescription(v.description),tags:(v.categories||[]).flatMap(x=>String(x).split(/[\/;|]/)).map(x=>x.trim()).filter(Boolean).slice(0,30),pageCount:v.pageCount||null,source:'Google Search',printType:String(v.printType||'').toUpperCase(),sourceId:item?.id||null,sourceUrl:v.infoLink||v.canonicalVolumeLink||null};
 }
 
 function metadataCandidateFromIsbnLab(book, queriedIsbn) {
@@ -1528,12 +1528,12 @@ async function googleBooksSearch(context){
  if(googleBooksCache.has(cacheKey))return googleBooksCache.get(cacheKey);
  const request=googleBooksRequestChain.then(async()=>{
   if(googleBooksCache.has(cacheKey))return googleBooksCache.get(cacheKey);
-  if(Date.now()<googleBooksBackoffUntil)throw new Error("Google Books en pausa por cuota; reintentar en "+Math.ceil((googleBooksBackoffUntil-Date.now())/1000)+" s");
+  if(Date.now()<googleBooksBackoffUntil)throw new Error("Google Search en pausa por límite temporal; reintentar en "+Math.ceil((googleBooksBackoffUntil-Date.now())/1000)+" s");
   const wait=Math.max(0,1000-(Date.now()-googleBooksLastRequest));
   if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
   googleBooksLastRequest=Date.now();
   const base=(c.pdfGatewayUrl||"").replace(/\/+$/,"");
-  if(!base)throw new Error("Falta configurar el gateway de Google Books.");
+  if(!base)throw new Error("Falta configurar el gateway de Google Search.");
   const {data:{session}}=await db.auth.getSession();
   if(!session?.access_token)throw new Error("Sesión vencida.");
   const endpoint=new URL(base+"/catalog/google-books");
@@ -1545,10 +1545,10 @@ async function googleBooksSearch(context){
   const response=await fetch(endpoint,{headers:{Authorization:"Bearer "+session.access_token},signal:AbortSignal.timeout(16000)});
   let payload={};try{payload=await response.json()}catch{}
   if(response.status===429){
-   const seconds=Math.max(1,Number(payload.retryAfterSeconds)||30);
-   googleBooksBackoffUntil=Date.now()+seconds*1000;
-   throw new Error("Google Books HTTP 429 · "+(payload.error||"cuota excedida")+" · reintentar en "+seconds+" s");
-  }
+    const seconds=Math.max(0,Number(payload.retryAfterSeconds)||0);
+    if(seconds>0)googleBooksBackoffUntil=Date.now()+seconds*1000;
+    throw new Error("Google Search HTTP 429 · "+(payload.error||"Google limitó la consulta automática desde el gateway; no significa que el ISBN no exista.")+(seconds>0?" · reintentar en "+seconds+" s":""));
+   }
   if(!response.ok)throw new Error(payload.error||("Google Books gateway HTTP "+response.status));
   const candidates=(payload.items||[]).map(metadataCandidateFromGoogle).filter(x=>metadataTitleUsable(x.title));
   googleBooksCache.set(cacheKey,candidates);
