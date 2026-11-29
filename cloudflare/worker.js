@@ -1674,20 +1674,10 @@ function googleBookResultLinks(html) {
 async function lookupGoogleBooks(request, env, headers) {
   const auth = await requireAdmin(request, env, headers);
   if (auth.response) return auth.response;
-
-  const apiKey = String(env.GOOGLE_BOOKS_API_KEY || "").trim();
-  if (!apiKey) {
-    return jsonReply({
-      error: "Google Books necesita una clave API propia. Configurá el secreto GOOGLE_BOOKS_API_KEY en el Worker.",
-      code: "google_books_api_key_missing"
-    }, 503, headers);
-  }
-
   const url = new URL(request.url);
   const isbn = String(url.searchParams.get("isbn") || "").replace(/[\s-]/g, "").toUpperCase();
   const title = String(url.searchParams.get("title") || "").trim().slice(0, 180);
   const author = String(url.searchParams.get("author") || "").trim().slice(0, 120);
-
   let query = "";
   if (isbn) {
     if (!/^(?:\d{9}[\dX]|\d{13})$/.test(isbn)) {
@@ -1695,89 +1685,99 @@ async function lookupGoogleBooks(request, env, headers) {
     }
     query = "isbn:" + isbn;
   } else if (title) {
-    query = 'intitle:"' + title.replace(/["<>]/g, " ") + '"';
-    if (author) query += ' inauthor:"' + author.replace(/["<>]/g, " ") + '"';
+    query = '"' + title.replace(/["<>]/g, " ") + '"';
+    if (author) query += ' "' + author.replace(/["<>]/g, " ") + '"';
   } else {
     return jsonReply({ error: "An ISBN or title is required.", code: "missing_query" }, 400, headers);
   }
 
-  const searchUrl = new URL("https://www.googleapis.com/books/v1/volumes");
+  const searchUrl = new URL("https://www.google.es/search");
+  searchUrl.searchParams.set("hl", "es");
+  searchUrl.searchParams.set("tbo", "p");
+  searchUrl.searchParams.set("tbm", "bks");
   searchUrl.searchParams.set("q", query);
-  searchUrl.searchParams.set("maxResults", "10");
-  searchUrl.searchParams.set("projection", "full");
-  searchUrl.searchParams.set("printType", "books");
-  const diagnosticUrl = searchUrl.toString();
-  searchUrl.searchParams.set("key", apiKey);
 
-  let response;
+  let searchResponse;
   try {
-    response = await fetch(searchUrl.toString(), {
+    searchResponse = await fetch(searchUrl.toString(), {
       headers: {
-        Accept: "application/json",
+        Accept: "text/html,application/xhtml+xml",
         "Accept-Language": "es-AR,es;q=0.9,en;q=0.7",
-        "User-Agent": "MiBibliotecaDigital/1.0 (+https://mibibliotecadigital.github.io/)"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36"
       },
       signal: AbortSignal.timeout(12000)
     });
   } catch (error) {
-    console.error("Google Books API request failed", error);
+    console.error("Google Books web search failed", error);
     return jsonReply({
-      error: "Google Books API request failed.",
-      code: "google_books_api_unavailable",
+      error: "Google Books web search request failed.",
+      code: "google_books_unavailable",
       detail: String(error?.message || error).slice(0, 240),
-      queryUrl: diagnosticUrl
+      queryUrl: searchUrl.toString()
     }, 502, headers);
   }
 
-  let payload = {};
-  try { payload = await response.json(); } catch {
+  if (searchResponse.status === 429 || searchResponse.status === 503) {
     return jsonReply({
-      error: "Google Books API returned an invalid JSON response.",
-      code: "google_books_api_invalid_response",
-      upstreamStatus: response.status,
-      queryUrl: diagnosticUrl
+      error: "Google Books web search is temporarily rate-limited or unavailable.",
+      code: "google_books_rate_limited",
+      retryAfterSeconds: Number(searchResponse.headers.get("Retry-After")) || 30,
+      upstreamStatus: searchResponse.status,
+      queryUrl: searchUrl.toString()
+    }, 429, headers);
+  }
+  if (!searchResponse.ok) {
+    return jsonReply({
+      error: "Google Books web search returned HTTP " + searchResponse.status,
+      code: "google_books_upstream_error",
+      upstreamStatus: searchResponse.status,
+      queryUrl: searchUrl.toString()
     }, 502, headers);
   }
 
-  if (!response.ok) {
-    const apiMessage = String(payload?.error?.message || "").slice(0, 300);
-    const reasons = (payload?.error?.errors || []).map(item => String(item?.reason || "")).join(" ");
-    const rateLimited = response.status === 429 ||
-      /userRateLimitExceeded|rateLimitExceeded/i.test(reasons);
-    const dailyQuota = /dailyLimitExceeded|quotaExceeded/i.test(reasons);
-    let retryAfterSeconds = null;
-    if (rateLimited) {
-      const retryHeader = response.headers.get("Retry-After");
-      const numericRetry = Number(retryHeader);
-      const dateRetry = retryHeader && !Number.isFinite(numericRetry) ? Date.parse(retryHeader) : NaN;
-      retryAfterSeconds = Number.isFinite(numericRetry) && numericRetry > 0
-        ? Math.ceil(numericRetry)
-        : Number.isFinite(dateRetry) && dateRetry > Date.now()
-          ? Math.ceil((dateRetry - Date.now()) / 1000)
-          : 30;
-    }
+  const searchHtml = await searchResponse.text();
+  if (/unusual traffic|our systems have detected|recaptcha|\/sorry\/index/i.test(searchHtml)) {
     return jsonReply({
-      error: dailyQuota
-        ? "Google Books agotó la cuota diaria del proyecto; una espera de unos minutos no lo resolverá."
-        : rateLimited
-          ? "Google Books aplicó un límite temporal de solicitudes."
-          : "Google Books API returned HTTP " + response.status + (apiMessage ? ": " + apiMessage : ""),
-      code: dailyQuota ? "google_books_daily_quota" : rateLimited ? "google_books_api_rate_limited" : "google_books_api_error",
-      retryAfterSeconds,
-      upstreamStatus: response.status,
-      queryUrl: diagnosticUrl
-    }, rateLimited ? 429 : dailyQuota ? 503 : 502, headers);
+      error: "Google Books is presenting an anti-automation challenge; this is not a no-results response.",
+      code: "google_books_challenge",
+      retryAfterSeconds: 30,
+      queryUrl: searchUrl.toString()
+    }, 429, headers);
   }
 
-  const items = Array.isArray(payload.items)
-    ? payload.items.filter(item => item?.volumeInfo && typeof item.volumeInfo.title === "string" && item.volumeInfo.title.trim())
-    : [];
+  const links = googleBookResultLinks(searchHtml);
+  const detailResults = await Promise.all(links.slice(0, 4).map(async item => {
+    try {
+      const response = await fetch(item.url, {
+        headers: {
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "es-AR,es;q=0.9,en;q=0.7",
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36"
+        },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) return null;
+      const html = await response.text();
+      return googleBookFromHtml(html, item.url, isbn, item.title);
+    } catch { return null; }
+  }));
+
+  const candidates = detailResults.filter(Boolean);
+  if (!candidates.length) {
+    const searchText = melosHtmlText(searchHtml).slice(0, 6000);
+    const noResults = /no se han encontrado resultados|no results found|did not match any books/i.test(searchText);
+    if (noResults) return jsonReply({ items: [], totalItems: 0, queryUrl: searchUrl.toString() }, 200, headers);
+    return jsonReply({
+      error: "Google Books responded, but the book result pages could not be extracted. It is not being treated as ISBN not found.",
+      code: "google_books_unparsed",
+      queryUrl: searchUrl.toString()
+    }, 502, headers);
+  }
 
   return jsonReply({
-    items,
-    totalItems: Number(payload.totalItems) || items.length,
-    queryUrl: diagnosticUrl,
-    transport: "google_books_api"
+    items: candidates,
+    totalItems: candidates.length,
+    queryUrl: searchUrl.toString()
   }, 200, headers);
 }
 
