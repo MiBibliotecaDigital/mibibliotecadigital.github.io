@@ -1827,15 +1827,6 @@ function isbnArgentinaCandidate(title, author, isbnValues, publisher, year, sour
     source:"ISBN Argentina · Agencia Argentina de ISBN", sourceId:url, sourceUrl:url, printType:"BOOK", documentKind:"book" };
 }
 
-function isbnArgentinaDecodeProxyHtml(value) {
-  let html = String(value || "");
-  for (let i = 0; i < 4; i++) {
-    const decoded = decodeMelosHtml(html);
-    if (decoded === html) break;
-    html = decoded;
-  }
-  return html;
-}
 function isbnArgentinaParagraphCandidates(html, searchUrl, query) {
   const groups = [];
   const paragraphs = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
@@ -1954,69 +1945,87 @@ function isbnArgentinaExtractCandidates(html, searchUrl, query) {
   return found.slice(0,20);
 }
 async function lookupIsbnArgentina(request, env, headers) {
-  const auth=await requireAdmin(request,env,headers);
-  if(auth.response)return auth.response;
-  const url=new URL(request.url), query=String(url.searchParams.get("textobu")||"").trim().slice(0,180);
-  if(!query)return jsonReply({error:"An ISBN or title search term is required.",code:"missing_query"},400,headers);
-  const hosts=["www.isbn.org.ar","isbn.org.ar"], failures=[];
-  let upstream=null,searchUrl=null;
-  for(const host of hosts) {
-    const target=new URL("https://"+host+"/weblib/index.php"); target.searchParams.set("textobu",query);
-    try {
-      const response=await fetch(target.toString(),{
-        headers:{Accept:"text/html,application/xhtml+xml","Accept-Language":"es-AR,es;q=0.9",
-          "User-Agent":"Mozilla/5.0 (compatible; MiBibliotecaDigital/1.0; +https://mibibliotecadigital.github.io/)",
-          Referer:"https://www.isbn.org.ar/"},
-        redirect:"follow",signal:AbortSignal.timeout(10000)
-      });
-      if(response.ok){upstream=response;searchUrl=target.toString();break;}
-      failures.push(host+" HTTP "+response.status);
-    } catch(error){failures.push(host+": "+String(error?.message||error).slice(0,140));}
+  const auth = await requireAdmin(request, env, headers);
+  if (auth.response) return auth.response;
+
+  const url = new URL(request.url);
+  const query = String(url.searchParams.get("textobu") || "").trim().slice(0, 180);
+  if (!query) {
+    return jsonReply({ error: "An ISBN or title search term is required.", code: "missing_query" }, 400, headers);
   }
-  const officialUrl="https://www.isbn.org.ar/weblib/index.php?textobu="+encodeURIComponent(query);
-  let html="",finalUrl=searchUrl||officialUrl,transport="official";
-  if(upstream){
-    html=await upstream.text();
-  }else{
-    const proxyUrl=new URL("https://www-isbn-org-ar.translate.goog/weblib/index.php");
-    proxyUrl.searchParams.set("textobu",query);
-    proxyUrl.searchParams.set("_x_tr_sl","auto");
-    proxyUrl.searchParams.set("_x_tr_tl","en");
-    proxyUrl.searchParams.set("_x_tr_hl","en");
-    try{
-      const proxyResponse=await fetch(proxyUrl.toString(),{
-        headers:{Accept:"text/html,application/xhtml+xml","Accept-Language":"en-US,en;q=0.9",
-          "User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0.0.0 Safari/537.36"},
-        redirect:"follow",signal:AbortSignal.timeout(20000)
+
+  const officialUrl = "https://www.isbn.org.ar/weblib/index.php?textobu=" + encodeURIComponent(query);
+  const hosts = ["www.isbn.org.ar", "isbn.org.ar"];
+  const failures = [];
+  let upstream = null;
+  let searchUrl = officialUrl;
+
+  for (const host of hosts) {
+    const target = new URL("https://" + host + "/weblib/index.php");
+    target.searchParams.set("textobu", query);
+    try {
+      const response = await fetch(target.toString(), {
+        headers: {
+          Accept: "text/html,application/xhtml+xml",
+          "Accept-Language": "es-AR,es;q=0.9",
+          "User-Agent": "Mozilla/5.0 (compatible; MiBibliotecaDigital/1.0; +https://mibibliotecadigital.github.io/)",
+          Referer: "https://www.isbn.org.ar/"
+        },
+        redirect: "follow",
+        signal: AbortSignal.timeout(10000)
       });
-      html=await proxyResponse.text();
-      if(!proxyResponse.ok)throw new Error("Google Translate HTTP "+proxyResponse.status);
-      if(/unusual traffic|g-recaptcha|captcha-form|recaptcha\/enterprise/i.test(html)){
-        throw new Error("Google Translate solicitó una verificación CAPTCHA al intermediario.");
+      if (response.ok) {
+        upstream = response;
+        searchUrl = target.toString();
+        break;
       }
-      html=isbnArgentinaDecodeProxyHtml(html);
-      finalUrl=officialUrl;
-      transport="Google Translate mirror";
-    }catch(error){
-      failures.push("intermediario: "+String(error?.message||error).slice(0,180));
-      return jsonReply({
-        error:"ISBN Argentina no pudo consultarse desde el gateway ni desde el intermediario.",
-        code:"isbn_ar_unavailable",detail:failures.join(" · "),searchUrl:officialUrl
-      },502,headers);
+      failures.push(host + " HTTP " + response.status);
+    } catch (error) {
+      failures.push(host + ": " + String(error?.message || error).slice(0, 140));
     }
   }
-  if(html.length>5*1024*1024)return jsonReply({error:"ISBN Argentina returned an oversized result page."},502,headers);
-  const items=isbnArgentinaExtractCandidates(html,finalUrl,query);
-  if(!items.length){
-    const plain=melosHtmlText(html);
-    const saysNone=/mostrando\s+0\s+resultados?|no se encontraron? resultados?|sin resultados/i.test(plain);
-    if(!saysNone)return jsonReply({
-      error:"ISBN Argentina respondió, pero el gateway no pudo interpretar el formato del registro.",
-      code:"isbn_ar_parse_failed",transport,detail:plain.slice(0,260),searchUrl:officialUrl
-    },502,headers);
+
+  if (!upstream) {
+    const upstreamStatus = failures.some(value => /HTTP 526\\b/.test(value)) ? 526 : null;
+    const tlsOriginError = upstreamStatus === 526;
+    return jsonReply({
+      error: tlsOriginError
+        ? "ISBN Argentina devolvió HTTP 526: su proxy Cloudflare no pudo validar el certificado TLS del servidor de origen. No es un ISBN inexistente."
+        : "ISBN Argentina no pudo consultarse directamente desde el gateway.",
+      code: tlsOriginError ? "isbn_ar_origin_tls_error" : "isbn_ar_unavailable",
+      upstreamStatus,
+      detail: failures.join(" · "),
+      searchUrl: officialUrl
+    }, 502, headers);
   }
-  return jsonReply({match:items.length>0,items,query,searchUrl:officialUrl,transport,
-    pageTitle:melosHtmlText((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]||"")},200,headers);
+
+  const html = await upstream.text();
+  if (html.length > 5 * 1024 * 1024) {
+    return jsonReply({ error: "ISBN Argentina returned an oversized result page." }, 502, headers);
+  }
+
+  const items = isbnArgentinaExtractCandidates(html, searchUrl, query);
+  if (!items.length) {
+    const plain = melosHtmlText(html);
+    const saysNone = /mostrando\\s+0\\s+resultados?|no se encontraron? resultados?|sin resultados/i.test(plain);
+    if (!saysNone) {
+      return jsonReply({
+        error: "ISBN Argentina respondió, pero el gateway no pudo interpretar el formato del registro.",
+        code: "isbn_ar_parse_failed",
+        detail: plain.slice(0, 260),
+        searchUrl: officialUrl
+      }, 502, headers);
+    }
+  }
+
+  return jsonReply({
+    match: items.length > 0,
+    items,
+    query,
+    searchUrl: officialUrl,
+    transport: "official",
+    pageTitle: melosHtmlText((html.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i) || [])[1] || "")
+  }, 200, headers);
 }
 
 async function lookupIsbnLabBook(request, env, headers) {
