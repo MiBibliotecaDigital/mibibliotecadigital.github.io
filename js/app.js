@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false;
 
-const APP_BUILD='20261129-isbn-ar-direct-v17';
+const APP_BUILD='20261129-google-books-api-v18';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -647,14 +647,16 @@ function editDocumentMetadata(id){
    manualIsbnStatus.textContent=sourceStatus.join(' · ');
    if(!ranked.length){
     const agencyUrl='https://www.isbn.org.ar/weblib/index.php?textobu='+encodeURIComponent(queryIsbn);
+    const googleSearchUrl='https://www.google.com/search?q='+encodeURIComponent('ISBN:'+queryIsbn);
     const unavailable=sources.filter((source,index)=>settled[index].status==='rejected').map(source=>source.name);
     const emptyMessage=unavailable.length
      ?'No se pudo confirmar si existe una ficha para este ISBN porque no respondieron correctamente estas fuentes: '+unavailable.join(', ')+'. Un error de conexión no significa que el ISBN no exista.'
      :'Ninguna fuente devolvió una ficha para este ISBN. El número es formalmente válido, pero no se encontró un registro bibliográfico.';
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la consulta directamente en ISBN Argentina ↗</a></small>';
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-empty">'+esc(emptyMessage)+'</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Abrir la consulta directamente en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>';
    }else{
     const agencyUrl='https://www.isbn.org.ar/weblib/index.php?textobu='+encodeURIComponent(queryIsbn);
-    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la consulta oficial en ISBN Argentina ↗</a></small>'+ranked.slice(0,8).map((item,index)=>{
+    const googleSearchUrl='https://www.google.com/search?q='+encodeURIComponent('ISBN:'+queryIsbn);
+    manualIsbnResults.innerHTML='<div class="isbn-lookup-result-count">'+ranked.length+' ficha(s) encontrada(s). Elegí una para cargarla en el formulario y revisarla.</div><small><a href="'+esc(agencyUrl)+'" target="_blank" rel="noopener noreferrer">Ver también la consulta oficial en ISBN Argentina ↗</a> · <a href="'+esc(googleSearchUrl)+'" target="_blank" rel="noopener noreferrer">Buscar este ISBN en Google ↗</a></small>'+ranked.slice(0,8).map((item,index)=>{
      const candidate=item.candidate;
      const identifiers=(candidate.isbns||[]).slice(0,5).join(' · ');
      const link=candidate.sourceUrl&&/^https?:\/\//i.test(candidate.sourceUrl)?'<a href="'+esc(candidate.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Abrir registro ↗</a>':'';
@@ -1429,7 +1431,7 @@ function metadataCandidateAccepted(candidate){
 
 function metadataCandidateFromGoogle(item){
  const v=item?.volumeInfo||{},ids=(v.industryIdentifiers||[]).map(x=>metadataValidIsbn(x.identifier)).filter(Boolean),date=String(v.publishedDate||'').match(/(?:18|19|20)\d{2}/);
- return{title:metadataTitleClean(v.title||''),authors:(v.authors||[]).map(metadataAuthorClean).filter(metadataAuthorUsable),isbns:[...new Set(ids)],identifiers:[...new Set(ids)].map(value=>({type:'isbn',value,normalized:value})),publisher:String(v.publisher||''),year:date?Number(date[0]):null,description:metadataCleanDescription(v.description),tags:(v.categories||[]).flatMap(x=>String(x).split(/[\/;|]/)).map(x=>x.trim()).filter(Boolean).slice(0,30),pageCount:v.pageCount||null,source:'Google Books',printType:String(v.printType||'').toUpperCase(),sourceId:item?.id||null};
+ return{title:metadataTitleClean(v.title||''),authors:(v.authors||[]).map(metadataAuthorClean).filter(metadataAuthorUsable),isbns:[...new Set(ids)],identifiers:[...new Set(ids)].map(value=>({type:'isbn',value,normalized:value})),publisher:String(v.publisher||''),year:date?Number(date[0]):null,description:metadataCleanDescription(v.description),tags:(v.categories||[]).flatMap(x=>String(x).split(/[\/;|]/)).map(x=>x.trim()).filter(Boolean).slice(0,30),pageCount:v.pageCount||null,source:'Google Books',printType:String(v.printType||'').toUpperCase(),sourceId:item?.id||null,sourceUrl:v.infoLink||v.canonicalVolumeLink||null};
 }
 
 function metadataCandidateFromIsbnLab(book, queriedIsbn) {
