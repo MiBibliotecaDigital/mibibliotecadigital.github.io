@@ -15,8 +15,7 @@ export function createProfesoradoFeature(options){
   function reset(){subjects=[];links=[]}
   function yearLabel(year){return year===1?'Primer año':year===2?'Segundo año':year===3?'Tercer año':'Cuarto año'}
   function ordinal(year){return year===1?'1.er año':year===2?'2.º año':year===3?'3.er año':'4.º año'}
-  function isEdiOverview(subject){return subject?.subject_type==='institutional'&&subject.name==='Marco general del Espacio de Definición Institucional'}
-  function isEdiUnit(subject){return subject?.subject_type==='institutional'&&!isEdiOverview(subject)}
+  function isEdiUnit(subject){return subject?.subject_type==='institutional'}
   function shortField(field){
     if(field==='Formación Específica')return'Específica';
     if(field==='Formación en la Práctica Profesional')return'Práctica Profesional';
@@ -43,7 +42,6 @@ export function createProfesoradoFeature(options){
   function page(){
     const regular=subjects.filter(x=>x.subject_type==='subject');
     const ediUnits=subjects.filter(isEdiUnit).sort((a,b)=>(a.name||'').localeCompare(b.name||'','es',{sensitivity:'base'}));
-    const ediOverview=subjects.find(isEdiOverview);
     const total=regular.reduce((n,x)=>n+Number(x.hours||0),0)+ediUnits.reduce((n,x)=>n+Number(x.hours||0),0);
     const years=[1,2,3,4].map(year=>{
       const rows=regular.filter(x=>Number(x.year)===year),hours=rows.reduce((n,x)=>n+Number(x.hours||0),0);
@@ -57,8 +55,7 @@ export function createProfesoradoFeature(options){
       '<div class="curriculum-section-heading"><div><h2>Trayecto por año</h2><p>37 materias · 2.784 horas</p></div></div>'+
       '<section class="curriculum-tree">'+(regular.length?years:'<div class="panel">Todavía no se cargó el contenido curricular.</div>')+'</section>'+
       '<section class="curriculum-edi-section"><div class="curriculum-section-heading"><h2>Espacios de Definición Institucional (EDI)</h2><p>Cuatro espacios de 64 horas cada uno, sin año ni orden curricular asignado.</p></div><div class="curriculum-subject-list curriculum-edi-list">'+(ediRows||'<p class="curriculum-empty-bibliography">Todavía no se cargaron espacios EDI.</p>')+'</div></section>'+
-      (ediOverview?'<section class="curriculum-edi panel"><div class="curriculum-edi-label">MARCO GENERAL</div><div><h2>'+esc(ediOverview.name)+'</h2><p>256 horas institucionales disponibles para los Espacios de Definición Institucional.</p><p>El diseño curricular permite que cada institución defina las propuestas, sus formatos y su organización. Los EDI se muestran aquí separados de las materias anuales.</p></div><button class="secondary" type="button" data-curriculum-subject="'+esc(ediOverview.id)+'">Ver marco general</button></section>':'')+
-      '<p class="footnote">Las 37 materias y el marco general del E.D.I. proceden del Diseño Curricular. Los cuatro espacios EDI se incorporaron a partir de la oferta institucional publicada y de referencias curriculares complementarias; sus fichas son síntesis orientativas, no transcripciones literales de programas vigentes.</p>';
+      '<p class="footnote">Las 37 materias proceden del Diseño Curricular. Los cuatro espacios EDI se incorporaron a partir de la oferta institucional publicada y de referencias curriculares complementarias; sus fichas son síntesis orientativas, no transcripciones literales de programas vigentes.</p>';
   }
   function adminPage(){
     const regular=subjects.filter(x=>x.subject_type==='subject');
@@ -74,13 +71,13 @@ export function createProfesoradoFeature(options){
   }
   function openSubject(subjectId){
     const subject=subjects.find(x=>x.id===subjectId);if(!subject)return;
-    const list=bibliographyFor(subject.id),isEdi=isEdiUnit(subject),isOverview=isEdiOverview(subject);
-    const eyebrow=isOverview?'MARCO GENERAL DEL E.D.I.':(isEdi?'ESPACIO DE DEFINICIÓN INSTITUCIONAL · EDI':ordinal(Number(subject.year))+' · MATERIA '+String(subject.subject_number||''));
+    const list=bibliographyFor(subject.id),isEdi=isEdiUnit(subject);
+    const eyebrow=isEdi?'ESPACIO DE DEFINICIÓN INSTITUCIONAL · EDI':ordinal(Number(subject.year))+' · MATERIA '+String(subject.subject_number||'');
     const m=document.createElement('div');m.className='modal-bg curriculum-modal-bg';
     m.innerHTML='<section class="modal curriculum-modal"><header class="curriculum-modal-header"><div><span class="eyebrow">'+eyebrow+'</span><h2>'+esc(subject.name)+'</h2><p>'+esc(subject.training_field)+' · '+Number(subject.hours||0)+' horas</p></div><button id="curriculum-close" type="button" class="secondary">Cerrar ×</button></header>'+
       '<div class="curriculum-modal-body"><section class="curriculum-detail-section"><h3>Presentación y contenidos mínimos</h3><div class="curriculum-content-body">'+contentMarkup(subject.content)+'</div></section>'+
       '<section class="curriculum-detail-section curriculum-correlatives"><h3>Correlatividades</h3><p>'+esc(subject.correlatives||'El diseño no indica correlatividades para este espacio.')+'</p>'+(subject.correlatives_note?'<p class="curriculum-note">'+esc(subject.correlatives_note)+'</p>':'')+'</section>'+
-      '<section class="curriculum-detail-section curriculum-bibliography"><div class="curriculum-bibliography-heading"><div><h3>Bibliografía recomendada</h3><p>Materiales seleccionados de la biblioteca.</p></div>'+(getRole()==='admin'&&!isOverview?'<button class="secondary" id="curriculum-edit-bibliography" type="button">Administrar</button>':'')+'</div>'+
+      '<section class="curriculum-detail-section curriculum-bibliography"><div class="curriculum-bibliography-heading"><div><h3>Bibliografía recomendada</h3><p>Materiales seleccionados de la biblioteca.</p></div>'+(getRole()==='admin'?'<button class="secondary" id="curriculum-edit-bibliography" type="button">Administrar</button>':'')+'</div>'+
       (list.length?'<div class="curriculum-book-list">'+list.map(book=>'<button type="button" class="curriculum-book-link" data-open-curriculum-book="'+esc(book.id)+'"><span class="curriculum-book-icon">PDF</span><span><b>'+esc(book.title)+'</b><small>'+esc(book.author||'Autor no indicado')+(book.year?' · '+esc(book.year):'')+'</small></span><i>›</i></button>').join('')+'</div>':'<div class="curriculum-empty-bibliography">Todavía no se asignó bibliografía recomendada para esta materia.</div>')+
       '</section></div></section>';
     document.body.append(m);
@@ -91,7 +88,7 @@ export function createProfesoradoFeature(options){
   }
   function openManager(subjectId){
     if(getRole()!=='admin'||!live||!db){toast('La asignación de bibliografía requiere una sesión de administración real.');return}
-    const subject=subjects.find(x=>x.id===subjectId);if(!subject||isEdiOverview(subject)){toast('El marco general del E.D.I. no es una unidad asignable.');return}
+    const subject=subjects.find(x=>x.id===subjectId);if(!subject)return;
     const current=new Set(links.filter(x=>x.subject_id===subjectId).map(x=>x.document_id));
     const selected=new Set(current),allBooks=[...(getBooks()||[])];
     const m=document.createElement('div');m.className='modal-bg curriculum-modal-bg';
