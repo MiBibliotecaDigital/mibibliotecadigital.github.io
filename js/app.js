@@ -2,9 +2,9 @@ import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
 const c=window.BIBLIOTECA_CONFIG||{},live=!!(c.supabaseUrl&&c.supabaseAnonKey&&c.demoMode===false),db=live?createClient(c.supabaseUrl,c.supabaseAnonKey):null,root=document.querySelector('#app');
 let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],collections=[],selectedFiles=[],uploadInProgress=false,metadataInProgress=false,metadataCancelRequested=false,metadataQueueProgress={done:0,total:0,failed:0},favs=new Set(),history=[],sortBy='title',sortDir='asc',viewMode='grid',density=3,filterCollection='',filterCategory='',filterTags=new Set(),bookAdminStatus='all',selectedBookIds=new Set();
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
-let thumbnailBatchRunning=false;
+let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261129-google-lookup-no-popup-v27';
+const APP_BUILD='20261130-user-access-control-v28';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -40,6 +40,8 @@ async function checkForNewBuild(){
 setTimeout(checkForNewBuild,2500);
 setInterval(checkForNewBuild,60000);
 window.addEventListener('focus',checkForNewBuild);
+window.addEventListener('focus',checkAccountAccess);
+setInterval(checkAccountAccess,30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForNewBuild()});
 const coverThumbnailCache=new Map(),coverThumbnailPending=new Set(),coverThumbnailFailed=new Set(),coverThumbnailPromises=new Map();let coverObserver=null,coverQueue=[],coverWorkers=0;let coverSessionEpoch=0;
 const sample=[['d1','Atlas del Archipielago Luminario','Elena Mar de Papel','Geografia imaginaria','atlas-luminario.pdf','sea'],['d2','Herbario de Arrecife Azul','Tomas del Invernadero','Naturaleza','herbario-arrecife-azul.pdf','leaf'],['d3','Cuaderno musical de Ciudad Resonante','Mara Afinacion','Musica','cuaderno-musica-ciudad.pdf','amber']].map(x=>({id:x[0],title:x[1],author:x[2],category:x[3],year:2026,pages:1,size:'PDF de muestra',provider:'demo',path:'/demo/pdfs/'+x[4],tone:x[5]}));
@@ -59,8 +61,30 @@ document.addEventListener('click',event=>{
 });
 
 function login(msg=''){window.__BIBLIOTECA_READY__=true;root.innerHTML='<button id="theme-toggle" class="login-theme-toggle" type="button">'+(themeMode==='dark'?'☀ Modo claro':'☾ Modo oscuro')+'</button><div class="demo-strip">'+(live?'ACCESO PRIVADO · SUPABASE':'MODO DEMOSTRACION · USUARIOS FICTICIOS')+'</div><main class="login"><section class="art" aria-hidden="true"><div class="brand"><b>B</b></div></section><section class="login-side"><form id="login"><div class="mark">B</div><h2>Bienvenido</h2><p>Ingresa para continuar a tu biblioteca.</p>'+(msg?'<div class="notice">'+esc(msg)+'</div>':'')+'<label>Correo o nombre de usuario<input name="email" type="text" autocomplete="username" required></label><label>Contrasena<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Ingresar →</button>'+(live?'':'<div class="demo-box"><b>CUENTAS FICTICIAS</b>Administrador: admin@biblioteca.local <code>admin1234</code>Lector: demo@biblioteca.local <code>demo1234</code><small>Solo para probar la interfaz. No son cuentas reales ni protegen datos privados.</small></div>')+'</form></section></main>';document.querySelector('#login').onsubmit=signIn;document.querySelector('#theme-toggle').onclick=toggleTheme}
-async function signIn(e){e.preventDefault();let f=new FormData(e.currentTarget),email=String(f.get('email')).toLowerCase(),password=String(f.get('password'));if(!live){let a=email==='admin@biblioteca.local'&&password==='admin1234'?['Administracion de prueba','admin']:email==='demo@biblioteca.local'&&password==='demo1234'?['Lector de ejemplo','reader']:null;if(!a)return login('Credenciales incorrectas. Usa las cuentas de prueba.');me={email,name:a[0]};role=a[1];books=sample;users=demoUsers;return render()}let data,error;if(email.includes('@')){({data,error}=await db.auth.signInWithPassword({email,password}));if(error)return login(error.message);await loadUser(data.user)}else{const result=await db.functions.invoke('username-login',{body:{username:email,password}});if(result.error)return login('Usuario o contraseña incorrectos.');const session=result.data;if(!session?.access_token||!session?.refresh_token)return login('Respuesta de acceso no válida.');const saved=await db.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});if(saved.error)return login(saved.error.message);await loadUser(saved.data.user)}}
-async function loadUser(u){let {data:p,error}=await db.from('profiles').select('full_name,username,role,status').eq('id',u.id).single();if(error||!p||p.status!=='active'){await db.auth.signOut();return login('Cuenta sin perfil activo.')}me={id:u.id,email:u.email,username:p.username||'',name:p.full_name||u.email};role=p.role;let docQuery=db.from('documents').select('id,title,authors,publication_year,category,page_count,size_bytes,file_fingerprint,provider,demo_path,is_published,description,collection_id,tags,isbn,publisher,metadata_source,metadata_reviewed,upload_status,metadata_status,metadata_error,original_filename,uploaded_by,metadata_match_status,metadata_confidence,metadata_candidate,document_kind,metadata_checked_at,bibliographic_identifiers,metadata_evidence').order('title');if(role!=='admin')docQuery=docQuery.eq('is_published',true);let {data:d,error:de}=await docQuery;if(de){books=[];pendingDocs=[];toast(de.message)}else{const rows=d||[];const mapDoc=(x,i)=>({id:x.id,title:metadataTitleClean(x.title),author:(x.authors||[]).join(', '),authors:x.authors||[],year:x.publication_year||'',category:x.category||'General',pages:x.page_count||'—',pageCount:x.page_count||0,size:x.size_bytes?Math.round(x.size_bytes/1024)+' KB':'—',sizeBytes:x.size_bytes||0,fileFingerprint:x.file_fingerprint||null,provider:x.provider,path:x.demo_path||'',description:x.description||'',collectionId:x.collection_id||'',tags:x.tags||[],isbn:x.isbn||'',publisher:x.publisher||'',metadataSource:x.metadata_source||'filename',metadataReviewed:!!x.metadata_reviewed,uploadStatus:x.upload_status||'stored',metadataStatus:x.metadata_status||'pending',metadataError:x.metadata_error||'',originalFilename:x.original_filename||'',metadataMatchStatus:x.metadata_match_status||'unmatched',metadataConfidence:x.metadata_confidence??null,metadataCandidate:x.metadata_candidate||null,bibliographicIdentifiers:Array.isArray(x.bibliographic_identifiers)?x.bibliographic_identifiers:[],documentKind:x.document_kind||'unknown',metadataCheckedAt:x.metadata_checked_at||null,metadataEvidence:x.metadata_evidence||{},uploadedBy:x.uploaded_by||null,tone:['sea','leaf','amber'][i%3]});books=rows.filter(x=>x.is_published).map(mapDoc);pendingDocs=role==='admin'?rows.filter(x=>!x.is_published).map(mapDoc):[];}let {data:cs}=await db.from('collections').select('id,name,description').order('name');collections=cs||[];if(role==='admin'){const {data:ud,error:ue}=await db.functions.invoke('admin-users',{body:{action:'list'}});if(ue){users=[];let detail=ue.message||'Error desconocido';try{const payload=await ue.context?.json?.();if(payload?.error)detail=payload.error}catch{}toast('No se pudo cargar la lista de usuarios: '+detail)}else users=ud?.users||[]}else users=[];render();
+async function signIn(e){
+ e.preventDefault();
+ const f=new FormData(e.currentTarget);
+ const identifier=String(f.get('email')||'').trim().toLowerCase();
+ const password=String(f.get('password')||'');
+ if(!live){
+  const a=identifier==='admin@biblioteca.local'&&password==='admin1234'?['Administracion de prueba','admin']:identifier==='demo@biblioteca.local'&&password==='demo1234'?['Lector de ejemplo','reader']:null;
+  if(!a)return login('Credenciales incorrectas. Usa las cuentas de prueba.');
+  me={email:identifier,name:a[0]};role=a[1];books=sample;users=demoUsers;return render();
+ }
+ const result=await db.functions.invoke('username-login',{body:{identifier,password}});
+ if(result.error){
+  let message=result.data?.error||'Usuario o contraseña incorrectos.';
+  try{const payload=await result.error.context?.json?.();if(payload?.error)message=payload.error}catch{}
+  return login(message);
+ }
+ const response=result.data||{};
+ if(response.blocked)return endBlockedSession(response.message||defaultAccountAccessMessage(response.status));
+ if(!response.access_token||!response.refresh_token)return login(response.error||'No se recibió una sesión válida.');
+ const saved=await db.auth.setSession({access_token:response.access_token,refresh_token:response.refresh_token});
+ if(saved.error)return login(saved.error.message);
+ await loadUser(saved.data.user);
+}
+async function loadUser(u){let {data:p,error}=await db.from('profiles').select('full_name,username,role,status,access_message').eq('id',u.id).single();if(error||!p)return endBlockedSession('No se pudo verificar el estado de tu cuenta. Volvé a iniciar sesión.');if(p.status!=='active')return endBlockedSession(defaultAccountAccessMessage(p.status,p.access_message));me={id:u.id,email:u.email,username:p.username||'',name:p.full_name||u.email};role=p.role;let docQuery=db.from('documents').select('id,title,authors,publication_year,category,page_count,size_bytes,file_fingerprint,provider,demo_path,is_published,description,collection_id,tags,isbn,publisher,metadata_source,metadata_reviewed,upload_status,metadata_status,metadata_error,original_filename,uploaded_by,metadata_match_status,metadata_confidence,metadata_candidate,document_kind,metadata_checked_at,bibliographic_identifiers,metadata_evidence').order('title');if(role!=='admin')docQuery=docQuery.eq('is_published',true);let {data:d,error:de}=await docQuery;if(de){books=[];pendingDocs=[];toast(de.message)}else{const rows=d||[];const mapDoc=(x,i)=>({id:x.id,title:metadataTitleClean(x.title),author:(x.authors||[]).join(', '),authors:x.authors||[],year:x.publication_year||'',category:x.category||'General',pages:x.page_count||'—',pageCount:x.page_count||0,size:x.size_bytes?Math.round(x.size_bytes/1024)+' KB':'—',sizeBytes:x.size_bytes||0,fileFingerprint:x.file_fingerprint||null,provider:x.provider,path:x.demo_path||'',description:x.description||'',collectionId:x.collection_id||'',tags:x.tags||[],isbn:x.isbn||'',publisher:x.publisher||'',metadataSource:x.metadata_source||'filename',metadataReviewed:!!x.metadata_reviewed,uploadStatus:x.upload_status||'stored',metadataStatus:x.metadata_status||'pending',metadataError:x.metadata_error||'',originalFilename:x.original_filename||'',metadataMatchStatus:x.metadata_match_status||'unmatched',metadataConfidence:x.metadata_confidence??null,metadataCandidate:x.metadata_candidate||null,bibliographicIdentifiers:Array.isArray(x.bibliographic_identifiers)?x.bibliographic_identifiers:[],documentKind:x.document_kind||'unknown',metadataCheckedAt:x.metadata_checked_at||null,metadataEvidence:x.metadata_evidence||{},uploadedBy:x.uploaded_by||null,tone:['sea','leaf','amber'][i%3]});books=rows.filter(x=>x.is_published).map(mapDoc);pendingDocs=role==='admin'?rows.filter(x=>!x.is_published).map(mapDoc):[];}let {data:cs}=await db.from('collections').select('id,name,description').order('name');collections=cs||[];if(role==='admin'){const {data:ud,error:ue}=await db.functions.invoke('admin-users',{body:{action:'list'}});if(ue){users=[];let detail=ue.message||'Error desconocido';try{const payload=await ue.context?.json?.();if(payload?.error)detail=payload.error}catch{}toast('No se pudo cargar la lista de usuarios: '+detail)}else users=ud?.users||[]}else users=[];render();void checkAccountAccess();
   const pendingDocument=new URLSearchParams(window.location.search).get('open');
   if(pendingDocument){
     const cleanUrl=new URL(window.location.href);cleanUrl.searchParams.delete('open');
@@ -68,6 +92,39 @@ async function loadUser(u){let {data:p,error}=await db.from('profiles').select('
     if(books.some(x=>x.id===pendingDocument)||pendingDocs.some(x=>x.id===pendingDocument))setTimeout(()=>openBook(pendingDocument),0);
     else setTimeout(()=>toast('El documento solicitado no está disponible para esta cuenta.'),0);
   }
+}
+function defaultAccountAccessMessage(status,message){
+ const custom=String(message||'').trim();
+ if(custom)return custom;
+ return status==='paused'
+  ?'Tu cuenta está pausada temporalmente. Comunicate con la administración de la biblioteca para obtener más información.'
+  :'Tu cuenta se encuentra suspendida. Comunicate con la administración de la biblioteca para obtener más información.';
+}
+async function endBlockedSession(message){
+ me=null;role='reader';books=[];pendingDocs=[];users=[];collections=[];
+ try{
+  const {error}=await db.auth.signOut({scope:'global'});
+  if(error)await db.auth.signOut({scope:'local'});
+ }catch{
+  try{await db.auth.signOut({scope:'local'})}catch{}
+ }
+ login(message||'Tu cuenta no tiene acceso activo a la biblioteca.');
+}
+async function checkAccountAccess(){
+ if(!live||!me?.id||accountAccessCheckRunning)return;
+ accountAccessCheckRunning=true;
+ try{
+  const {data:profile,error}=await db.from('profiles').select('status,access_message').eq('id',me.id).maybeSingle();
+  if(error)return;
+  if(!profile)return endBlockedSession('Tu cuenta ya no está disponible. Volvé a iniciar sesión.');
+  if(profile.status!=='active')return endBlockedSession(defaultAccountAccessMessage(profile.status,profile.access_message));
+  const {data:sessionActive,error:sessionError}=await db.rpc('is_current_session_active');
+  if(!sessionError&&sessionActive!==true)return endBlockedSession('Tu sesión fue revocada. Volvé a iniciar sesión.');
+ }catch(error){
+  console.debug('No se pudo comprobar el estado de la cuenta:',error?.message||error);
+ }finally{
+  accountAccessCheckRunning=false;
+ }
 }
 function nav(p,t){return '<button class="nav '+(page===p?'active':'')+'" data-page="'+p+'">'+t+'</button>'}
 function card(b){
@@ -700,7 +757,11 @@ function editDocumentMetadata(id){
  m.querySelector('#save-private').onclick=()=>save(published);m.querySelector('#publish-toggle').onclick=()=>save(!published);
 }
 
-function usersPage(){return '<div class="heading"><div><h1>Usuarios</h1><p>Creá cuentas y administrá permisos de acceso.</p></div><button class="primary" id="add">+ Crear usuario</button></div><div class="panel"><table class="user-table"><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>'+users.map(u=>'<tr><td><b>'+esc(u.name||'Sin nombre')+'</b><small>@'+esc(u.username||'sin username')+'</small></td><td>'+esc(u.email)+'</td><td>'+label(u.role)+'</td><td>'+(u.status==='active'?'Activo':'Suspendido')+'</td><td><button class="small-action" data-edit-user="'+esc(u.id)+'">Editar</button>'+(u.id!==me.id?'<button class="small-action danger" data-delete-user="'+esc(u.id)+'">Eliminar</button>':'<span class="muted">Tu cuenta</span>')+'</td></tr>').join('')+'</table></div>'}
+function usersPage(){
+ const statusLabel=status=>status==='active'?'Activo':status==='paused'?'Pausado':'Suspendido';
+ return '<div class="heading"><div><h1>Usuarios</h1><p>Creá cuentas y administrá permisos de acceso.</p></div><button class="primary" id="add">+ Crear usuario</button></div><div class="panel"><table class="user-table"><tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr>'+users.map(u=>'<tr><td><b>'+esc(u.name||'Sin nombre')+'</b><small>@'+esc(u.username||'sin username')+'</small></td><td>'+esc(u.email)+'</td><td>'+label(u.role)+'</td><td>'+statusLabel(u.status)+(u.access_message?'<small>'+esc(u.access_message)+'</small>':'')+'</td><td><button class="small-action" data-edit-user="'+esc(u.id)+'">Editar</button>'+(u.id!==me.id?'<button class="small-action danger" data-delete-user="'+esc(u.id)+'">Eliminar</button>':'<span class="muted">Tu cuenta</span>')+'</td></tr>').join('')+'</table></div>';
+}
+
 function accountPage(){return '<div class="heading"><div><h1>Mi cuenta</h1><p>Administrá tus datos y métodos de acceso.</p></div></div><div class="panel account-panel"><form id="account-form"><label>Nombre visible<input name="fullName" maxlength="120" value="'+esc(me.name)+'" required></label><label>Nombre de usuario<input name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" value="'+esc(me.username||'')+'" placeholder="ej. usuario.biblioteca"><small>3–32 caracteres: letras, números, punto, guion o guion bajo.</small></label><label>Correo electrónico<input name="email" type="email" value="'+esc(me.email)+'" required></label><div class="account-divider"></div><h3>Cambiar contraseña</h3><p class="muted">Dejá estos campos vacíos si no querés modificarla.</p><label>Nueva contraseña<input name="password" type="password" minlength="8" autocomplete="new-password"></label><label>Repetir nueva contraseña<input name="password2" type="password" minlength="8" autocomplete="new-password"></label><button class="primary">Guardar cambios</button></form></div>'}
 async function saveAccount(e){e.preventDefault();const f=new FormData(e.currentTarget),fullName=String(f.get('fullName')||'').trim(),username=String(f.get('username')||'').trim().toLowerCase(),email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||''),password2=String(f.get('password2')||''),emailChanged=email!==me.email;if(!fullName)return toast('Ingresá tu nombre.');if(username&&!/^[a-z0-9._-]{3,32}$/.test(username))return toast('El username debe tener 3–32 caracteres válidos.');if(password&&password.length<8)return toast('La contraseña debe tener al menos 8 caracteres.');if(password!==password2)return toast('Las contraseñas no coinciden.');const {error:profileError}=await db.from('profiles').update({full_name:fullName,username:username||null}).eq('id',me.id);if(profileError)return toast('No se pudo guardar el perfil: '+profileError.message);const authUpdates={data:{full_name:fullName}};if(emailChanged)authUpdates.email=email;if(password)authUpdates.password=password;const {data,error}=await db.auth.updateUser(authUpdates);if(error)return toast('El perfil se guardó, pero falló la actualización de credenciales: '+error.message);me.name=fullName;me.username=username;me.email=data.user?.email||me.email;toast(emailChanged?'Perfil actualizado. Revisá tu correo para confirmar la nueva dirección.':'Datos de cuenta actualizados.');await loadUser(data.user||me)}
 function catalogControls(){
@@ -1054,8 +1115,27 @@ async function openBook(id){
 }
 
 async function adminUsersAction(body){const {data,error}=await db.functions.invoke('admin-users',{body});if(error)throw new Error(error.message||'Error de administración');if(data?.error)throw new Error(data.error);return data}
-function addUser(){const m=document.createElement('div');m.className='modal-bg';m.innerHTML='<section class="modal user-modal"><header><b>Crear usuario</b><button id="close" type="button">Cerrar</button></header><form id="new"><label>Nombre visible<input name="fullName" required maxlength="120"></label><label>Username opcional<input name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}"></label><label>Correo electrónico<input name="email" type="email" required></label><label>Contraseña temporal<input name="password" type="password" minlength="8" required></label><label>Rol<select name="role"><option value="reader">Lector</option><option value="editor">Editor</option><option value="admin">Administrador</option></select></label><button class="primary">Crear usuario</button></form></section>';document.body.append(m);m.querySelector('#close').onclick=()=>m.remove();m.querySelector('#new').onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));try{await adminUsersAction({action:'create',...body});toast('Usuario creado.');m.remove();await loadUser(me)}catch(error){toast('No se pudo crear: '+error.message)}}}
-function editUser(id){const u=users.find(x=>x.id===id);if(!u)return;const m=document.createElement('div');m.className='modal-bg';m.innerHTML='<section class="modal user-modal"><header><b>Editar usuario</b><button id="close" type="button">Cerrar</button></header><form id="edit"><label>Nombre visible<input name="fullName" maxlength="120" value="'+esc(u.name)+'" required></label><label>Username<input name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" value="'+esc(u.username||'')+'"></label><label>Rol<select name="role"><option value="reader" '+(u.role==='reader'?'selected':'')+'>Lector</option><option value="editor" '+(u.role==='editor'?'selected':'')+'>Editor</option><option value="admin" '+(u.role==='admin'?'selected':'')+'>Administrador</option></select></label><label>Estado<select name="status"><option value="active" '+(u.status==='active'?'selected':'')+'>Activo</option><option value="suspended" '+(u.status==='suspended'?'selected':'')+'>Suspendido</option></select></label><p class="muted">Correo: '+esc(u.email)+' · el usuario puede cambiarlo desde Mi cuenta.</p><button class="primary">Guardar cambios</button></form></section>';document.body.append(m);m.querySelector('#close').onclick=()=>m.remove();m.querySelector('#edit').onsubmit=async e=>{e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));try{await adminUsersAction({action:'update',userId:id,...body});toast('Usuario actualizado.');m.remove();await loadUser(me)}catch(error){toast('No se pudo actualizar: '+error.message)}}}
+function addUser(){
+ const m=document.createElement('div');m.className='modal-bg';
+ m.innerHTML='<section class="modal user-modal"><header><b>Crear usuario</b><button id="close" type="button">Cerrar</button></header><form id="new"><label>Nombre visible<input name="fullName" required maxlength="120"></label><label>Username opcional<input name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}"></label><label>Correo electrónico<input name="email" type="email" required></label><label>Contraseña temporal<input name="password" type="password" minlength="8" required></label><label>Rol<select name="role"><option value="reader">Lector</option><option value="editor">Editor</option><option value="admin">Administrador</option></select></label><label>Estado inicial<select name="status"><option value="active" selected>Activo</option><option value="paused">Pausado</option><option value="suspended">Suspendido</option></select></label><label>Mensaje para el usuario<textarea name="accessMessage" rows="3" maxlength="1000" placeholder="Mensaje que verá al intentar ingresar con sus credenciales"></textarea><small>Se muestra después de validar la contraseña. Una cuenta pausada o suspendida no podrá iniciar sesión.</small></label><button class="primary">Crear usuario</button></form></section>';
+ document.body.append(m);m.querySelector('#close').onclick=()=>m.remove();
+ m.querySelector('#new').onsubmit=async e=>{
+  e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));
+  try{await adminUsersAction({action:'create',...body});toast('Usuario creado.');m.remove();await loadUser(me)}
+  catch(error){toast('No se pudo crear: '+error.message)}
+ };
+}
+function editUser(id){
+ const u=users.find(x=>x.id===id);if(!u)return;
+ const m=document.createElement('div');m.className='modal-bg';
+ m.innerHTML='<section class="modal user-modal"><header><b>Editar usuario</b><button id="close" type="button">Cerrar</button></header><form id="edit"><label>Nombre visible<input name="fullName" maxlength="120" value="'+esc(u.name)+'" required></label><label>Username<input name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" value="'+esc(u.username||'')+'"></label><label>Rol<select name="role"><option value="reader" '+(u.role==='reader'?'selected':'')+'>Lector</option><option value="editor" '+(u.role==='editor'?'selected':'')+'>Editor</option><option value="admin" '+(u.role==='admin'?'selected':'')+'>Administrador</option></select></label><label>Estado<select name="status"><option value="active" '+(u.status==='active'?'selected':'')+'>Activo</option><option value="paused" '+(u.status==='paused'?'selected':'')+'>Pausado</option><option value="suspended" '+(u.status==='suspended'?'selected':'')+'>Suspendido</option></select></label><label>Mensaje para el usuario<textarea name="accessMessage" rows="3" maxlength="1000" placeholder="Mensaje visible cuando intente ingresar">'+esc(u.access_message||'')+'</textarea><small>El mensaje solo se muestra después de validar las credenciales. Al pausar o suspender se revocan las sesiones activas.</small></label><p class="muted">Correo: '+esc(u.email)+' · el usuario puede cambiarlo desde Mi cuenta.</p><button class="primary">Guardar cambios</button></form></section>';
+ document.body.append(m);m.querySelector('#close').onclick=()=>m.remove();
+ m.querySelector('#edit').onsubmit=async e=>{
+  e.preventDefault();const body=Object.fromEntries(new FormData(e.currentTarget));
+  try{await adminUsersAction({action:'update',userId:id,...body});toast('Usuario actualizado.');m.remove();await loadUser(me)}
+  catch(error){toast('No se pudo actualizar: '+error.message)}
+ };
+}
 async function deleteUser(id){const u=users.find(x=>x.id===id);if(!u||id===me.id)return;if(!confirm('¿Eliminar la cuenta de '+(u.name||u.email)+'? Esta acción no se puede deshacer.'))return;try{await adminUsersAction({action:'delete',userId:id});toast('Usuario eliminado.');await loadUser(me)}catch(error){toast('No se pudo eliminar: '+error.message)}}
 
 async function deleteSelectedDocuments(ids){
