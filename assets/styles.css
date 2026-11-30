@@ -1286,3 +1286,9 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .curriculum-edi-row{background:var(--surface-alt,#f3f5f7);border-left:3px solid #b68c58}
 .curriculum-edi-row .curriculum-subject-number{font-size:8px;letter-spacing:-.04em;background:var(--surface,#fff);color:var(--muted,var(--m))}
 .curriculum-admin-edi{background:var(--surface-alt,#f3f5f7)}
+
+
+/* EDI: sección independiente, sin orden ni adscripción anual */
+.curriculum-edi-section{margin-top:26px}
+.curriculum-edi-section .curriculum-section-heading{margin-bottom:12px}
+.curriculum-edi-list{background:var(--surface,#fff);border:1px solid var(--border,var(--l));border-radius:12px;overflow:hidden}
