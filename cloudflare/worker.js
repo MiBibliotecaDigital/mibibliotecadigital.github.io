@@ -79,6 +79,29 @@ async function requireAdmin(request, env, headers) {
   if (!user?.id || !UUID_RE.test(user.id)) {
     return { response: reply("Authentication required", 401, headers) };
   }
+  const sessionResponse = await fetch(base + "/rest/v1/rpc/is_current_session_active", {
+    method: "POST",
+    headers: {
+      apikey: env.SUPABASE_PUBLISHABLE_KEY,
+      Authorization: authorization,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: "{}"
+  });
+  if (sessionResponse.status === 401 || sessionResponse.status === 403) {
+    return { response: reply("Authentication required", 401, headers) };
+  }
+  if (!sessionResponse.ok) {
+    console.error("Admin session validation failed", sessionResponse.status);
+    return { response: reply("Authorization service unavailable", 502, headers) };
+  }
+  let sessionActive = false;
+  try { sessionActive = await sessionResponse.json() === true; } catch {}
+  if (!sessionActive) {
+    return { response: reply("Authentication required", 401, headers) };
+  }
+
   const profileQuery = new URLSearchParams({
     select: "role,status",
     id: "eq." + user.id,
