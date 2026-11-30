@@ -4,7 +4,7 @@ let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261130-user-access-control-v28';
+const APP_BUILD='20261129-neutral-dark-v29';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
