@@ -1292,3 +1292,51 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .curriculum-edi-section{margin-top:26px}
 .curriculum-edi-section .curriculum-section-heading{margin-bottom:12px}
 .curriculum-edi-list{background:var(--surface,#fff);border:1px solid var(--border,var(--l));border-radius:12px;overflow:hidden}
+
+/* Administración de libros: compactar columnas y mantener visibles las acciones */
+.page:has(.books-admin-table-panel){max-width:none}
+.books-admin-table-panel{width:100%;max-width:100%;overflow:auto}
+.books-admin-table{width:100%;min-width:980px;table-layout:fixed}
+.books-admin-table th,.books-admin-table td{padding:8px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.books-admin-table th:nth-child(1),.books-admin-table td:nth-child(1){width:34px}
+.books-admin-table th:nth-child(2),.books-admin-table td:nth-child(2){width:190px}
+.books-admin-table th:nth-child(3),.books-admin-table td:nth-child(3){width:75px}
+.books-admin-table th:nth-child(4),.books-admin-table td:nth-child(4){width:110px}
+.books-admin-table th:nth-child(5),.books-admin-table td:nth-child(5){width:72px}
+.books-admin-table th:nth-child(6),.books-admin-table td:nth-child(6){width:72px}
+.books-admin-table th:nth-child(7),.books-admin-table td:nth-child(7){width:125px}
+.books-admin-table th:nth-child(8),.books-admin-table td:nth-child(8){width:120px}
+.books-admin-table th:nth-child(9),.books-admin-table td.row-actions{width:180px;min-width:180px}
+.books-admin-table .book-title-cell{min-width:0;max-width:none;white-space:normal}
+.books-admin-table .row-title,.books-admin-table .row-author{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.books-admin-table .row-author{margin-top:3px}
+.books-admin-table .metadata-compact-cell{max-width:none;white-space:normal;overflow:hidden}
+.books-admin-table .metadata-state{display:inline-block;max-width:100%;white-space:nowrap}
+.books-admin-table .row-meta-detail{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.books-admin-table .row-kind,.books-admin-table .row-category{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.books-admin-table th:last-child{position:sticky;right:0;z-index:3;background:var(--surface-alt);box-shadow:-8px 0 12px -12px #0008}
+.books-admin-table td.row-actions{position:sticky;right:0;z-index:2;display:flex;align-items:center;gap:4px;overflow:visible;background:var(--surface);box-shadow:-8px 0 12px -12px #0008}
+.books-admin-table .row-actions .small-action{flex:0 0 auto;margin:0;padding:5px 6px;font-size:10px;white-space:nowrap}
+
+/* Ficha bibliográfica: ventana ancha, adaptable al viewport y con desplazamiento interno */
+.modal-bg:has(>.metadata-modal){padding:16px;overflow-y:auto;align-items:center}
+.metadata-modal{width:min(1240px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+.metadata-modal #metadata-form{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 18px}
+.metadata-modal #metadata-form>label,.metadata-modal #metadata-form>.upload-grid,.metadata-modal #metadata-form>p,.metadata-modal #metadata-form>.metadata-actions{grid-column:1/-1}
+.metadata-modal #metadata-form>label{min-width:0}
+.metadata-modal #metadata-form .upload-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.metadata-modal #metadata-form input,.metadata-modal #metadata-form select,.metadata-modal #metadata-form textarea{min-width:0;width:100%}
+.metadata-modal #metadata-form .metadata-actions{display:flex;flex-wrap:wrap}
+.metadata-modal #metadata-form .metadata-actions button{flex:1 1 220px}
+
+@media(max-width:850px){
+ .modal-bg:has(>.metadata-modal){padding:10px;align-items:start}
+ .metadata-modal{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);padding:14px}
+ .metadata-modal #metadata-form,.metadata-modal #metadata-form .upload-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+ .books-admin-table{min-width:980px}
+ .books-admin-table th,.books-admin-table td{padding:7px 5px}
+ .books-admin-table th:nth-child(2),.books-admin-table td:nth-child(2){width:175px}
+ .books-admin-table th:nth-child(9),.books-admin-table td.row-actions{width:170px;min-width:170px}
+}
