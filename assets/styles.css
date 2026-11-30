@@ -1065,3 +1065,159 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
  .book-list .book-cover-shell,.book-list .book-perlego .cover.cover-thumbnail{width:78px}
 }
 
+
+
+/* Neutral charcoal dark theme: remove the blue cast from the dark palette and controls. */
+:root[data-theme="dark"]{
+ --page:#0b0b0b;
+ --surface:#171717;
+ --surface-alt:#222222;
+ --text:#ededed;
+ --muted:#a5a5a5;
+ --border:#383838;
+ --accent:#bdbdbd;
+ --accent-strong:#eeeeee;
+ --accent-soft:#2b2b2b;
+ --n:#252525;
+ --m:var(--muted);
+ --l:var(--border);
+ color-scheme:dark;
+ background:var(--page);
+ color:var(--text);
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] #app,
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .page{
+ background:var(--page)!important;
+ color:var(--text)!important;
+}
+:root[data-theme="dark"] .sidebar{
+ background:#151515!important;
+ color:var(--text);
+ border-color:var(--border);
+}
+:root[data-theme="dark"] .sidebar>small{color:#929292}
+:root[data-theme="dark"] .nav{color:#c2c2c2}
+:root[data-theme="dark"] .nav.active,
+:root[data-theme="dark"] .nav:hover{
+ background:#303030!important;
+ color:#fff!important;
+}
+:root[data-theme="dark"] .sidebar .nav.active{box-shadow:inset 0 -2px 0 #858585}
+:root[data-theme="dark"] .main>header{
+ background:rgba(23,23,23,.96)!important;
+ border-color:var(--border)!important;
+ color:var(--text);
+}
+:root[data-theme="dark"] .main>header .header-crumb,
+:root[data-theme="dark"] .main>header b{color:var(--text)!important}
+:root[data-theme="dark"] .art{
+ background:
+  radial-gradient(circle at 18% 85%,rgba(255,255,255,.055),transparent 34%),
+  linear-gradient(145deg,#101010,#292929)!important;
+}
+:root[data-theme="dark"] .art p{color:#c7c7c7}
+:root[data-theme="dark"] .primary,
+:root[data-theme="dark"] .pdf-tools .pdf-download{
+ background:#373737!important;
+ border-color:#555555!important;
+ color:#ffffff!important;
+}
+:root[data-theme="dark"] .primary:hover,
+:root[data-theme="dark"] .pdf-tools .pdf-download:hover{background:#454545!important}
+:root[data-theme="dark"] .primary:disabled{background:#292929!important;color:#929292!important;border-color:#3d3d3d!important}
+:root[data-theme="dark"] .secondary,
+:root[data-theme="dark"] .small-action,
+:root[data-theme="dark"] .pdf-tools button,
+:root[data-theme="dark"] .theme-toggle,
+:root[data-theme="dark"] .login-theme-toggle,
+:root[data-theme="dark"] .tag-filter-trigger{
+ background:var(--surface-alt)!important;
+ border-color:var(--border)!important;
+ color:var(--text)!important;
+}
+:root[data-theme="dark"] .secondary:hover,
+:root[data-theme="dark"] .small-action:hover,
+:root[data-theme="dark"] .pdf-tools button:hover,
+:root[data-theme="dark"] .theme-toggle:hover,
+:root[data-theme="dark"] .tag-filter-trigger:hover{background:#303030!important}
+:root[data-theme="dark"] .tag-filter-menu,
+:root[data-theme="dark"] .tag-filter-menu-head{
+ background:var(--surface)!important;
+ border-color:var(--border)!important;
+ color:var(--text)!important;
+}
+:root[data-theme="dark"] .tag-filter-menu-head button,
+:root[data-theme="dark"] .shelf-heading button,
+:root[data-theme="dark"] .collection-open,
+:root[data-theme="dark"] .modal a{color:#d0d0d0!important}
+:root[data-theme="dark"] .book-tags span{
+ background:#2a2a2a!important;
+ color:#dedede!important;
+}
+:root[data-theme="dark"] .book-title-button:hover{color:#ffffff!important}
+:root[data-theme="dark"] .collection-tile:hover{background:#262626!important;border-color:#505050!important}
+:root[data-theme="dark"] .book-perlego .cover.cover-thumbnail,
+:root[data-theme="dark"] .book-perlego .cover-image,
+:root[data-theme="dark"] .cover.cover-thumbnail,
+:root[data-theme="dark"] .cover-image{background:#242424!important;border-color:#3b3b3b!important}
+:root[data-theme="dark"] .book-cover-open{background:rgba(0,0,0,.88)!important;color:#fff}
+:root[data-theme="dark"] .book-favorite{
+ background:#303030!important;
+ color:#f0f0f0!important;
+ border:1px solid #555!important;
+}
+:root[data-theme="dark"] .pdf-native-wrap,
+:root[data-theme="dark"] .pdf-scroll{background:#2b2b2b!important}
+:root[data-theme="dark"] .modal-bg{background:rgba(0,0,0,.82)!important}
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .metadata-modal,
+:root[data-theme="dark"] .user-modal{
+ background:var(--surface)!important;
+ border-color:var(--border)!important;
+ color:var(--text)!important;
+}
+:root[data-theme="dark"] .modal header{background:transparent!important;border-color:var(--border)!important;color:var(--text)!important}
+:root[data-theme="dark"] .modal header button{background:var(--surface-alt)!important;border-color:var(--border)!important;color:var(--text)!important}
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] #search,
+:root[data-theme="dark"] .upload-panel input,
+:root[data-theme="dark"] .upload-panel select,
+:root[data-theme="dark"] .upload-panel textarea,
+:root[data-theme="dark"] .catalog-controls select,
+:root[data-theme="dark"] .books-admin-controls input,
+:root[data-theme="dark"] .books-admin-controls select,
+:root[data-theme="dark"] .login-side input,
+:root[data-theme="dark"] .modal input,
+:root[data-theme="dark"] .modal select,
+:root[data-theme="dark"] .modal textarea,
+:root[data-theme="dark"] .account-panel input,
+:root[data-theme="dark"] .user-modal input,
+:root[data-theme="dark"] .user-modal select{
+ background:var(--surface-alt)!important;
+ color:var(--text)!important;
+ border-color:var(--border)!important;
+}
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder{color:#929292!important}
+:root[data-theme="dark"] th{background:#242424!important;color:#d7d7d7!important;border-color:var(--border)!important}
+:root[data-theme="dark"] td{color:var(--text);border-color:var(--border)}
+:root[data-theme="dark"] tbody tr:hover td{background:#252525!important}
+:root[data-theme="dark"] .bulk-selection-bar,
+:root[data-theme="dark"] .metadata-queue-status,
+:root[data-theme="dark"] .upload-drop,
+:root[data-theme="dark"] .upload-note,
+:root[data-theme="dark"] .upload-file-row,
+:root[data-theme="dark"] .upload-result,
+:root[data-theme="dark"] .metadata-help{
+ background:var(--surface-alt)!important;
+ border-color:var(--border)!important;
+ color:var(--text)!important;
+}
+:root[data-theme="dark"] .upload-drop.dragging{background:#303030!important;border-color:#777!important}
+:root[data-theme="dark"] .toast{background:#333333!important;color:#fff!important;border:1px solid #515151!important}
+:root[data-theme="dark"] .login-side{background:var(--page)!important}
+:root[data-theme="dark"] .account-divider{background:var(--border)!important}
