@@ -19,6 +19,7 @@ export function createProfesoradoFeature(options){
     if(field==='Formación Específica')return'Específica';
     if(field==='Formación en la Práctica Profesional')return'Práctica Profesional';
     if(field==='Formación General')return'General';
+    if(field==='Espacio de Definición Institucional')return'EDI';
     return field||'Institucional';
   }
   function bibliographyFor(subjectId){
@@ -71,12 +72,12 @@ export function createProfesoradoFeature(options){
   }
   function openSubject(subjectId){
     const subject=subjects.find(x=>x.id===subjectId);if(!subject)return;
-    const list=bibliographyFor(subject.id),isEdi=subject.subject_type==='institutional';
+    const list=bibliographyFor(subject.id),isEdi=subject.subject_type==='institutional',isOverview=isEdi&&subject.year===null;
     const m=document.createElement('div');m.className='modal-bg curriculum-modal-bg';
-    m.innerHTML='<section class="modal curriculum-modal"><header class="curriculum-modal-header"><div><span class="eyebrow">'+(isEdi?'EDI · '+ordinal(Number(subject.year)):(ordinal(Number(subject.year))+' · MATERIA '+String(subject.subject_number||'')))+'</span><h2>'+esc(subject.name)+'</h2><p>'+esc(subject.training_field)+' · '+Number(subject.hours||0)+' horas</p></div><button id="curriculum-close" type="button" class="secondary">Cerrar ×</button></header>'+
+    m.innerHTML='<section class="modal curriculum-modal"><header class="curriculum-modal-header"><div><span class="eyebrow">'+(isOverview?'MARCO GENERAL DEL E.D.I.':(isEdi?'EDI · '+ordinal(Number(subject.year)):(ordinal(Number(subject.year))+' · MATERIA '+String(subject.subject_number||''))))+'</span><h2>'+esc(subject.name)+'</h2><p>'+esc(subject.training_field)+' · '+Number(subject.hours||0)+' horas</p></div><button id="curriculum-close" type="button" class="secondary">Cerrar ×</button></header>'+
       '<div class="curriculum-modal-body"><section class="curriculum-detail-section"><h3>Presentación y contenidos mínimos</h3><div class="curriculum-content-body">'+contentMarkup(subject.content)+'</div></section>'+
       '<section class="curriculum-detail-section curriculum-correlatives"><h3>Correlatividades</h3><p>'+esc(subject.correlatives||'El diseño no indica correlatividades para este espacio.')+'</p>'+(subject.correlatives_note?'<p class="curriculum-note">'+esc(subject.correlatives_note)+'</p>':'')+'</section>'+
-      '<section class="curriculum-detail-section curriculum-bibliography"><div class="curriculum-bibliography-heading"><div><h3>Bibliografía recomendada</h3><p>Materiales seleccionados de la biblioteca.</p></div>'+(getRole()==='admin'?'<button class="secondary" id="curriculum-edit-bibliography" type="button">Administrar</button>':'')+'</div>'+
+      '<section class="curriculum-detail-section curriculum-bibliography"><div class="curriculum-bibliography-heading"><div><h3>Bibliografía recomendada</h3><p>Materiales seleccionados de la biblioteca.</p></div>'+(getRole()==='admin'&&!isOverview?'<button class="secondary" id="curriculum-edit-bibliography" type="button">Administrar</button>':'')+'</div>'+
       (list.length?'<div class="curriculum-book-list">'+list.map(book=>'<button type="button" class="curriculum-book-link" data-open-curriculum-book="'+esc(book.id)+'"><span class="curriculum-book-icon">PDF</span><span><b>'+esc(book.title)+'</b><small>'+esc(book.author||'Autor no indicado')+(book.year?' · '+esc(book.year):'')+'</small></span><i>›</i></button>').join('')+'</div>':'<div class="curriculum-empty-bibliography">Todavía no se asignó bibliografía recomendada para esta materia.</div>')+
       '</section></div></section>';
     document.body.append(m);
@@ -87,7 +88,7 @@ export function createProfesoradoFeature(options){
   }
   function openManager(subjectId){
     if(getRole()!=='admin'||!live||!db){toast('La asignación de bibliografía requiere una sesión de administración real.');return}
-    const subject=subjects.find(x=>x.id===subjectId);if(!subject)return;
+    const subject=subjects.find(x=>x.id===subjectId);if(!subject||subject.year===null){toast('El marco general del E.D.I. no es una materia asignable.');return}
     const current=new Set(links.filter(x=>x.subject_id===subjectId).map(x=>x.document_id));
     const selected=new Set(current),allBooks=[...(getBooks()||[])];
     const m=document.createElement('div');m.className='modal-bg curriculum-modal-bg';
