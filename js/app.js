@@ -1,11 +1,11 @@
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
-import{createProfesoradoFeature}from'./profesorado.js?v=20261130-profesorado-v35';
+import{createProfesoradoFeature}from'./profesorado.js?v=20261130-admin-responsive-v1';
 const c=window.BIBLIOTECA_CONFIG||{},live=!!(c.supabaseUrl&&c.supabaseAnonKey&&c.demoMode===false),db=live?createClient(c.supabaseUrl,c.supabaseAnonKey):null,root=document.querySelector('#app');
 let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],collections=[],selectedFiles=[],uploadInProgress=false,metadataInProgress=false,metadataCancelRequested=false,metadataQueueProgress={done:0,total:0,failed:0},favs=new Set(),history=[],sortBy='title',sortDir='asc',viewMode='grid',density=3,filterCollection='',filterCategory='',filterTags=new Set(),bookAdminStatus='all',selectedBookIds=new Set();
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261130-profesorado-v35';
+const APP_BUILD='20261130-admin-responsive-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
