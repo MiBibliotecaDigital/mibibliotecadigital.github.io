@@ -1340,3 +1340,31 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
  .books-admin-table th:nth-child(2),.books-admin-table td:nth-child(2){width:175px}
  .books-admin-table th:nth-child(9),.books-admin-table td.row-actions{width:170px;min-width:170px}
 }
+
+/* Administración: columnas proporcionales, sin anchos rígidos en escritorio */
+.books-admin-table{width:100%;min-width:100%;max-width:100%;table-layout:fixed}
+.books-admin-table th:nth-child(1),.books-admin-table td:nth-child(1){width:3%}
+.books-admin-table th:nth-child(2),.books-admin-table td:nth-child(2){width:17%}
+.books-admin-table th:nth-child(3),.books-admin-table td:nth-child(3){width:8%}
+.books-admin-table th:nth-child(4),.books-admin-table td:nth-child(4){width:11%}
+.books-admin-table th:nth-child(5),.books-admin-table td:nth-child(5){width:7%}
+.books-admin-table th:nth-child(6),.books-admin-table td:nth-child(6){width:7%}
+.books-admin-table th:nth-child(7),.books-admin-table td:nth-child(7){width:13%}
+.books-admin-table th:nth-child(8),.books-admin-table td:nth-child(8){width:15%}
+.books-admin-table th:nth-child(9),.books-admin-table td:nth-child(9){width:19%}
+.books-admin-table th,.books-admin-table td{min-width:0}
+.books-admin-table th:last-child{position:sticky;right:0;z-index:3;background:var(--surface-alt);box-shadow:-8px 0 12px -12px #0008}
+.books-admin-table td.row-actions{position:sticky;right:0;z-index:2;display:table-cell;width:19%;min-width:0;white-space:nowrap;overflow:visible;background:var(--surface);box-shadow:-8px 0 12px -12px #0008}
+.books-admin-table .row-actions .small-action{display:inline-block;max-width:none;flex:none;margin:0 2px 0 0;padding:5px 5px;font-size:9px;white-space:nowrap}
+.books-admin-table .book-title-cell{width:17%;min-width:0;max-width:none;white-space:normal}
+.books-admin-table .metadata-compact-cell{width:13%;min-width:0;max-width:none}
+.books-admin-table .row-title,.books-admin-table .row-author,.books-admin-table .row-meta-detail,.books-admin-table .row-kind,.books-admin-table .row-category{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:900px){
+ .books-admin-table{width:100%;min-width:920px;max-width:none}
+ .books-admin-table th,.books-admin-table td{padding:7px 5px}
+ .books-admin-table .row-actions .small-action{padding:5px 5px;font-size:9px}
+}
+@media(min-width:901px){
+ .books-admin-table-panel{overflow-x:auto}
+ .books-admin-table{min-width:100%}
+}
