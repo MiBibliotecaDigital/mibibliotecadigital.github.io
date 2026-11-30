@@ -23,6 +23,11 @@ export default {
         return json({ error: "No se pudo validar la sesión." }, 401);
       }
 
+      const { data: validSession, error: sessionError } = await caller.rpc("is_current_session_active");
+      if (sessionError || validSession !== true) {
+        return json({ error: "La sesión ya no está activa. Volvé a iniciar sesión." }, 401);
+      }
+
       const { data: actor, error: actorError } = await caller
         .from("profiles")
         .select("id,role,status")
@@ -53,7 +58,8 @@ export default {
             username: profile.username || "",
             email: profile.email || "",
             role: profile.role,
-            status: profile.status
+            status: profile.status,
+            access_message: profile.access_message || ""
           }))
         });
       }
@@ -64,10 +70,13 @@ export default {
         const password = String(body?.password ?? "");
         const username = normalizeUsername(body?.username);
         const role = String(body?.role ?? "reader");
+        const status = String(body?.status ?? "active");
+        const accessMessage = String(body?.accessMessage ?? "").trim().slice(0, 1000);
 
         if (!fullName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
             password.length < 8 || password.length > 128 ||
-            !validUsername(username) || !["reader", "editor", "admin"].includes(role)) {
+            !validUsername(username) || !["reader", "editor", "admin"].includes(role) ||
+            !["active", "paused", "suspended"].includes(status)) {
           return json({ error: "Revisá nombre, email, username, contraseña y rol." }, 400);
         }
 
@@ -86,8 +95,9 @@ export default {
           p_full_name: fullName,
           p_username: username,
           p_role: role,
-          p_status: "active",
-          p_update_username: true
+          p_status: status,
+          p_update_username: true,
+          p_access_message: accessMessage
         });
 
         if (profileError) {
@@ -112,7 +122,8 @@ export default {
           p_username: body.username === undefined ? null : normalizeUsername(body.username),
           p_role: body.role === undefined ? null : String(body.role),
           p_status: body.status === undefined ? null : String(body.status),
-          p_update_username: body.username !== undefined
+          p_update_username: body.username !== undefined,
+          p_access_message: body.accessMessage === undefined ? null : String(body.accessMessage).trim().slice(0, 1000)
         });
         if (error) {
           console.error("admin-users profile update failed", error);
