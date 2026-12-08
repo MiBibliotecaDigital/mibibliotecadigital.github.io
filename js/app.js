@@ -1,11 +1,14 @@
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
-import{createProfesoradoFeature}from'./profesorado.js?v=20261208-library-repair-v2';
+import{createProfesoradoFeature}from'./profesorado.js?v=20261208-password-recovery-v2';
 const c=window.BIBLIOTECA_CONFIG||{},live=!!(c.supabaseUrl&&c.supabaseAnonKey&&c.demoMode===false),db=live?createClient(c.supabaseUrl,c.supabaseAnonKey):null,root=document.querySelector('#app');
 let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],collections=[],selectedFiles=[],uploadInProgress=false,metadataInProgress=false,metadataCancelRequested=false,metadataQueueProgress={done:0,total:0,failed:0},favs=new Set(),history=[],sortBy='title',sortDir='asc',viewMode='grid',density=3,filterCollection='',filterCategory='',filterTags=new Set(),bookAdminStatus='all',selectedBookIds=new Set();
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
+let passwordRecoveryMode=(()=>{try{const h=new URLSearchParams(location.hash.replace(/^#/,'')),q=new URLSearchParams(location.search);return h.get('type')==='recovery'||q.get('type')==='recovery'||h.has('error_code')||q.has('error_code')}catch{return false}})();
+let passwordRecoveryEventReceived=false;
+
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261208-library-repair-v2';
+const APP_BUILD='20261208-password-recovery-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -62,7 +65,83 @@ document.addEventListener('click',event=>{
  if(trigger)trigger.setAttribute('aria-expanded','false');
 });
 
-function login(msg=''){window.__BIBLIOTECA_READY__=true;root.innerHTML='<button id="theme-toggle" class="login-theme-toggle" type="button">'+(themeMode==='dark'?'☀ Modo claro':'☾ Modo oscuro')+'</button><div class="demo-strip">'+(live?'ACCESO PRIVADO · SUPABASE':'MODO DEMOSTRACION · USUARIOS FICTICIOS')+'</div><main class="login"><section class="art" aria-hidden="true"><div class="brand"><b>B</b></div></section><section class="login-side"><form id="login"><div class="mark">B</div><h2>Bienvenido</h2><p>Ingresa para continuar a tu biblioteca.</p>'+(msg?'<div class="notice">'+esc(msg)+'</div>':'')+'<label>Correo o nombre de usuario<input name="email" type="text" autocomplete="username" required></label><label>Contrasena<input name="password" type="password" autocomplete="current-password" required></label><button class="primary">Ingresar →</button>'+(live?'':'<div class="demo-box"><b>CUENTAS FICTICIAS</b>Administrador: admin@biblioteca.local <code>admin1234</code>Lector: demo@biblioteca.local <code>demo1234</code><small>Solo para probar la interfaz. No son cuentas reales ni protegen datos privados.</small></div>')+'</form></section></main>';document.querySelector('#login').onsubmit=signIn;document.querySelector('#theme-toggle').onclick=toggleTheme}
+
+function loginShell(content){
+ window.__BIBLIOTECA_READY__=true;
+ root.innerHTML='<button id="theme-toggle" class="login-theme-toggle" type="button">'+(themeMode==='dark'?'☀ Modo claro':'☾ Modo oscuro')+'</button><div class="demo-strip">'+(live?'ACCESO PRIVADO · SUPABASE':'MODO DEMOSTRACION · USUARIOS FICTICIOS')+'</div><main class="login"><section class="art" aria-hidden="true"><div class="brand"><b>B</b></div></section><section class="login-side">'+content+'</section></main>';
+ document.querySelector('#theme-toggle').onclick=toggleTheme;
+}
+function login(msg=''){
+ const notice=msg?'<div class="notice">'+esc(msg)+'</div>':'';
+ const demo=live?'':'<div class="demo-box"><b>CUENTAS FICTICIAS</b>Administrador: admin@biblioteca.local <code>admin1234</code>Lector: demo@biblioteca.local <code>demo1234</code><small>Solo para probar la interfaz. No son cuentas reales ni protegen datos privados.</small></div>';
+ const recovery=live?'<div class="login-auth-links"><button id="forgot-password" class="login-text-link" type="button">¿Olvidaste tu contraseña?</button></div>':'';
+ loginShell('<form id="login"><div class="mark">B</div><h2>Bienvenido</h2><p>Ingresa para continuar a tu biblioteca.</p>'+notice+'<label>Correo o nombre de usuario<input name="email" type="text" autocomplete="username" required></label><label>Contraseña<input name="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Ingresar →</button>'+recovery+demo+'</form>');
+ document.querySelector('#login').onsubmit=signIn;
+ document.querySelector('#forgot-password')?.addEventListener('click',()=>forgotPasswordForm());
+}
+function forgotPasswordForm(msg='',email=''){
+ const notice=msg?'<div class="notice">'+esc(msg)+'</div>':'';
+ loginShell('<form id="forgot-password-form"><div class="mark">B</div><h2>Recuperar contraseña</h2><p>Ingresá el correo electrónico asociado a tu cuenta. Te enviaremos un enlace para establecer una contraseña nueva.</p>'+notice+'<label>Correo electrónico<input name="email" type="email" autocomplete="email" value="'+esc(email)+'" required></label><button class="primary" type="submit">Enviar enlace →</button><div class="login-auth-links"><button id="back-to-login" class="login-text-link" type="button">Volver al inicio de sesión</button></div></form>');
+ document.querySelector('#forgot-password-form').onsubmit=sendPasswordRecovery;
+ document.querySelector('#back-to-login').onclick=()=>login();
+}
+async function sendPasswordRecovery(e){
+ e.preventDefault();
+ const form=e.currentTarget,email=String(new FormData(form).get('email')||'').trim().toLowerCase();
+ const button=form.querySelector('button[type="submit"]');
+ button.disabled=true;button.textContent='Enviando…';
+ try{
+  // Supabase redirects to the project's configured Site URL after email verification.
+  const {error}=await db.auth.resetPasswordForEmail(email);
+  if(error)throw error;
+  forgotPasswordForm('Si existe una cuenta asociada a esa dirección, recibirás un correo con el enlace para restablecer la contraseña. Revisá también el correo no deseado.',email);
+ }catch(error){
+  console.error('Password recovery request failed:',error);
+  forgotPasswordForm('No se pudo solicitar el enlace. Revisá la dirección e intentá nuevamente más tarde.',email);
+ }
+}
+function clearAuthCallbackUrl(){
+ try{
+  const url=new URL(window.location.href);
+  url.hash='';
+  ['code','type','error','error_code','error_description'].forEach(key=>url.searchParams.delete(key));
+  window.history.replaceState(window.history.state,'',url.pathname+url.search);
+ }catch{}
+}
+function passwordRecoveryForm(msg=''){
+ const notice=msg?'<div class="notice">'+esc(msg)+'</div>':'';
+ loginShell('<form id="password-recovery-form"><div class="mark">B</div><h2>Elegir nueva contraseña</h2><p>El enlace fue validado. Establecé una contraseña nueva para tu cuenta.</p>'+notice+'<label>Nueva contraseña<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><label>Repetir contraseña<input name="password-confirm" type="password" autocomplete="new-password" minlength="8" required></label><button class="primary" type="submit">Guardar contraseña →</button><div class="login-auth-links"><button id="cancel-password-recovery" class="login-text-link" type="button">Volver al inicio de sesión</button></div></form>');
+ document.querySelector('#password-recovery-form').onsubmit=updateRecoveredPassword;
+ document.querySelector('#cancel-password-recovery').onclick=cancelPasswordRecovery;
+}
+async function updateRecoveredPassword(e){
+ e.preventDefault();
+ const form=e.currentTarget,data=new FormData(form);
+ const password=String(data.get('password')||''),confirmation=String(data.get('password-confirm')||'');
+ if(password.length<8)return passwordRecoveryForm('La contraseña debe tener al menos 8 caracteres.');
+ if(password!==confirmation)return passwordRecoveryForm('Las contraseñas no coinciden. Volvé a ingresarlas.');
+ const button=form.querySelector('button[type="submit"]');
+ button.disabled=true;button.textContent='Guardando…';
+ try{
+  const {error}=await db.auth.updateUser({password});
+  if(error)throw error;
+  passwordRecoveryMode=false;
+  passwordRecoveryEventReceived=false;
+  try{await db.auth.signOut({scope:'local'})}catch(error){console.warn('Could not clear the recovery session:',error)}
+  clearAuthCallbackUrl();
+  login('La contraseña se actualizó correctamente. Ya podés ingresar con la nueva contraseña.');
+ }catch(error){
+  console.error('Password update failed:',error);
+  passwordRecoveryForm('No se pudo actualizar la contraseña. Es posible que el enlace haya vencido; solicitá uno nuevo.');
+ }
+}
+async function cancelPasswordRecovery(){
+ try{await db.auth.signOut({scope:'local'})}catch(error){console.warn('Could not clear the recovery session:',error)}
+ passwordRecoveryMode=false;
+ passwordRecoveryEventReceived=false;
+ clearAuthCallbackUrl();
+ login();
+}
 async function signIn(e){
  e.preventDefault();
  const f=new FormData(e.currentTarget);
@@ -2315,17 +2394,35 @@ async function analyzeStoredDocument(id,showToast=true,tokenOverride=null,additi
 }
 
 async function signOut(){if(live)await db.auth.signOut();coverSessionEpoch++;if(coverObserver){coverObserver.disconnect();coverObserver=null}coverQueue=[];coverThumbnailCache.clear();coverThumbnailPending.clear();coverThumbnailFailed.clear();me=null;books=[];pendingDocs=[];users=[];collections=[];profesorado.reset();selectedFiles=[];role='reader';page='home';query='';sortBy='title';sortDir='asc';viewMode='grid';density=3;filterCollection='';filterCategory='';filterTags.clear();favs.clear();history=[];bookAdminStatus='all';selectedBookIds.clear();login()}
+
 async function startLibrary(){
-  try{
-    const {data:{session},error}=await db.auth.getSession();
-    if(error)throw error;
-    if(session)await loadUser(session.user);else login();
-    db.auth.onAuthStateChange((_event,nextSession)=>{
-      if(!nextSession&&me)login();
-    });
-  }catch(error){
-    console.error('Library startup failed:',error);
-    login('No se pudo completar la carga de la biblioteca. Volvé a ingresar. Detalle: '+(error?.message||'error inesperado'));
+ try{
+  db.auth.onAuthStateChange((event,nextSession)=>{
+   if(event==='PASSWORD_RECOVERY'){
+    passwordRecoveryMode=true;
+    passwordRecoveryEventReceived=true;
+    passwordRecoveryForm();
+    return;
+   }
+   if(!nextSession&&me)login();
+  });
+  const {data:{session},error}=await db.auth.getSession();
+  if(error)throw error;
+  if(passwordRecoveryMode){
+   if(passwordRecoveryEventReceived&&session)passwordRecoveryForm();
+   else login('El enlace de recuperación no pudo validarse o ya venció. Solicitá uno nuevo desde “¿Olvidaste tu contraseña?”.');
+   return;
   }
+  if(passwordRecoveryEventReceived){
+   if(session)passwordRecoveryForm();
+   else login('El enlace de recuperación no pudo validarse o ya venció. Solicitá uno nuevo.');
+   return;
+  }
+  if(session)await loadUser(session.user);else login();
+ }catch(error){
+  console.error('Library startup failed:',error);
+  if(passwordRecoveryMode||passwordRecoveryEventReceived)login('No se pudo validar el enlace de recuperación. Solicitá uno nuevo.');
+  else login('No se pudo completar la carga de la biblioteca. Volvé a ingresar. Detalle: '+(error?.message||'error inesperado'));
+ }
 }
 if(live)startLibrary();else login();
