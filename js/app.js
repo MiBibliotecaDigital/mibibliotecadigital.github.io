@@ -1,5 +1,5 @@
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2';
-import{createProfesoradoFeature}from'./profesorado.js?v=20261208-password-recovery-v2';
+import{createProfesoradoFeature}from'./profesorado.js?v=20261208-password-recovery-v3';
 const c=window.BIBLIOTECA_CONFIG||{},live=!!(c.supabaseUrl&&c.supabaseAnonKey&&c.demoMode===false),db=live?createClient(c.supabaseUrl,c.supabaseAnonKey):null,root=document.querySelector('#app');
 let me=null,role='reader',page='home',query='',books=[],pendingDocs=[],users=[],collections=[],selectedFiles=[],uploadInProgress=false,metadataInProgress=false,metadataCancelRequested=false,metadataQueueProgress={done:0,total:0,failed:0},favs=new Set(),history=[],sortBy='title',sortDir='asc',viewMode='grid',density=3,filterCollection='',filterCategory='',filterTags=new Set(),bookAdminStatus='all',selectedBookIds=new Set();
 let themeMode=(()=>{try{return localStorage.getItem('mbd-theme')==='dark'?'dark':'light'}catch{return'light'}})();document.documentElement.dataset.theme=themeMode;
@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261208-password-recovery-v2';
+const APP_BUILD='20261208-password-recovery-v3';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -92,7 +92,7 @@ async function sendPasswordRecovery(e){
  button.disabled=true;button.textContent='Enviando…';
  try{
   // Supabase redirects to the project's configured Site URL after email verification.
-  const {error}=await db.auth.resetPasswordForEmail(email);
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:'https://mibibliotecadigital.github.io/'});
   if(error)throw error;
   forgotPasswordForm('Si existe una cuenta asociada a esa dirección, recibirás un correo con el enlace para restablecer la contraseña. Revisá también el correo no deseado.',email);
  }catch(error){
