@@ -1368,3 +1368,12 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
  .books-admin-table-panel{overflow-x:auto}
  .books-admin-table{min-width:100%}
 }
+
+
+/* Recuperación de contraseña desde el login */
+.login-auth-links{display:flex;justify-content:flex-end;margin-top:12px}
+.login-text-link{border:0;background:transparent;color:var(--accent-strong,#47766f);font:inherit;font-size:12px;font-weight:700;padding:8px 0;cursor:pointer;text-align:right}
+.login-text-link:hover{text-decoration:underline}
+.login-side form .login-text-link:focus-visible{outline:2px solid var(--accent,#47766f);outline-offset:3px;border-radius:4px}
+.login-side form button.primary:disabled{opacity:.65;cursor:wait}
+:root[data-theme="dark"] .login-text-link{color:var(--accent,#a2d0c7)}
