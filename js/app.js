@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-mobile-pdf-embedded-v1';
+const APP_BUILD='20261210-mobile-pdfium-prototype-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1136,17 +1136,37 @@ async function openBook(id){
         if(readError)console.warn('Could not record PDF open event:',readError);
       }catch(readError){console.warn('Could not record PDF open event:',readError)}
       const mobileModal=document.createElement('div');
-      mobileModal.className='modal-bg';
-      mobileModal.innerHTML='<section class="modal pdf-modal pdf-mobile-embed"><header><b>'+esc(b.title)+'</b><div class="pdf-tools"><button id="close-mobile-pdf" type="button">Volver a la biblioteca</button></div></header><div class="pdf-native-wrap"><iframe id="mobile-pdf-frame" title="Documento PDF original" allow="fullscreen"></iframe></div><p class="pdf-status" id="mobile-pdf-status">Cargando el PDF original… Si el visor no aparece, este navegador podría no admitir PDF incrustados.</p></section>';
+      mobileModal.className='modal-bg pdfium-mobile-modal';
+      mobileModal.innerHTML='<section class="modal pdfium-mobile-shell"><header><b>'+esc(b.title)+'</b><button id="close-mobile-pdf" type="button">Volver a la biblioteca</button></header><div id="mobile-pdf-viewer" class="pdfium-mobile-viewer"></div><p class="pdfium-mobile-status" id="mobile-pdf-status">Preparando visor PDFium… El documento se procesa en este dispositivo.</p></section>';
       document.body.append(mobileModal);
-      const mobileFrame=mobileModal.querySelector('#mobile-pdf-frame');
+      const viewerHost=mobileModal.querySelector('#mobile-pdf-viewer');
+      const status=mobileModal.querySelector('#mobile-pdf-status');
+      let mobileViewer=null,closed=false;
       const closeMobilePdf=()=>{
-        mobileFrame.src='about:blank';
+        closed=true;
+        try{mobileViewer?.remove()}catch{}
         mobileModal.remove();
       };
       mobileModal.querySelector('#close-mobile-pdf').onclick=closeMobilePdf;
       mobileModal.onclick=event=>{if(event.target===mobileModal)closeMobilePdf()};
-      mobileFrame.src=ticketData.url;
+      try{
+        status.textContent='Cargando motor PDFium WebAssembly…';
+        const {default:EmbedPDF}=await import('https://cdn.embedpdf.com/v3/embedpdf.js');
+        if(closed)return;
+        mobileViewer=EmbedPDF.init({
+          target:viewerHost,
+          src:ticketData.url,
+          theme:themeMode,
+          locale:'es',
+          size:'compact',
+          touch:true,
+          fetch:(url,init)=>fetch(url,init),
+          onReady:()=>{if(!closed)status.remove()}
+        });
+      }catch(viewerError){
+        console.error('PDFium mobile viewer failed:',viewerError);
+        if(!closed)status.textContent='No se pudo iniciar el visor PDFium. '+(viewerError?.message||'Revisá la conexión e intentá nuevamente.');
+      }
       return;
     }catch(error){
       console.error('Native mobile PDF opening failed:',error);
