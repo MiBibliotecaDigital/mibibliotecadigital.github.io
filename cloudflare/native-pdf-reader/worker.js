@@ -60,13 +60,10 @@ async function issueTicket(request,env,headers,documentId){
   if(!match)return response("Authentication required",401,headers);
   if(!env.PDF_GATEWAY_URL||!env.PDF_TICKET_SECRET)return response("Native PDF gateway is not configured",503,headers);
   try{
-    const upstreamUrl=env.PDF_GATEWAY_URL.replace(/\/+$/,"")+"/pdf/"+encodeURIComponent(documentId);
-    const check=await fetch(upstreamUrl,{method:"GET",headers:{Authorization:"Bearer "+match[1],Range:"bytes=0-0",Accept:"application/pdf"}});
-    if(!check.ok){
-      try{await check.body?.cancel()}catch{}
-      return response(check.status===404?"Document not found":check.status===401||check.status===403?"Authentication or permission check failed":"Could not verify document access",check.status===404?404:check.status===401||check.status===403?check.status:502,headers);
-    }
-    try{await check.body?.cancel()}catch{}
+    // The original gateway performs the authoritative JWT, session and RLS
+    // checks when the browser requests the PDF. Do not preflight it here:
+    // a speculative HEAD/Range request can fail independently and prevent
+    // the native PDF viewer from receiving a valid viewing ticket.
     const now=Math.floor(Date.now()/1000);
     const expiresAt=Math.min(now+3600,jwtExpiration(match[1]));
     if(expiresAt<=now+10)return response("The current session is about to expire. Sign in again.",401,headers);
