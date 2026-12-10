@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-native-mobile-pdf-diagnostic-v1';
+const APP_BUILD='20261210-mobile-pdf-embedded-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1135,7 +1135,18 @@ async function openBook(id){
         const {error:readError}=await db.from('reading_events').insert({document_id:id,user_id:me.id,event_type:'opened'});
         if(readError)console.warn('Could not record PDF open event:',readError);
       }catch(readError){console.warn('Could not record PDF open event:',readError)}
-      window.location.assign(ticketData.url);
+      const mobileModal=document.createElement('div');
+      mobileModal.className='modal-bg';
+      mobileModal.innerHTML='<section class="modal pdf-modal pdf-mobile-embed"><header><b>'+esc(b.title)+'</b><div class="pdf-tools"><button id="close-mobile-pdf" type="button">Volver a la biblioteca</button></div></header><div class="pdf-native-wrap"><iframe id="mobile-pdf-frame" title="Documento PDF original" allow="fullscreen"></iframe></div><p class="pdf-status" id="mobile-pdf-status">Cargando el PDF original… Si el visor no aparece, este navegador podría no admitir PDF incrustados.</p></section>';
+      document.body.append(mobileModal);
+      const mobileFrame=mobileModal.querySelector('#mobile-pdf-frame');
+      const closeMobilePdf=()=>{
+        mobileFrame.src='about:blank';
+        mobileModal.remove();
+      };
+      mobileModal.querySelector('#close-mobile-pdf').onclick=closeMobilePdf;
+      mobileModal.onclick=event=>{if(event.target===mobileModal)closeMobilePdf()};
+      mobileFrame.src=ticketData.url;
       return;
     }catch(error){
       console.error('Native mobile PDF opening failed:',error);
