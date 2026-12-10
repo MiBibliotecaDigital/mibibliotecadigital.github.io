@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-mobile-pdfium-prototype-v1';
+const APP_BUILD='20261210-mobile-pdfium-jsdelivr-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1151,7 +1151,7 @@ async function openBook(id){
       mobileModal.onclick=event=>{if(event.target===mobileModal)closeMobilePdf()};
       try{
         status.textContent='Cargando motor PDFium WebAssembly…';
-        const {default:EmbedPDF}=await import('https://cdn.embedpdf.com/v3/embedpdf.js');
+        const {default:EmbedPDF}=await import('https://cdn.jsdelivr.net/npm/@embedpdf/viewer@3/dist/embedpdf.js');
         if(closed)return;
         mobileViewer=EmbedPDF.init({
           target:viewerHost,
