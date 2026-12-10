@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-mobile-pdfium-jsdelivr-v2';
+const APP_BUILD='20261210-mobile-pdfium-performance-v3';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1160,6 +1160,19 @@ async function openBook(id){
           locale:'es',
           size:'compact',
           touch:true,
+          // Móvil: una página por gesto reduce el trabajo simultáneo de renderizado.
+          plugins:{
+            stage:{
+              flow:'paged',
+              spread:'none',
+              zoom:{mode:'fit-width'}
+            },
+            render:{
+              // BMP evita el coste de compresión en móviles con memoria suficiente.
+              format:Number(navigator.deviceMemory||0)>=6?'bmp':'png',
+              tiles:{prefetch:{margin:0.25,velocityBias:true}}
+            }
+          },
           fetch:(url,init)=>fetch(url,init),
           onReady:()=>{if(!closed)status.remove()}
         });
