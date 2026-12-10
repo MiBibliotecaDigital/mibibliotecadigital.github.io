@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-native-mobile-pdf-v2';
+const APP_BUILD='20261210-native-mobile-pdf-diagnostic-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1124,9 +1124,13 @@ async function openBook(id){
         method:'POST',
         headers:{Authorization:'Bearer '+session.access_token}
       });
+      const ticketBody=await ticketResponse.text();
       let ticketData={};
-      try{ticketData=await ticketResponse.json()}catch{}
-      if(!ticketResponse.ok||!ticketData.url)throw new Error(ticketData.error||'No se pudo autorizar la apertura del PDF.');
+      try{ticketData=JSON.parse(ticketBody)}catch{}
+      if(!ticketResponse.ok||!ticketData.url){
+        const detail=(ticketData.error||ticketData.message||ticketBody||'Respuesta vacía del servidor').replace(/\\s+/g,' ').slice(0,260);
+        throw new Error('Autorización HTTP '+ticketResponse.status+(detail?': '+detail:''));
+      }
       try{
         const {error:readError}=await db.from('reading_events').insert({document_id:id,user_id:me.id,event_type:'opened'});
         if(readError)console.warn('Could not record PDF open event:',readError);
