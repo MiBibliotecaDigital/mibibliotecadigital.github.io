@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-mobile-pdfjs-v3';
+const APP_BUILD='20261210-native-mobile-pdf-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1110,16 +1110,38 @@ async function openBook(id){
   }
   if(b.provider!=='r2')return toast('Proveedor de documento no compatible');
   if(!c.pdfGatewayUrl)return toast('Falta configurar la dirección del gateway PDF');
+  const isMobilePhone=Boolean(navigator.userAgentData?.mobile)||/Android.*Mobile|iPhone|iPod|Windows Phone|IEMobile/i.test(navigator.userAgent||'');
   const {data:{session}}=await db.auth.getSession();
   if(!session?.access_token)return login('Tu sesión expiró. Inicia sesión nuevamente.');
   if(!me?.id)return login('Debes iniciar sesión para leer documentos.');
 
   const gateway=c.pdfGatewayUrl.replace(/\/+$/,'')+'/pdf/'+encodeURIComponent(id);
   const downloadGateway=gateway+'?download=1';
+
+  if(isMobilePhone){
+    try{
+      const ticketResponse=await fetch(c.pdfGatewayUrl.replace(/\\/+$/,'')+'/pdf-ticket/'+encodeURIComponent(id),{
+        method:'POST',
+        headers:{Authorization:'Bearer '+session.access_token}
+      });
+      let ticketData={};
+      try{ticketData=await ticketResponse.json()}catch{}
+      if(!ticketResponse.ok||!ticketData.url)throw new Error(ticketData.error||'No se pudo autorizar la apertura del PDF.');
+      try{
+        const {error:readError}=await db.from('reading_events').insert({document_id:id,user_id:me.id,event_type:'opened'});
+        if(readError)console.warn('Could not record PDF open event:',readError);
+      }catch(readError){console.warn('Could not record PDF open event:',readError)}
+      window.location.assign(ticketData.url);
+      return;
+    }catch(error){
+      console.error('Native mobile PDF opening failed:',error);
+      toast('No se pudo abrir el PDF original. '+(error?.message||'Verificá tu sesión e intentá nuevamente.'));
+      return;
+    }
+  }
   const safeName=metadataTitleClean(b.title||'documento').replace(/[\\/:*?"<>|]+/g,'_').trim()||'documento';
   const filename=(safeName.toLowerCase().endsWith('.pdf')?safeName:safeName+'.pdf').slice(0,180);
   const nativeLimit=128*1024*1024;
-  const isMobilePhone=Boolean(navigator.userAgentData?.mobile)||/Android.*Mobile|iPhone|iPod|Windows Phone|IEMobile/i.test(navigator.userAgent||'');
   const nativeMode=!isMobilePhone&&(!b.sizeBytes||b.sizeBytes<=nativeLimit);
   const m=document.createElement('div');m.className='modal-bg';
   m.innerHTML='<section class="modal pdf-modal"><header><b>'+esc(b.title)+'</b><div class="pdf-tools"><a id="download-pdf" class="pdf-download" hidden>Descargar PDF</a><button id="close">Cerrar ×</button></div></header>'+(nativeMode?'<div class="pdf-native-wrap"><iframe id="pdf-frame" title="Documento PDF"></iframe></div>':'<div class="pdf-tools large-pdf-tools"><button id="prev" disabled>Anterior</button><span id="page-label">Cargando…</span><button id="next" disabled>Siguiente</button><button id="zoom-out">−</button><button id="zoom-in">+</button><button id="download-large">Descargar PDF</button></div><div class="pdf-scroll"><canvas id="pdf-canvas"></canvas></div>')+'<p class="pdf-status" id="pdf-status">Verificando sesión y permisos…</p></section>';
