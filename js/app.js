@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-mobile-pdfjs-v2';
+const APP_BUILD='20261210-mobile-pdfjs-v3';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
