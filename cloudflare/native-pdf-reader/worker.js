@@ -58,7 +58,7 @@ async function issueTicket(request,env,headers,documentId){
   const authorization=request.headers.get("Authorization")||"";
   const match=/^Bearer\s+(\S+)$/i.exec(authorization);
   if(!match)return response("Authentication required",401,headers);
-  if(!env.PDF_GATEWAY_URL||!env.PDF_TICKET_SECRET)return response("Native PDF gateway is not configured",503,headers);
+  if(!env.PDF_GATEWAY||!env.PDF_TICKET_SECRET)return response("Native PDF gateway service binding is not configured",503,headers);
   try{
     // The original gateway performs the authoritative JWT, session and RLS
     // checks when the browser requests the PDF. Do not preflight it here:
@@ -92,7 +92,7 @@ async function serveNativePdf(request,env,headers,documentId){
     return response("Method not allowed",405,headers);
   }
   if(!UUID_RE.test(documentId))return response("Not found",404,headers);
-  if(!env.PDF_GATEWAY_URL||!env.PDF_TICKET_SECRET)return response("Native PDF gateway is not configured",503,headers);
+  if(!env.PDF_GATEWAY||!env.PDF_TICKET_SECRET)return response("Native PDF gateway service binding is not configured",503,headers);
   try{
     const ticket=new URL(request.url).searchParams.get("ticket")||"";
     if(ticket.length<40||ticket.length>8192)return response("A valid viewing ticket is required",401,headers);
@@ -107,13 +107,14 @@ async function serveNativePdf(request,env,headers,documentId){
     if(payload?.v!==1||payload.id!==documentId||typeof payload.accessToken!=="string"||!/^\S+\.\S+\.\S+$/.test(payload.accessToken)||!Number.isSafeInteger(payload.exp)||payload.exp<=now||payload.exp>now+3660){
       return response("Viewing ticket expired or invalid",401,headers);
     }
-    const upstreamUrl=env.PDF_GATEWAY_URL.replace(/\/+$/,"")+"/pdf/"+encodeURIComponent(documentId);
+    const upstreamUrl="https://pdf-gateway.internal/pdf/"+encodeURIComponent(documentId);
     const upstreamHeaders=new Headers({Authorization:"Bearer "+payload.accessToken,Accept:"application/pdf"});
     for(const name of ["Range","If-Range","If-None-Match"]) {
       const value=request.headers.get(name);
       if(value)upstreamHeaders.set(name,value);
     }
-    const upstream=await fetch(upstreamUrl,{method:request.method,headers:upstreamHeaders});
+    // Service bindings avoid Cloudflare error 1042 for same-zone Worker calls.
+    const upstream=await env.PDF_GATEWAY.fetch(new Request(upstreamUrl,{method:request.method,headers:upstreamHeaders}));
     if(upstream.status===302)return response("The reading session expired. Return to the library and open the document again.",401,headers);
     const responseHeaders=new Headers(upstream.headers);
     responseHeaders.set("Cache-Control","private, no-store, no-cache, max-age=0, must-revalidate");
