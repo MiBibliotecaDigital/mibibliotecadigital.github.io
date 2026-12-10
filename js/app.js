@@ -1120,7 +1120,7 @@ async function openBook(id){
 
   if(isMobilePhone){
     try{
-      const ticketResponse=await fetch(c.pdfGatewayUrl.replace(/\\/+$/,'')+'/pdf-ticket/'+encodeURIComponent(id),{
+      const ticketResponse=await fetch(c.pdfGatewayUrl.replace(/\/+$/,'')+'/pdf-ticket/'+encodeURIComponent(id),{
         method:'POST',
         headers:{Authorization:'Bearer '+session.access_token}
       });
