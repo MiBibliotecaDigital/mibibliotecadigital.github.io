@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261209-thumbnail-flag-v1';
+const APP_BUILD='20261210-mobile-pdfjs-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1119,7 +1119,8 @@ async function openBook(id){
   const safeName=metadataTitleClean(b.title||'documento').replace(/[\\/:*?"<>|]+/g,'_').trim()||'documento';
   const filename=(safeName.toLowerCase().endsWith('.pdf')?safeName:safeName+'.pdf').slice(0,180);
   const nativeLimit=128*1024*1024;
-  const nativeMode=!b.sizeBytes||b.sizeBytes<=nativeLimit;
+  const isMobilePhone=Boolean(navigator.userAgentData?.mobile)||/Android.*Mobile|iPhone|iPod|Windows Phone|IEMobile/i.test(navigator.userAgent||'');
+  const nativeMode=!isMobilePhone&&(!b.sizeBytes||b.sizeBytes<=nativeLimit);
   const m=document.createElement('div');m.className='modal-bg';
   m.innerHTML='<section class="modal pdf-modal"><header><b>'+esc(b.title)+'</b><div class="pdf-tools"><a id="download-pdf" class="pdf-download" hidden>Descargar PDF</a><button id="close">Cerrar ×</button></div></header>'+(nativeMode?'<div class="pdf-native-wrap"><iframe id="pdf-frame" title="Documento PDF"></iframe></div>':'<div class="pdf-tools large-pdf-tools"><button id="prev" disabled>Anterior</button><span id="page-label">Cargando…</span><button id="next" disabled>Siguiente</button><button id="zoom-out">−</button><button id="zoom-in">+</button><button id="download-large">Descargar PDF</button></div><div class="pdf-scroll"><canvas id="pdf-canvas"></canvas></div>')+'<p class="pdf-status" id="pdf-status">Verificando sesión y permisos…</p></section>';
   document.body.append(m);
@@ -1131,7 +1132,7 @@ async function openBook(id){
   const recordRead=async()=>{if(live)await db.from('reading_events').insert({document_id:id,user_id:me.id,event_type:'opened'})};
   const streamDownload=async()=>{
     if(!window.showSaveFilePicker){
-      toast('Para descargar este PDF grande, abrí la biblioteca en Chrome o Edge actualizado.');
+      toast('Este navegador no permite guardar el PDF directamente. Abrí la biblioteca en un navegador compatible con guardado de archivos.');
       return;
     }
     try{
