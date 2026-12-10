@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-mobile-pdfjs-v1';
+const APP_BUILD='20261210-mobile-pdfjs-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1132,6 +1132,23 @@ async function openBook(id){
   const recordRead=async()=>{if(live)await db.from('reading_events').insert({document_id:id,user_id:me.id,event_type:'opened'})};
   const streamDownload=async()=>{
     if(!window.showSaveFilePicker){
+      if(isMobilePhone&&(!b.sizeBytes||b.sizeBytes<=nativeLimit)){
+        try{
+          status.textContent='Preparando descarga…';
+          const response=await fetch(downloadGateway,{headers:{Authorization:'Bearer '+session.access_token}});
+          if(!response.ok)throw new Error((await response.text())||'No se pudo descargar el PDF.');
+          const blob=await response.blob();
+          const signature=new Uint8Array(await blob.slice(0,5).arrayBuffer());
+          if(signature.length!==5||new TextDecoder().decode(signature)!=='%PDF-')throw new Error('El servidor no devolvió un PDF válido.');
+          const url=URL.createObjectURL(new Blob([blob],{type:'application/pdf'}));
+          const link=document.createElement('a');link.href=url;link.download=filename;link.style.display='none';document.body.append(link);link.click();link.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),60000);
+          status.textContent='Descarga iniciada.';
+        }catch(error){
+          console.error(error);status.textContent='No se pudo descargar el PDF. '+(error?.message||'');
+        }
+        return;
+      }
       toast('Este navegador no permite guardar el PDF directamente. Abrí la biblioteca en un navegador compatible con guardado de archivos.');
       return;
     }
