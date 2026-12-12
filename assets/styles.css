@@ -1405,3 +1405,12 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .pdfium-mobile-viewer{display:block;flex:1;min-height:0;width:100%;height:calc(100dvh - 54px)}
 .pdfium-mobile-viewer embedpdf-viewer{display:block;width:100%;height:100%;min-height:0}
 .pdfium-mobile-status{margin:0;padding:9px 12px;color:var(--m);font-size:11px;text-align:center}
+
+
+/* Desktop PDFium alternative for large PDFs */
+.pdfium-desktop-viewer{display:flex;flex:1 1 auto;min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;background:#f5f7f8;border-radius:7px}
+.pdfium-desktop-viewer[hidden],.pdfium-desktop-tools[hidden]{display:none}
+.pdfium-desktop-viewer embedpdf-viewer{display:block;flex:1;min-width:0;min-height:0;width:100%;height:100%}
+.pdfium-desktop-tools{flex:0 0 auto;align-items:center}
+.pdfium-desktop-tools span{font-size:10px;color:var(--m)}
+.pdf-tools #use-pdfium{background:#eaf1f0;border-color:#cadbd7;color:var(--n);font-weight:700}
