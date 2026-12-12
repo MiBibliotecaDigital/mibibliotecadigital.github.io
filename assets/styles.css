@@ -1414,3 +1414,5 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .pdfium-desktop-tools{flex:0 0 auto;align-items:center}
 .pdfium-desktop-tools span{font-size:10px;color:var(--m)}
 .pdf-tools #use-pdfium{background:#eaf1f0;border-color:#cadbd7;color:var(--n);font-weight:700}
+
+.pdf-modal .pdf-tools[hidden],.pdf-modal .pdf-scroll[hidden]{display:none!important}
