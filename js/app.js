@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261210-mobile-pdfium-performance-v3';
+const APP_BUILD='20261212-desktop-pdfium-alternative-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1192,14 +1192,15 @@ async function openBook(id){
   const nativeLimit=128*1024*1024;
   const nativeMode=!isMobilePhone&&(!b.sizeBytes||b.sizeBytes<=nativeLimit);
   const m=document.createElement('div');m.className='modal-bg';
-  m.innerHTML='<section class="modal pdf-modal"><header><b>'+esc(b.title)+'</b><div class="pdf-tools"><a id="download-pdf" class="pdf-download" hidden>Descargar PDF</a><button id="close">Cerrar ×</button></div></header>'+(nativeMode?'<div class="pdf-native-wrap"><iframe id="pdf-frame" title="Documento PDF"></iframe></div>':'<div class="pdf-tools large-pdf-tools"><button id="prev" disabled>Anterior</button><span id="page-label">Cargando…</span><button id="next" disabled>Siguiente</button><button id="zoom-out">−</button><button id="zoom-in">+</button><button id="download-large">Descargar PDF</button></div><div class="pdf-scroll"><canvas id="pdf-canvas"></canvas></div>')+'<p class="pdf-status" id="pdf-status">Verificando sesión y permisos…</p></section>';
+  m.innerHTML='<section class="modal pdf-modal"><header><b>'+esc(b.title)+'</b><div class="pdf-tools"><a id="download-pdf" class="pdf-download" hidden>Descargar PDF</a><button id="close">Cerrar ×</button></div></header>'+(nativeMode?'<div class="pdf-native-wrap"><iframe id="pdf-frame" title="Documento PDF"></iframe></div>':'<div class="pdf-tools large-pdf-tools" id="pdfjs-tools"><button id="prev" disabled>Anterior</button><span id="page-label">Cargando…</span><button id="next" disabled>Siguiente</button><button id="zoom-out">−</button><button id="zoom-in">+</button><button id="download-large">Descargar PDF</button><button id="use-pdfium" type="button" title="Abrir este documento con PDFium">Abrir con PDFium</button></div><div class="pdf-tools pdfium-desktop-tools" id="pdfium-desktop-tools" hidden><button id="back-to-pdfjs" type="button">Volver a PDF.js</button><span>PDFium · el documento completo se procesa en este dispositivo</span></div><div class="pdf-scroll" id="pdfjs-scroll"><canvas id="pdf-canvas"></canvas></div><div id="pdfium-desktop-viewer" class="pdfium-desktop-viewer" hidden></div>')+'<p class="pdf-status" id="pdf-status">Verificando sesión y permisos…</p></section>';
   document.body.append(m);
-  let pdf=null,loadingTask=null,renderTask=null,objectUrl=null;
+  let pdf=null,loadingTask=null,renderTask=null,objectUrl=null,pdfiumViewer=null,modalClosed=false;
   const status=m.querySelector('#pdf-status'),download=m.querySelector('#download-pdf');
-  const close=()=>{try{renderTask?.cancel()}catch{}try{loadingTask?.destroy()}catch{}if(objectUrl)URL.revokeObjectURL(objectUrl);m.remove()};
+  const close=()=>{modalClosed=true;try{renderTask?.cancel()}catch{}try{loadingTask?.destroy()}catch{}try{pdfiumViewer?.remove()}catch{}if(objectUrl)URL.revokeObjectURL(objectUrl);m.remove()};
   m.querySelector('#close').onclick=close;m.onclick=e=>{if(e.target===m)close()};
 
-  const recordRead=async()=>{if(live)await db.from('reading_events').insert({document_id:id,user_id:me.id,event_type:'opened'})};
+  let readRecorded=false;
+  const recordRead=async()=>{if(!live||readRecorded)return;const {error}=await db.from('reading_events').insert({document_id:id,user_id:me.id,event_type:'opened'});if(!error)readRecorded=true};
   const streamDownload=async()=>{
     if(!window.showSaveFilePicker){
       if(isMobilePhone&&(!b.sizeBytes||b.sizeBytes<=nativeLimit)){
@@ -1258,32 +1259,124 @@ async function openBook(id){
       status.textContent='PDF original abierto. Para conservar el nombre "'+filename+'", usá el botón Descargar PDF de esta ventana.';
       await recordRead();
     }else{
-      const pdfjs=await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
-      pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-      let pageNum=1,scale=1;
-      const canvas=m.querySelector('#pdf-canvas'),ctx=canvas.getContext('2d'),label=m.querySelector('#page-label');
+      const pdfjsTools=m.querySelector('#pdfjs-tools');
+      const pdfjsScroll=m.querySelector('#pdfjs-scroll');
+      const viewerHost=m.querySelector('#pdfium-desktop-viewer');
+      const pdfiumTools=m.querySelector('#pdfium-desktop-tools');
+      const usePdfiumButton=m.querySelector('#use-pdfium');
+      let pdfjsModule=null,pageNum=1,scale=1,pdfiumBusy=false;
+
       const draw=async()=>{
-        if(!pdf)return;
+        if(!pdf||modalClosed)return;
         if(renderTask){try{renderTask.cancel()}catch{}}
         const p=await pdf.getPage(pageNum),viewport=p.getViewport({scale}),dpr=window.devicePixelRatio||1;
+        const canvas=m.querySelector('#pdf-canvas'),ctx=canvas.getContext('2d'),label=m.querySelector('#page-label');
         canvas.width=Math.floor(viewport.width*dpr);canvas.height=Math.floor(viewport.height*dpr);
         canvas.style.width=viewport.width+'px';canvas.style.height=viewport.height+'px';
         renderTask=p.render({canvasContext:ctx,viewport,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null});
         try{await renderTask.promise}catch(e){if(e?.name!=='RenderingCancelledException')throw e}
+        if(modalClosed||!pdf)return;
         label.textContent=pageNum+' / '+pdf.numPages;
         m.querySelector('#prev').disabled=pageNum<=1;m.querySelector('#next').disabled=pageNum>=pdf.numPages;
         status.textContent='Documento protegido · lectura por rangos';
       };
+
+      const loadPdfJs=async()=>{
+        if(modalClosed)return;
+        status.textContent='Cargando PDF.js por rangos…';
+        pdfjsModule=pdfjsModule||await import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs');
+        if(modalClosed)return;
+        pdfjsModule.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
+        loadingTask=pdfjsModule.getDocument({url:gateway,httpHeaders:{Authorization:'Bearer '+session.access_token},withCredentials:false,disableAutoFetch:false,disableStream:false,rangeChunkSize:65536});
+        pdf=await loadingTask.promise;
+        if(modalClosed)return;
+        await recordRead();
+        await draw();
+      };
+
+      const restorePdfJs=async()=>{
+        if(modalClosed)return;
+        try{pdfiumViewer?.remove()}catch{}
+        pdfiumViewer=null;
+        viewerHost.replaceChildren();
+        viewerHost.hidden=true;
+        pdfiumTools.hidden=true;
+        pdfjsTools.hidden=false;
+        pdfjsScroll.hidden=false;
+        pdf=null;
+        try{await loadingTask?.destroy()}catch{}
+        loadingTask=null;
+        pageNum=1;
+        await loadPdfJs();
+      };
+
+      const openWithPdfium=async()=>{
+        if(pdfiumBusy||modalClosed)return;
+        if(!confirm('PDFium necesita descargar el PDF completo antes de mostrarlo. En archivos grandes puede consumir bastante memoria. ¿Querés abrirlo con PDFium?'))return;
+        pdfiumBusy=true;usePdfiumButton.disabled=true;
+        try{
+          if(!c.pdfNativeGatewayUrl)throw new Error('No está configurado el servicio de tickets PDF.');
+          status.textContent='Solicitando acceso seguro para PDFium…';
+          const ticketResponse=await fetch(c.pdfNativeGatewayUrl.replace(/\\/+$/,'')+'/ticket/'+encodeURIComponent(id),{
+            method:'POST',
+            headers:{Authorization:'Bearer '+session.access_token}
+          });
+          const ticketBody=await ticketResponse.text();
+          let ticketData={};try{ticketData=JSON.parse(ticketBody)}catch{}
+          if(!ticketResponse.ok||!ticketData.url){
+            const detail=(ticketData.error||ticketData.message||ticketBody||'Respuesta vacía del servidor').replace(/\\s+/g,' ').slice(0,240);
+            throw new Error('Autorización HTTP '+ticketResponse.status+(detail?': '+detail:''));
+          }
+          status.textContent='Cargando motor PDFium WebAssembly…';
+          const {default:EmbedPDF}=await import('https://cdn.jsdelivr.net/npm/@embedpdf/viewer@3/dist/embedpdf.js');
+          if(modalClosed)return;
+
+          try{renderTask?.cancel()}catch{}
+          try{await loadingTask?.destroy()}catch{}
+          loadingTask=null;pdf=null;renderTask=null;
+          pdfjsTools.hidden=true;pdfjsScroll.hidden=true;
+          pdfiumTools.hidden=false;viewerHost.hidden=false;
+          status.textContent='Descargando el PDF completo y preparando PDFium…';
+
+          pdfiumViewer=EmbedPDF.init({
+            target:viewerHost,
+            src:ticketData.url,
+            theme:themeMode,
+            locale:'es',
+            size:'expanded',
+            touch:false,
+            plugins:{
+              stage:{flow:'paged',spread:'none',zoom:{mode:'fit-width'}},
+              render:{
+                format:Number(navigator.deviceMemory||0)>=6?'bmp':'png',
+                tiles:{prefetch:{margin:0.5,velocityBias:true}}
+              }
+            },
+            fetch:(url,init)=>fetch(url,init),
+            onReady:()=>{if(!modalClosed)status.textContent='PDFium listo · documento original procesado localmente.'}
+          });
+        }catch(viewerError){
+          console.error('Desktop PDFium alternative failed:',viewerError);
+          if(modalClosed)return;
+          try{pdfiumViewer?.remove()}catch{}
+          pdfiumViewer=null;viewerHost.replaceChildren();viewerHost.hidden=true;pdfiumTools.hidden=true;
+          pdfjsTools.hidden=false;pdfjsScroll.hidden=false;
+          status.textContent='No se pudo iniciar PDFium. '+(viewerError?.message||'Podés continuar con PDF.js.');
+          if(!pdf)try{await loadPdfJs()}catch(reloadError){status.textContent+=' · Tampoco se pudo reabrir PDF.js: '+(reloadError?.message||'')}
+        }finally{
+          pdfiumBusy=false;
+          if(usePdfiumButton&&!modalClosed)usePdfiumButton.disabled=false;
+        }
+      };
+
       m.querySelector('#prev').onclick=()=>{if(pageNum>1){pageNum--;draw().catch(e=>status.textContent=e.message)}};
       m.querySelector('#next').onclick=()=>{if(pdf&&pageNum<pdf.numPages){pageNum++;draw().catch(e=>status.textContent=e.message)}};
       m.querySelector('#zoom-in').onclick=()=>{scale=Math.min(3,scale+.2);draw().catch(e=>status.textContent=e.message)};
       m.querySelector('#zoom-out').onclick=()=>{scale=Math.max(.5,scale-.2);draw().catch(e=>status.textContent=e.message)};
       m.querySelector('#download-large').onclick=streamDownload;
-      loadingTask=pdfjs.getDocument({url:gateway,httpHeaders:{Authorization:'Bearer '+session.access_token},withCredentials:false,disableAutoFetch:false,disableStream:false,rangeChunkSize:65536});
-      pdf=await loadingTask.promise;
-      await recordRead();
-      await draw();
-    }
+      usePdfiumButton.onclick=openWithPdfium;
+      m.querySelector('#back-to-pdfjs').onclick=()=>restorePdfJs().catch(e=>status.textContent='No se pudo volver a PDF.js. '+e.message);
+      await loadPdfJs();
   }catch(e){
     console.error(e);status.textContent='No se pudo abrir el documento. '+(e?.message||'Verifica tu sesión y permisos.');
     if(e?.status===401||e?.status===403)setTimeout(()=>{if(document.body.contains(m))login('Tu sesión expiró o no tienes permiso para este documento.')},900);
