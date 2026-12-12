@@ -1377,6 +1377,7 @@ async function openBook(id){
       usePdfiumButton.onclick=openWithPdfium;
       m.querySelector('#back-to-pdfjs').onclick=()=>restorePdfJs().catch(e=>status.textContent='No se pudo volver a PDF.js. '+e.message);
       await loadPdfJs();
+    }
   }catch(e){
     console.error(e);status.textContent='No se pudo abrir el documento. '+(e?.message||'Verifica tu sesión y permisos.');
     if(e?.status===401||e?.status===403)setTimeout(()=>{if(document.body.contains(m))login('Tu sesión expiró o no tienes permiso para este documento.')},900);
