@@ -1128,7 +1128,7 @@ async function openBook(id){
       let ticketData={};
       try{ticketData=JSON.parse(ticketBody)}catch{}
       if(!ticketResponse.ok||!ticketData.url){
-        const detail=(ticketData.error||ticketData.message||ticketBody||'Respuesta vacía del servidor').replace(/\\s+/g,' ').slice(0,260);
+        const detail=(ticketData.error||ticketData.message||ticketBody||'Respuesta vacía del servidor').replace(/\s+/g,' ').slice(0,260);
         throw new Error('Autorización HTTP '+ticketResponse.status+(detail?': '+detail:''));
       }
       try{
@@ -1317,7 +1317,7 @@ async function openBook(id){
         try{
           if(!c.pdfNativeGatewayUrl)throw new Error('No está configurado el servicio de tickets PDF.');
           status.textContent='Solicitando acceso seguro para PDFium…';
-          const ticketResponse=await fetch(c.pdfNativeGatewayUrl.replace(/\\/+$/,'')+'/ticket/'+encodeURIComponent(id),{
+          const ticketResponse=await fetch(c.pdfNativeGatewayUrl.replace(/\/+$/,'')+'/ticket/'+encodeURIComponent(id),{
             method:'POST',
             headers:{Authorization:'Bearer '+session.access_token}
           });
