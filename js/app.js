@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261212-desktop-pdfium-default-v2';
+const APP_BUILD='20261212-desktop-pdfium-default-v3';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1308,14 +1308,15 @@ async function openBook(id){
       try{
         if(!c.pdfNativeGatewayUrl)throw new Error('No está configurado el servicio de tickets PDF.');
         status.textContent='Solicitando acceso seguro para PDFium…';
-        const ticketResponse=await fetch(c.pdfNativeGatewayUrl.replace(/\\/+$/,'')+'/ticket/'+encodeURIComponent(id),{
+        const ticketUrl=String(c.pdfNativeGatewayUrl||'')+'/ticket/'+encodeURIComponent(id);
+        const ticketResponse=await fetch(ticketUrl,{
           method:'POST',
           headers:{Authorization:'Bearer '+session.access_token}
         });
         const ticketBody=await ticketResponse.text();
         let ticketData={};try{ticketData=JSON.parse(ticketBody)}catch{}
         if(!ticketResponse.ok||!ticketData.url){
-          const detail=(ticketData.error||ticketData.message||ticketBody||'Respuesta vacía del servidor').replace(/\\s+/g,' ').slice(0,240);
+          const detail=(ticketData.error||ticketData.message||ticketBody||'Respuesta vacía del servidor').replace(/\s+/g,' ').slice(0,240);
           throw new Error('Autorización HTTP '+ticketResponse.status+(detail?': '+detail:''));
         }
         status.textContent='Cargando motor PDFium WebAssembly…';
