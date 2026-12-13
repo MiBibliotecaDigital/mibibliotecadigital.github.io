@@ -1,1 +1,1 @@
-Archivo marcador para el despliegue inicial de la previsualización Claude en Cloudflare Pages. No forma parte de la interfaz.
+Marcador de la previsualización Claude. Cloudflare publica exclusivamente /preview-site; main permanece sin cambios.
