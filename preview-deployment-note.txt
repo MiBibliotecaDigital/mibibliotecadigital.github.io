@@ -1,0 +1,1 @@
+Archivo marcador para el despliegue inicial de la previsualización Claude en Cloudflare Pages. No forma parte de la interfaz.
