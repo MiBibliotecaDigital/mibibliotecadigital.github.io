@@ -334,8 +334,8 @@ async function refreshInstallerList(){
   if(!objects.length){list.innerHTML='<span class="muted">Todavía no hay instaladores cargados.</span>';return}
   list.innerHTML=objects.map(object=>'<div class="upload-file-row installer-stored-row"><span><b>'+esc(object.filename)+'</b><small>'+installerSizeLabel(object.size)+' · '+(object.uploaded?new Date(object.uploaded).toLocaleString('es-AR'):'fecha no disponible')+'</small></span><span class="installer-row-actions"><button class="small-action" type="button" data-installer-download="'+esc(object.key)+'">Descargar</button><button class="small-action danger" type="button" data-installer-delete="'+esc(object.key)+'">Eliminar</button></span></div>').join('');
   list.querySelectorAll('[data-installer-download]').forEach(button=>button.onclick=async()=>{
-   const tab=window.open('about:blank','_blank','noopener');
-   try{const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('Tu sesión expiró.');const result=await installerApi('/installers/download?key='+encodeURIComponent(button.dataset.installerDownload),session.access_token);if(tab)tab.location=result.url;else toast('El navegador bloqueó la descarga emergente.')}
+   const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
+   try{const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('Tu sesión expiró.');const result=await installerApi('/installers/download?key='+encodeURIComponent(button.dataset.installerDownload),session.access_token);if(tab)tab.location.href=result.url;else window.location.href=result.url}
    catch(error){if(tab)tab.close();toast('No se pudo preparar la descarga: '+(error?.message||'error'))}
   });
   list.querySelectorAll('[data-installer-delete]').forEach(button=>button.onclick=async()=>{
