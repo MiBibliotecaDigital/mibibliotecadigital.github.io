@@ -2094,3 +2094,80 @@ tbody tr:hover td{background:var(--surface-alt)}
  .teacher-assignment-actions button{width:100%}
 }
 @media(max-width:380px){.tabbar .tab-item{font-size:10px}.tabbar .tab-item .ic{width:20px;height:20px}}
+
+/* ---------- Roles acumulables ---------- */
+.role-assignment-fieldset{min-width:0;margin:4px 0 10px;padding:14px;border:1px solid var(--border);border-radius:14px}
+.role-assignment-fieldset legend{padding:0 7px;font-size:13px;font-weight:800;color:var(--text)}
+.role-checkbox-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:7px 0 10px}
+.role-checkbox-grid>label{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt)}
+.role-checkbox-grid input{margin-top:3px;flex:0 0 auto}
+.role-checkbox-grid span{display:grid;gap:3px}
+.role-checkbox-grid b{font-size:13px;color:var(--text)}
+.role-checkbox-grid small,.role-assignment-fieldset>small{font-size:11.5px;line-height:1.45;color:var(--muted)}
+/* ---------- Formularios e historial de beneficios ---------- */
+.benefit-card-foot button{width:100%;margin-top:12px}
+.benefit-guide{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
+.benefit-guide summary{cursor:pointer;color:var(--text);font-size:13px;font-weight:750}
+.benefit-guide ol{display:grid;gap:12px;margin:14px 0 12px;padding-left:21px;color:var(--muted);font-size:13px;line-height:1.6}
+.benefit-guide p{margin-top:12px;font-size:12.5px}
+.benefit-guide a,.benefit-private-delivery a{color:var(--text);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.benefit-guide-image{margin:16px 0 10px}
+.benefit-guide-image img{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt)}
+.benefit-guide-image figcaption{margin-top:6px;color:var(--muted);font-size:11px;line-height:1.4}
+.benefit-history{max-width:1100px;margin:34px 0 0}
+.benefit-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.benefit-section-heading h2,.benefit-section-heading h3{margin:4px 0 0;font-size:20px;letter-spacing:-.025em}
+.benefit-section-heading h3{font-size:16px}
+.benefit-count{display:grid;place-items:center;min-width:32px;height:32px;padding:0 9px;border:1px solid var(--border);border-radius:999px;font-size:12px;font-weight:800}
+.benefit-request-list{display:grid;gap:8px}
+.benefit-request-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.benefit-request-row>div{display:grid;gap:4px;min-width:0}
+.benefit-request-row b{font-size:13.5px}
+.benefit-request-row small{color:var(--muted);font-size:11.5px}
+.benefit-request-row button{width:auto;flex:0 0 auto}
+.benefit-modal,.benefit-thread-modal{width:min(100%,720px);max-height:92vh;overflow:auto}
+.benefit-modal>header,.benefit-thread-modal>header{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.benefit-modal>header>div,.benefit-thread-modal>header>div{display:grid;gap:4px}
+.benefit-modal>header small,.benefit-thread-modal>header small{font-size:12px;color:var(--muted)}
+.benefit-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.benefit-modal form,.benefit-admin-controls{display:grid;gap:14px;margin-top:16px}
+.benefit-modal label,.benefit-admin-controls label{display:grid;gap:7px;font-size:12.5px;font-weight:700}
+.benefit-modal input,.benefit-modal select,.benefit-admin-controls input,.benefit-admin-controls select{width:100%;min-width:0}
+.benefit-modal input[readonly]{background:var(--surface-alt);color:var(--muted)}
+.benefit-modal [hidden]{display:none!important}
+.benefit-modal-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:14px;border-top:1px solid var(--border)}
+.benefit-modal-actions button{width:auto}
+.benefit-modal .muted,.benefit-admin-controls small,.benefit-admin-upload small{font-size:12px;line-height:1.5}
+.benefit-request-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt)}
+.benefit-request-details>div{display:grid;gap:3px;min-width:0}
+.benefit-request-details dt{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.benefit-request-details dd{margin:0;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.benefit-private-delivery{display:grid;gap:7px;margin:14px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);font-size:13px}
+.benefit-private-delivery button{width:auto;justify-self:start}
+.benefit-admin-controls{padding:14px;border:1px solid var(--border);border-radius:14px}
+.benefit-admin-controls button{width:auto;justify-self:start}
+.benefit-admin-upload{display:grid;gap:9px;margin:14px 0;padding:14px;border:1px dashed var(--border-strong);border-radius:14px}
+.benefit-admin-upload input{max-width:100%}
+.benefit-admin-upload button{width:auto;justify-self:start}
+.benefit-conversation{margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.benefit-message-list{display:grid;gap:10px;max-height:34vh;overflow:auto;padding:4px 1px 12px}
+.benefit-message{max-width:88%;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt)}
+.benefit-message.is-mine{justify-self:end;background:var(--surface)}
+.benefit-message>div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.benefit-message b{font-size:11.5px}
+.benefit-message time{color:var(--muted);font-size:10.5px}
+.benefit-message p{margin:7px 0 0;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.benefit-conversation form{display:grid;gap:9px}
+.benefit-conversation form label{display:grid;gap:7px;font-size:12px;font-weight:700}
+.benefit-conversation textarea{width:100%;min-height:76px}
+.benefit-conversation form button{width:auto;justify-self:end}
+@media(max-width:700px){
+ .role-checkbox-grid,.benefit-form-grid,.benefit-request-details{grid-template-columns:1fr}
+ .benefit-request-row{align-items:flex-start;flex-direction:column}
+ .benefit-request-row button{width:100%}
+ .benefit-modal-actions{flex-direction:column-reverse}
+ .benefit-modal-actions button{width:100%}
+ .benefit-guide-image img{max-height:260px}
+ .benefit-message{max-width:96%}
+ .benefit-conversation form button{width:100%}
+}
