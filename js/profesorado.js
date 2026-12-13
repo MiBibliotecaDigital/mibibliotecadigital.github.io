@@ -2,6 +2,7 @@
 export function createProfesoradoFeature(options){
   const db=options.db,live=options.live,esc=options.esc,toast=options.toast;
   const getBooks=options.getBooks,getRole=options.getRole,getMe=options.getMe,getPage=options.getPage,openBook=options.openBook,refresh=options.refresh;
+  const hasRole=value=>typeof options.getHasRole==='function'?options.getHasRole(value):getRole()===value;
   let subjects=[],links=[],teacherSubjectIds=new Set();
   async function loadData(){
     if(!live||!db){subjects=[];links=[];teacherSubjectIds.clear();return}
@@ -12,14 +13,14 @@ export function createProfesoradoFeature(options){
     if(b.error){links=[];toast('No se pudo cargar la bibliografía recomendada: '+b.error.message)}
     else links=b.data||[];
     teacherSubjectIds.clear();
-    if(getRole()==='teacher'){
+    if(hasRole('teacher')){
       const assigned=await db.from('teacher_subject_assignments').select('subject_id').eq('teacher_id',getMe()?.id);
       if(assigned.error){toast('No se pudieron cargar tus materias asignadas: '+assigned.error.message)}
       else teacherSubjectIds=new Set((assigned.data||[]).map(x=>x.subject_id));
     }
   }
   function reset(){subjects=[];links=[];teacherSubjectIds.clear()}
-  function canManageSubject(subjectId){return getRole()==='admin'||(getRole()==='teacher'&&teacherSubjectIds.has(subjectId))}
+  function canManageSubject(subjectId){return hasRole('admin')||(hasRole('teacher')&&teacherSubjectIds.has(subjectId))}
   function yearLabel(year){return year===1?'Primer año':year===2?'Segundo año':year===3?'Tercer año':'Cuarto año'}
   function ordinal(year){return year===1?'1.er año':year===2?'2.º año':year===3?'3.er año':'4.º año'}
   function isEdiUnit(subject){return subject?.subject_type==='institutional'}
@@ -67,8 +68,8 @@ export function createProfesoradoFeature(options){
     const regular=subjects.filter(x=>x.subject_type==='subject');
     const ediUnits=subjects.filter(isEdiUnit).sort((a,b)=>(a.name||'').localeCompare(b.name||'','es',{sensitivity:'base'}));
     const all=[...regular,...ediUnits];
-    const list=getRole()==='teacher'?all.filter(subject=>teacherSubjectIds.has(subject.id)):all;
-    const isTeacher=getRole()==='teacher';
+    const list=hasRole('teacher')?all.filter(subject=>teacherSubjectIds.has(subject.id)):all;
+    const isTeacher=hasRole('teacher')&&!hasRole('admin');
     const rows=list.map(subject=>{
       const count=links.filter(x=>x.subject_id===subject.id).length;
       const isEdi=isEdiUnit(subject);
