@@ -2264,3 +2264,75 @@ tbody tr:hover td{background:var(--surface-alt)}
  .ableton-guide-steps,.software-guide-grid,.software-platform-grid{grid-template-columns:1fr}
  .benefit-card-tutorial .benefit-guide-image img{max-height:260px}
 }
+
+
+/* ---------- Beneficios: identidad | tutorial | solicitud ---------- */
+.benefit-card-row{
+ display:grid;grid-template-columns:minmax(220px,1fr) minmax(230px,1fr) minmax(185px,.82fr);
+ grid-template-rows:auto auto;align-items:center;gap:18px 24px;padding:20px 24px;
+}
+.benefit-card-main{grid-column:1;grid-row:1;min-width:0}
+.benefit-card-tutorial{display:contents}
+.benefit-product-heading{align-items:center;gap:12px;margin:0}
+.benefit-product-heading h2{font-size:19px;line-height:1.25}
+.benefit-product-logo{flex:0 0 52px;width:52px;height:52px;background:var(--surface-alt);border-color:var(--border);color:var(--text)}
+.benefit-logo-ableton svg{fill:currentColor}
+.benefit-logo-guitarpro{background:var(--surface-alt);color:var(--text)}
+.benefit-logo-guitarpro svg{width:39px;height:39px}
+.benefit-logo-melodyne{display:flex;flex-direction:row;gap:2px;width:72px;flex-basis:72px;height:52px;padding:0 5px;background:var(--surface-alt);color:var(--text)}
+.benefit-logo-melodyne img{display:block;width:57px;max-width:100%;height:auto;filter:none}
+.benefit-logo-version{align-self:flex-end;margin:0 0 7px -1px;color:#f28a20;font-size:17px;font-weight:850;line-height:1}
+:root[data-theme="dark"] .benefit-logo-melodyne img{filter:brightness(0) invert(1)}
+.benefit-card-row .benefit-category{display:block;margin:0;font-size:10.5px;line-height:1.3}
+.benefit-guide-toggle{
+ grid-column:2;grid-row:1;align-self:center;display:flex;align-items:center;justify-content:space-between;gap:14px;
+ width:100%;min-width:0;min-height:48px;padding:12px 15px;border:1px solid var(--border-strong);
+ border-radius:11px;background:var(--surface-alt);color:var(--text);font:inherit;font-size:12.5px;
+ font-weight:750;text-align:left;cursor:pointer;
+}
+.benefit-guide-toggle:hover,.benefit-guide-toggle.is-open{border-color:var(--text);background:var(--surface)}
+.benefit-guide-chevron{flex:0 0 auto;font-size:18px;line-height:1;transition:transform .16s}
+.benefit-guide-toggle.is-open .benefit-guide-chevron{transform:rotate(180deg)}
+.benefit-card-row .benefit-card-foot{grid-column:3;grid-row:1;align-self:center;width:100%;margin:0;padding:0;border:0}
+.benefit-card-row .benefit-card-foot button{width:100%;min-height:48px;margin:0;padding:11px 14px;font-size:12.5px}
+.benefit-guide-content{grid-column:1/-1;grid-row:2;width:100%;min-width:0;padding-top:18px;border-top:1px solid var(--border)}
+.benefit-guide-content[hidden]{display:none!important}
+.benefit-guide-content .benefit-guide-sources,.benefit-guide-content .software-guide-sources{margin-top:15px!important}
+.benefit-guide-content .ableton-guide-steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.benefit-guide-content .ableton-guide-step{min-width:0;padding:16px}
+.benefit-guide-content .ableton-guide-step[data-ableton-download-step],
+.benefit-guide-content .ableton-guide-step[data-ableton-install-step],
+.benefit-guide-content .ableton-guide-step[data-ableton-auth-step],
+.benefit-guide-content .ableton-guide-step[data-ableton-request-step],
+.benefit-guide-content .ableton-guide-step[data-ableton-delivery-step]{grid-column:1/-1}
+.benefit-guide-content .ableton-download-list{display:grid;gap:10px}
+.benefit-guide-content .ableton-download-button{width:100%;min-height:48px}
+.benefit-guide-content .ableton-guide-step .benefit-guide-image img{width:100%;max-height:430px;object-fit:contain}
+.benefit-guide-content .software-guide-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.benefit-guide-content .software-guide-step{width:100%;padding:17px}
+.benefit-guide-content .software-guide-step>ol{font-size:13px;line-height:1.65}
+.benefit-guide-content .software-guide-step-heading b{font-size:14px}
+.benefit-guide-content .software-guide-step-heading p{font-size:12px}
+.benefit-guide-content .software-platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.benefit-guide-content .software-guide-step .benefit-guide-image img{width:100%;max-height:420px;object-fit:contain}
+@media(max-width:900px){
+ .benefit-card-row{grid-template-columns:minmax(190px,1fr) minmax(210px,1fr);gap:15px 18px}
+ .benefit-card-main{grid-column:1;grid-row:1}
+ .benefit-guide-toggle{grid-column:2;grid-row:1}
+ .benefit-card-row .benefit-card-foot{grid-column:2;grid-row:2;justify-self:stretch}
+ .benefit-guide-content{grid-column:1/-1;grid-row:3}
+}
+@media(max-width:600px){
+ .benefit-card-row{grid-template-columns:minmax(0,1fr);gap:12px;padding:17px}
+ .benefit-card-main,.benefit-guide-toggle,.benefit-card-row .benefit-card-foot,.benefit-guide-content{grid-column:1;grid-row:auto}
+ .benefit-guide-toggle{min-height:44px}
+ .benefit-card-row .benefit-card-foot button{width:100%;min-height:44px}
+ .benefit-guide-content{padding-top:14px}
+ .benefit-guide-content .ableton-guide-steps,.benefit-guide-content .software-platform-grid{grid-template-columns:1fr}
+ .benefit-guide-content .ableton-guide-step[data-ableton-download-step],
+ .benefit-guide-content .ableton-guide-step[data-ableton-install-step],
+ .benefit-guide-content .ableton-guide-step[data-ableton-auth-step],
+ .benefit-guide-content .ableton-guide-step[data-ableton-request-step],
+ .benefit-guide-content .ableton-guide-step[data-ableton-delivery-step]{grid-column:1}
+ .benefit-guide-content .benefit-guide-image img{max-height:280px}
+}
