@@ -2171,3 +2171,34 @@ tbody tr:hover td{background:var(--surface-alt)}
  .benefit-message{max-width:96%}
  .benefit-conversation form button{width:100%}
 }
+
+/* ---------- Tutorial de descarga e instalación de Ableton Live Intro ---------- */
+.ableton-guide-steps{display:grid;gap:17px;margin-top:16px}
+.ableton-guide-step{padding:15px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}
+.ableton-guide-step[hidden],.ableton-guide-steps [hidden]{display:none!important}
+.ableton-guide-step-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.ableton-guide-step-heading>span{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:50%;background:var(--surface-alt);border:1px solid var(--border);font-size:12px;font-weight:800}
+.ableton-guide-step-heading>div{min-width:0}
+.ableton-guide-step-heading b{display:block;font-size:13.5px}
+.ableton-guide-step-heading p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.ableton-choice-row{display:flex;flex-wrap:wrap;gap:9px}
+.ableton-choice{width:auto;min-width:155px;padding:11px 15px;border:1px solid var(--border-strong);border-radius:11px;background:var(--surface);color:var(--text);font-size:12.5px;font-weight:700;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.ableton-choice:hover{border-color:var(--text)}
+.ableton-choice[aria-pressed="true"]{border-color:var(--text);background:var(--surface-alt);box-shadow:inset 0 0 0 1px var(--text)}
+.ableton-download-list{display:grid;gap:9px}
+.ableton-download-button{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface-alt);color:var(--text)!important;text-decoration:none!important;font-size:12.5px;font-weight:750}
+.ableton-download-button:hover{border-color:var(--text);background:var(--surface)}
+.ableton-download-button span{flex:0 0 auto;padding:4px 7px;border:1px solid var(--border);border-radius:6px;font-size:10px;letter-spacing:.06em}
+.ableton-download-hint{margin:10px 0 0!important;padding:11px 12px;border-radius:10px;background:var(--surface-alt);color:var(--muted);font-size:12px!important;line-height:1.55}
+.ableton-guide-step ol{display:grid;gap:9px;margin:10px 0 0;padding-left:21px;color:var(--muted);font-size:12.5px;line-height:1.6}
+.ableton-guide-step ol b{color:var(--text)}
+.ableton-guide-step .benefit-guide-image{margin:13px 0 0}
+.ableton-guide-step .benefit-guide-image img{max-height:330px}
+.ableton-guide-sources{margin:14px 0 0!important;color:var(--muted);font-size:11.5px!important;line-height:1.5}
+@media(max-width:600px){
+ .ableton-guide-step{padding:12px}
+ .ableton-choice-row{display:grid;grid-template-columns:1fr}
+ .ableton-choice{width:100%;min-width:0}
+ .ableton-download-button{align-items:flex-start;font-size:12px}
+ .ableton-guide-step .benefit-guide-image img{max-height:270px}
+}
