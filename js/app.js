@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261213-definitive-redesign-v1';
+const APP_BUILD='20261213-definitive-redesign-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -966,8 +966,10 @@ function homeAreaChips(limit){
  return '<div class="cat-row">'+areas.map(a=>'<button type="button" class="cat-chip" data-collection="'+esc(a.id)+'">'+esc(a.name)+'<small>'+a.count+'</small></button>').join('')+'</div>';
 }
 function homePage(){
+ const shuffled=[...books];
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
  const sorted=[...books].sort((a,b)=>Date.parse(b.createdAt||'')-Date.parse(a.createdAt||'')),recent=sorted.slice(0,12),favBooks=books.filter(b=>favs.has(b.id)).slice(0,12),areaCount=collections.filter(c=>!c.parentId).length;
- const heroCovers=sorted.slice(0,3).map((b,i)=>'<div class="hc hc'+(i+1)+' cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div>').join('');
+ const heroCovers=shuffled.slice(0,3).map((b,i)=>'<div class="hc hc'+(i+1)+' cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div>').join('');
  const total=books.length+' '+(books.length===1?'documento':'documentos')+(areaCount?' en '+areaCount+' '+(areaCount===1?'área temática':'áreas temáticas'):'');
  return '<section class="hero"><div class="hero-copy"><h1>Tu biblioteca musical</h1><p>Partituras, métodos, repertorio y bibliografía en un solo lugar. Buscá por título, autor o instrumento.</p><label class="hero-search">'+icon('search',20)+'<input id="hero-search" type="search" placeholder="¿Qué querés leer hoy?" autocomplete="off"></label><p class="hero-count">'+total+'</p></div>'+(heroCovers?'<div class="hero-art" aria-hidden="false">'+heroCovers+'</div>':'')+'</section>'+
  (areaCount?'<section class="sh-section"><div class="sh-head"><div><h2>Explorar por área</h2></div><button type="button" class="link-more" data-page="collections">Ver todas</button></div>'+homeAreaChips(12)+'</section>':'')+
@@ -976,7 +978,6 @@ function homePage(){
 }
 function collectionsPage(){
  const areas=collections.filter(c=>!c.parentId).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}));
- const index=areas.map(area=>{const stats=areaStats(area);return '<button type="button" data-area-jump="'+esc(area.id)+'"><span aria-hidden="true">'+areaGlyph(area.name)+'</span>'+esc(area.name)+'<small>'+stats.count+'</small></button>'}).join('');
  const sections=areas.map(area=>{
   const stats=areaStats(area),tiles=stats.children.sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'})).map(c=>{
    const count=books.filter(b=>b.collectionId===c.id).length;
@@ -984,7 +985,7 @@ function collectionsPage(){
   }).join('');
   return '<details class="area-section" id="area-'+esc(area.id)+'"><summary class="area-section-summary"><div class="area-section-heading"><div><span aria-hidden="true">'+areaGlyph(area.name)+'</span><div><h2>'+esc(area.name)+'</h2><p>'+esc(area.description||'')+'</p></div></div><small>'+stats.count+' documentos · '+stats.children.length+' colecciones</small></div></summary><div class="collection-grid area-collection-grid">'+(tiles||'<p class="muted">Todavía no hay colecciones dentro de esta área.</p>')+'</div></details>';
  }).join('');
- return '<div class="heading"><div><h1>Áreas y colecciones</h1><p>Explorá las grandes áreas temáticas y desplegá las colecciones específicas de cada una.</p></div>'+(role==='admin'?'<button class="primary collection-add" id="add-collection">+ Nueva colección</button>':'')+'</div><section class="collection-directory"><div class="collection-directory-head"><div><b>Índice de áreas</b><small>Elegí un área para desplegar sus colecciones.</small></div><button type="button" class="secondary" id="toggle-all-areas">Expandir todas</button></div><div class="collection-index">'+(index||'<p class="muted">Todavía no hay áreas para mostrar.</p>')+'</div></section>'+sections;
+ return '<div class="heading collection-page-heading"><div><h1>Áreas y colecciones</h1><p>Explorá las grandes áreas temáticas y desplegá las colecciones específicas de cada una.</p></div><div class="collection-page-actions"><button type="button" class="secondary" id="toggle-all-areas">Expandir todas</button>'+(role==='admin'?'<button class="primary collection-add" id="add-collection">+ Nueva colección</button>':'')+'</div></div>'+sections;
 }
 function collectionModal(existing=null){
  const parents=collections.filter(x=>!x.parentId);
@@ -1074,7 +1075,6 @@ function render(){const pageLabel=({home:'Inicio',catalog:'Todos los libros',fav
 document.querySelectorAll('[data-read-book]').forEach(x=>x.onclick=()=>openBook(x.dataset.readBook));
 document.querySelectorAll('[data-edit-detail]').forEach(x=>x.onclick=()=>editDocumentMetadata(x.dataset.editDetail));
 document.querySelectorAll('[data-detail-fav]').forEach(x=>x.onclick=()=>{favs.has(x.dataset.detailFav)?favs.delete(x.dataset.detailFav):favs.add(x.dataset.detailFav);render()});
-document.querySelectorAll('[data-area-jump]').forEach(x=>x.onclick=()=>{const section=document.getElementById('area-'+x.dataset.areaJump);if(section){section.open=true;section.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.querySelector('#toggle-all-areas')?.addEventListener('click',e=>{const groups=[...document.querySelectorAll('.area-section')],expand=groups.some(x=>!x.open);groups.forEach(x=>x.open=expand);e.currentTarget.textContent=expand?'Contraer todas':'Expandir todas'});
 bindCatalogFilterActions();bindBooks();if(page==='books'||page==='pending')bindBookManagement()}
 function bindBooks(){document.querySelectorAll('[data-detail]').forEach(x=>x.onclick=()=>{const id=x.dataset.detail;if(!id)return;bookReturnPage=page==='bookDetail'?'catalog':page;selectedBookId=id;page='bookDetail';render()});document.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openBook(x.dataset.open));document.querySelectorAll('[data-fav]').forEach(x=>x.onclick=()=>{favs.has(x.dataset.fav)?favs.delete(x.dataset.fav):favs.add(x.dataset.fav);render()});document.querySelectorAll('[data-tags-toggle]').forEach(x=>x.onclick=()=>{const panel=x.nextElementSibling,opening=panel.hidden;panel.hidden=!opening;x.setAttribute('aria-expanded',String(opening));x.textContent=opening?'⌑ Ocultar etiquetas':'⌑ Etiquetas'});bindCoverThumbnails()}
