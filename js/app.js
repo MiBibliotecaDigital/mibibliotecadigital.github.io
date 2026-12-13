@@ -75,7 +75,8 @@ const ICONS={
  folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
  gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9H7.5a2.5 2.5 0 1 1 2.5-2.5C10 8 12 9 12 9Zm0 0h4.5A2.5 2.5 0 1 0 14 6.5C14 8 12 9 12 9Z"/>',
- education:'<path d="m22 10-10-5-10 5 10 5 10-5Z"/><path d="M6 12.5V17c3.5 3 8.5 3 12 0v-4.5M22 10v6"/>',\n bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
+ education:'<path d="m22 10-10-5-10 5 10 5 10-5Z"/><path d="M6 12.5V17c3.5 3 8.5 3 12 0v-4.5M22 10v6"/>',
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
 };
 function icon(name,size=22){return '<svg class="ic" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>'}
 function topLink(p,t){return '<button type="button" class="tn-link'+(page===p?' active':'')+'" data-page="'+p+'">'+t+'</button>'}
