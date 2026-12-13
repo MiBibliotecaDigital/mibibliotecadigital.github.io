@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261213-taxonomy-home-v1';
+const APP_BUILD='20261213-title-fit-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);

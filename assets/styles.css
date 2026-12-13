@@ -1467,3 +1467,30 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 :root[data-theme="dark"] .area-icon,:root[data-theme="dark"] .area-section-heading>div>span{background:#294541}
 @media(max-width:700px){.home-welcome{align-items:flex-start;padding:19px}.home-welcome-mark{width:48px;height:48px;flex-basis:48px;border-radius:14px;font-size:27px}.home-section-head{align-items:flex-start;flex-direction:column}.home-section-head button{width:100%}.area-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.area-card>button{min-height:125px;padding:12px}.area-card strong{font-size:11px}.area-section-heading{align-items:flex-start;flex-direction:column}}
 @media(max-width:380px){.area-grid{grid-template-columns:1fr}.area-card>button{min-height:0}}
+
+
+/* Los títulos de libros y colecciones crecen según su contenido: no truncar nombres largos. */
+.book-title-button{
+ display:block;
+ width:100%;
+ height:auto;
+ min-height:0;
+ max-height:none;
+ overflow:visible;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ word-break:normal;
+ -webkit-line-clamp:unset;
+ -webkit-box-orient:initial;
+ line-height:1.4;
+}
+.collection-open b{
+ display:block;
+ height:auto;
+ max-height:none;
+ overflow:visible;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ word-break:normal;
+ line-height:1.35;
+}
