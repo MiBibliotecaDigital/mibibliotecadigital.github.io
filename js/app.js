@@ -8,7 +8,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261213-interior-ui-v1';
+const APP_BUILD='20261213-interior-ui-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -879,11 +879,12 @@ function catalogFilterSummary(count){
  if(selected)chips.push('<button type="button" data-remove-filter="collection">'+(selected.parentId?'Colección: ':'Área: ')+esc(selected.name)+' <span aria-hidden="true">×</span></button>');
  if(filterCategory)chips.push('<button type="button" data-remove-filter="category">Categoría: '+esc(filterCategory)+' <span aria-hidden="true">×</span></button>');
  for(const tag of filterTags)chips.push('<button type="button" data-remove-filter="tag" data-filter-value="'+esc(tag)+'">'+esc(tag)+' <span aria-hidden="true">×</span></button>');
- return '<div class="catalog-filter-summary"><span>'+count+' resultado(s)'+(chips.length?' · filtros activos':' · catálogo completo')+'</span>'+(chips.length?'<div class="catalog-filter-chips">'+chips.join('')+'</div><button type="button" class="catalog-clear-all" data-clear-filters="1">Quitar todos</button>':'')+'</div>';
+ return '<div class="catalog-filter-summary"><span>'+count+' resultado(s)'+(chips.length?' · filtros activos':' · catálogo completo')+'</span>'+(chips.length?'<div class="catalog-filter-chips">'+chips.join('')+'</div><button type="button" class="catalog-clear-all" data-remove-filter="all">Quitar todos</button>':'')+'</div>';
 }
 function bindCatalogFilterActions(){
  document.querySelectorAll('[data-remove-filter]').forEach(button=>button.onclick=()=>{
   const kind=button.dataset.removeFilter;
+  if(kind==='all'){query='';filterCollection='';filterCategory='';filterTags.clear();const input=document.querySelector('#search');if(input)input.value=''}
   if(kind==='query'){query='';const input=document.querySelector('#search');if(input)input.value=''}
   if(kind==='collection')filterCollection='';
   if(kind==='category')filterCategory='';
