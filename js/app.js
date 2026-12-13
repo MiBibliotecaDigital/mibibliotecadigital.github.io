@@ -66,7 +66,7 @@ const sample=[['d1','Atlas del Archipielago Luminario','Elena Mar de Papel','Geo
 const demoUsers=[{name:'Administracion de prueba',email:'admin@biblioteca.local',role:'admin',status:'Activo'},{name:'Estudiante de ejemplo',email:'demo@biblioteca.local',role:'student',status:'Activo'}];
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),label=r=>r==='admin'?'Administrador':r==='editor'?'Editor':r==='teacher'?'Docente':(r==='student'||r==='reader')?'Estudiante':'Usuario',hasRole=value=>roles.includes(value),rolesLabel=list=>(list||[]).map(label).join(' + '),canManageCatalog=()=>hasRole('admin')||hasRole('editor');
 function toast(s){let n=document.createElement('div');n.className='toast';n.textContent=s;document.body.append(n);setTimeout(()=>n.remove(),2800)}
-const profesorado=createProfesoradoFeature({db,live,esc,toast,getBooks:()=>books,getRole:()=>role,getMe:()=>me,getPage:()=>page,openBook,refresh:()=>render()});
+const profesorado=createProfesoradoFeature({db,live,esc,toast,getBooks:()=>books,getRole:()=>role,getHasRole:hasRole,getMe:()=>me,getPage:()=>page,openBook,refresh:()=>render()});
 const ICONS={
  search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
@@ -1207,7 +1207,7 @@ document.querySelectorAll('[data-read-book]').forEach(x=>x.onclick=()=>openBook(
 document.querySelectorAll('[data-edit-detail]').forEach(x=>x.onclick=()=>editDocumentMetadata(x.dataset.editDetail));
 document.querySelectorAll('[data-detail-fav]').forEach(x=>x.onclick=()=>{favs.has(x.dataset.detailFav)?favs.delete(x.dataset.detailFav):favs.add(x.dataset.detailFav);render()});
 document.querySelector('#toggle-all-areas')?.addEventListener('click',e=>{const groups=[...document.querySelectorAll('.area-section')],expand=groups.some(x=>!x.open);groups.forEach(x=>x.open=expand);e.currentTarget.textContent=expand?'Contraer todas':'Expandir todas'});
-bindCatalogFilterActions();bindBooks();if(page==='books'||page==='pending')bindBookManagement()}
+bindCatalogFilterActions();bindBooks();if(page==='books'||page==='pending')bindBookManagement();bindBenefitActions()}
 function bindBooks(){document.querySelectorAll('[data-detail]').forEach(x=>x.onclick=()=>{const id=x.dataset.detail;if(!id)return;bookReturnPage=page==='bookDetail'?'catalog':page;selectedBookId=id;page='bookDetail';render()});document.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openBook(x.dataset.open));document.querySelectorAll('[data-fav]').forEach(x=>x.onclick=()=>{favs.has(x.dataset.fav)?favs.delete(x.dataset.fav):favs.add(x.dataset.fav);render()});document.querySelectorAll('[data-tags-toggle]').forEach(x=>x.onclick=()=>{const panel=x.nextElementSibling,opening=panel.hidden;panel.hidden=!opening;x.setAttribute('aria-expanded',String(opening));x.textContent=opening?'⌑ Ocultar etiquetas':'⌑ Etiquetas'});bindCoverThumbnails()}
 function applyCoverThumbnail(id,imageUrl){
  document.querySelectorAll('[data-cover-id]').forEach(node=>{
