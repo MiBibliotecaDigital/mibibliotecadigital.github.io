@@ -2336,3 +2336,32 @@ tbody tr:hover td{background:var(--surface-alt)}
  .benefit-guide-content .ableton-guide-step[data-ableton-delivery-step]{grid-column:1}
  .benefit-guide-content .benefit-guide-image img{max-height:280px}
 }
+
+
+/* ---------- Melodyne: instalador y solicitud en dos mitades ---------- */
+.melodyne-benefit-card{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-items:stretch;gap:18px;padding:22px 24px}
+.melodyne-benefit-card .benefit-card-main{grid-column:1;grid-row:1;min-height:0}
+.melodyne-benefit-card .benefit-product-heading{margin:0}
+.melodyne-benefit-card .benefit-product-heading h2{font-size:20px}
+.melodyne-benefit-columns{grid-column:1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:100%;min-width:0}
+.melodyne-benefit-panel{display:flex;flex-direction:column;min-width:0;padding:17px;border:1px solid var(--border);border-radius:15px;background:var(--surface-alt)}
+.melodyne-benefit-panel-heading{display:flex;align-items:flex-start;gap:11px;margin-bottom:13px}
+.melodyne-benefit-panel-heading>span{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border:1px solid var(--border);border-radius:50%;background:var(--surface);font-size:15px;font-weight:800}
+.melodyne-benefit-panel-heading>div{min-width:0}
+.melodyne-benefit-panel-heading b{display:block;font-size:13.5px;color:var(--text)}
+.melodyne-benefit-panel-heading p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.melodyne-download-list{display:grid;gap:9px}
+.melodyne-download-link{display:grid;grid-template-columns:minmax(70px,.7fr) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:46px;padding:10px 12px;border:1px solid var(--border-strong);border-radius:11px;background:var(--surface);color:var(--text);text-decoration:none;font-size:12px}
+.melodyne-download-link:hover{border-color:var(--text);background:var(--surface-alt)}
+.melodyne-download-link>span:first-child{color:var(--muted);font-weight:700}
+.melodyne-download-link>b{font-size:12px;font-weight:800}
+.melodyne-download-link>span:last-child{font-size:15px}
+.melodyne-benefit-note{margin:12px 0 0!important;color:var(--muted);font-size:11.5px!important;line-height:1.55}
+.melodyne-request-action{margin-top:auto;padding-top:16px}
+.melodyne-request-action button{width:100%;min-height:46px}
+@media(max-width:700px){
+ .melodyne-benefit-card{grid-template-columns:minmax(0,1fr);padding:17px;gap:14px}
+ .melodyne-benefit-columns{grid-template-columns:minmax(0,1fr);gap:12px}
+ .melodyne-benefit-panel{padding:14px}
+ .melodyne-download-link{grid-template-columns:minmax(70px,.7fr) minmax(0,1fr) auto}
+}
