@@ -2059,3 +2059,38 @@ tbody tr:hover td{background:var(--surface-alt)}
 .page:has(#upload-form) .heading{justify-content:center;align-items:center;text-align:center}
 .page:has(#upload-form) .heading>div{max-width:760px;margin-inline:auto}
 .page:has(#upload-form) .upload-panel{width:min(100%,960px);max-width:960px;margin:0 auto}
+
+
+/* ---------- Beneficios institucionales ---------- */
+.benefits-heading{margin-bottom:28px}
+.benefits-heading .eyebrow{display:block;margin-bottom:8px;font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--muted)}
+.benefits-heading h1{margin:0;font-size:clamp(28px,3vw,38px);font-weight:800;letter-spacing:-.04em}
+.benefits-heading p{max-width:760px;margin:10px 0 0;color:var(--muted);font-size:15px;line-height:1.65}
+.benefit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1100px}
+.benefit-card{display:flex;flex-direction:column;min-height:285px;padding:26px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:var(--shadow-soft)}
+.benefit-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.benefit-mark{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--border);border-radius:14px;background:var(--surface-alt);color:var(--text)}
+.benefit-status{padding:7px 11px;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:12px;font-weight:700}
+.benefit-category{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.benefit-card h2{margin:8px 0 10px;font-size:23px;letter-spacing:-.03em;color:var(--text)}
+.benefit-card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.65}
+.benefit-card-foot{margin-top:auto;padding-top:24px;border-top:1px solid var(--border);font-size:13px;font-weight:700;color:var(--muted)}
+.benefits-note{margin:22px 0 0;color:var(--muted);font-size:13px}
+.teacher-assignment-modal{width:min(100%,680px);max-height:90vh;overflow:auto}
+.teacher-assignment-modal header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.teacher-assignment-modal header>div{display:grid;gap:4px}
+.teacher-assignment-modal header small{font-size:12px;color:var(--muted)}
+.teacher-subject-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:52vh;overflow:auto;margin:18px 0}
+.teacher-subject-option{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.teacher-subject-option input{margin-top:3px;flex:0 0 auto}
+.teacher-subject-option span{font-size:13px;line-height:1.45}
+.teacher-assignment-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:16px;border-top:1px solid var(--border)}
+.teacher-assignment-actions button{width:auto}
+@media(max-width:700px){
+ .benefit-grid{grid-template-columns:1fr}
+ .benefit-card{min-height:0;padding:21px}
+ .teacher-subject-options{grid-template-columns:1fr;max-height:48vh}
+ .teacher-assignment-actions{flex-direction:column}
+ .teacher-assignment-actions button{width:100%}
+}
+@media(max-width:380px){.tabbar .tab-item{font-size:10px}.tabbar .tab-item .ic{width:20px;height:20px}}
