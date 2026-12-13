@@ -2,17 +2,24 @@
 export function createProfesoradoFeature(options){
   const db=options.db,live=options.live,esc=options.esc,toast=options.toast;
   const getBooks=options.getBooks,getRole=options.getRole,getMe=options.getMe,getPage=options.getPage,openBook=options.openBook,refresh=options.refresh;
-  let subjects=[],links=[];
+  let subjects=[],links=[],teacherSubjectIds=new Set();
   async function loadData(){
-    if(!live||!db){subjects=[];links=[];return}
+    if(!live||!db){subjects=[];links=[];teacherSubjectIds.clear();return}
     const a=await db.from('curriculum_subjects').select('*');
     if(a.error){subjects=[];toast('No se pudo cargar el plan de Profesorado: '+a.error.message)}
     else subjects=(a.data||[]).sort((x,y)=>(x.year??99)-(y.year??99)||(x.position||0)-(y.position||0));
     const b=await db.from('curriculum_subject_bibliography').select('subject_id,document_id,sort_order').order('sort_order');
     if(b.error){links=[];toast('No se pudo cargar la bibliografía recomendada: '+b.error.message)}
     else links=b.data||[];
+    teacherSubjectIds.clear();
+    if(getRole()==='teacher'){
+      const assigned=await db.from('teacher_subject_assignments').select('subject_id').eq('teacher_id',getMe()?.id);
+      if(assigned.error){toast('No se pudieron cargar tus materias asignadas: '+assigned.error.message)}
+      else teacherSubjectIds=new Set((assigned.data||[]).map(x=>x.subject_id));
+    }
   }
-  function reset(){subjects=[];links=[]}
+  function reset(){subjects=[];links=[];teacherSubjectIds.clear()}
+  function canManageSubject(subjectId){return getRole()==='admin'||(getRole()==='teacher'&&teacherSubjectIds.has(subjectId))}
   function yearLabel(year){return year===1?'Primer año':year===2?'Segundo año':year===3?'Tercer año':'Cuarto año'}
   function ordinal(year){return year===1?'1.er año':year===2?'2.º año':year===3?'3.er año':'4.º año'}
   function isEdiUnit(subject){return subject?.subject_type==='institutional'}
@@ -59,14 +66,16 @@ export function createProfesoradoFeature(options){
   function adminPage(){
     const regular=subjects.filter(x=>x.subject_type==='subject');
     const ediUnits=subjects.filter(isEdiUnit).sort((a,b)=>(a.name||'').localeCompare(b.name||'','es',{sensitivity:'base'}));
-    const list=[...regular,...ediUnits];
+    const all=[...regular,...ediUnits];
+    const list=getRole()==='teacher'?all.filter(subject=>teacherSubjectIds.has(subject.id)):all;
+    const isTeacher=getRole()==='teacher';
     const rows=list.map(subject=>{
       const count=links.filter(x=>x.subject_id===subject.id).length;
       const isEdi=isEdiUnit(subject);
       const location=isEdi?'EDI · Sin año asignado':ordinal(Number(subject.year))+' · '+esc(shortField(subject.training_field));
       return '<div class="curriculum-admin-row '+(isEdi?'curriculum-admin-edi':'')+'"><div><b>'+esc(subject.name)+'</b><small>'+location+' · '+Number(subject.hours||0)+' h</small></div><span class="curriculum-assigned-count">'+count+' '+(count===1?'libro':'libros')+'</span><button class="secondary" type="button" data-curriculum-manage="'+esc(subject.id)+'">Asignar libros</button></div>';
     }).join('');
-    return '<div class="heading"><div><span class="eyebrow">ADMINISTRACIÓN</span><h1>Bibliografía del Profesorado</h1><p>Asigná los libros de la biblioteca que querés recomendar en cada materia o EDI.</p></div></div><div class="panel curriculum-admin-intro"><b>Asignación manual</b><p>Solo se ofrecen documentos publicados en la biblioteca. La bibliografía no se asigna automáticamente: cada selección que hagas aparecerá en la ficha correspondiente para los alumnos.</p><span>'+list.length+' unidades curriculares disponibles · '+(getBooks()||[]).length+' libros publicados para seleccionar</span></div><div class="curriculum-admin-list">'+rows+'</div>';
+    return '<div class="heading"><div><span class="eyebrow">'+(isTeacher?'DOCENCIA':'ADMINISTRACIÓN')+'</span><h1>'+(isTeacher?'Mis materias':'Bibliografía del Profesorado')+'</h1><p>'+(isTeacher?'Administrá la bibliografía de las materias que te asignó la administración.':'Asigná los libros de la biblioteca que querés recomendar en cada materia o EDI.')+'</p></div></div><div class="panel curriculum-admin-intro"><b>'+(isTeacher?'Acceso por asignación':'Asignación manual')+'</b><p>'+(isTeacher?'Sólo podés modificar la bibliografía de las materias que tenés asignadas.':'Solo se ofrecen documentos publicados en la biblioteca. La bibliografía no se asigna automáticamente: cada selección aparecerá en la ficha correspondiente para los alumnos.')+'</p><span>'+list.length+' unidades curriculares disponibles · '+(getBooks()||[]).length+' libros publicados para seleccionar</span></div>'+(list.length?'<div class="curriculum-admin-list">'+rows+'</div>':'<div class="curriculum-empty-bibliography">'+(isTeacher?'Todavía no tenés materias asignadas. Comunicate con la administración para solicitar acceso.':'No hay unidades curriculares disponibles.')+'</div>');
   }
   function openSubject(subjectId){
     const subject=subjects.find(x=>x.id===subjectId);if(!subject)return;
@@ -76,7 +85,7 @@ export function createProfesoradoFeature(options){
     m.innerHTML='<section class="modal curriculum-modal"><header class="curriculum-modal-header"><div><span class="eyebrow">'+eyebrow+'</span><h2>'+esc(subject.name)+'</h2><p>'+esc(subject.training_field)+' · '+Number(subject.hours||0)+' horas</p></div><button id="curriculum-close" type="button" class="secondary">Cerrar ×</button></header>'+
       '<div class="curriculum-modal-body"><section class="curriculum-detail-section"><h3>Presentación y contenidos mínimos</h3><div class="curriculum-content-body">'+contentMarkup(subject.content)+'</div></section>'+
       '<section class="curriculum-detail-section curriculum-correlatives"><h3>Correlatividades</h3><p>'+esc(subject.correlatives||'El diseño no indica correlatividades para este espacio.')+'</p>'+(subject.correlatives_note?'<p class="curriculum-note">'+esc(subject.correlatives_note)+'</p>':'')+'</section>'+
-      '<section class="curriculum-detail-section curriculum-bibliography"><div class="curriculum-bibliography-heading"><div><h3>Bibliografía recomendada</h3><p>Materiales seleccionados de la biblioteca.</p></div>'+(getRole()==='admin'?'<button class="secondary" id="curriculum-edit-bibliography" type="button">Administrar</button>':'')+'</div>'+
+      '<section class="curriculum-detail-section curriculum-bibliography"><div class="curriculum-bibliography-heading"><div><h3>Bibliografía recomendada</h3><p>Materiales seleccionados de la biblioteca.</p></div>'+(canManageSubject(subject.id)?'<button class="secondary" id="curriculum-edit-bibliography" type="button">Administrar bibliografía</button>':'')+'</div>'+
       (list.length?'<div class="curriculum-book-list">'+list.map(book=>'<button type="button" class="curriculum-book-link" data-open-curriculum-book="'+esc(book.id)+'"><span class="curriculum-book-icon">PDF</span><span><b>'+esc(book.title)+'</b><small>'+esc(book.author||'Autor no indicado')+(book.year?' · '+esc(book.year):'')+'</small></span><i>›</i></button>').join('')+'</div>':'<div class="curriculum-empty-bibliography">Todavía no se asignó bibliografía recomendada para esta materia.</div>')+
       '</section></div></section>';
     document.body.append(m);
@@ -86,7 +95,7 @@ export function createProfesoradoFeature(options){
     m.querySelectorAll('[data-open-curriculum-book]').forEach(button=>button.onclick=()=>{const id=button.dataset.openCurriculumBook;m.remove();openBook(id)});
   }
   function openManager(subjectId){
-    if(getRole()!=='admin'||!live||!db){toast('La asignación de bibliografía requiere una sesión de administración real.');return}
+    if(!canManageSubject(subjectId)||!live||!db){toast('No tenés permisos para modificar la bibliografía de esta materia.');return}
     const subject=subjects.find(x=>x.id===subjectId);if(!subject)return;
     const current=new Set(links.filter(x=>x.subject_id===subjectId).map(x=>x.document_id));
     const selected=new Set(current),allBooks=[...(getBooks()||[])];
