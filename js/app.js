@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261213-interior-ui-v3';
+const APP_BUILD='20261213-interior-ui-v4';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -225,7 +225,7 @@ function nav(p,t){return '<button class="nav '+(page===p?'active':'')+'" data-pa
 function card(b){
  const tags=Array.isArray(b.tags)?b.tags:[];
  const tagMarkup=tags.length?'<div class="book-tags-wrap"><button class="tags-toggle" type="button" data-tags-toggle aria-expanded="false" title="Mostrar etiquetas">⌑ Etiquetas</button><div class="book-tags" hidden>'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div></div>':'';
- return '<article class="book book-perlego '+(viewMode==='list'?'book-list-item':'')+'"><div class="book-cover-shell"><button class="book-cover-button" data-detail="'+esc(b.id)+'" aria-label="Ver ficha de '+esc(b.title)+'"><div class="cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div><span class="book-cover-open">Ver ficha</span></button><button class="fav book-favorite" data-fav="'+esc(b.id)+'" aria-label="'+(favs.has(b.id)?'Quitar de favoritos':'Agregar a favoritos')+'">'+(favs.has(b.id)?'♥':'♡')+'</button></div><div class="info book-tile-info"><button class="book-title-button" data-detail="'+esc(b.id)+'">'+esc(b.title)+'</button><p class="book-author">'+esc(b.author||'Autor no indicado')+'</p><div class="book-tile-actions">'+tagMarkup+(role==='admin'?'<button class="small-action" data-edit-book="'+esc(b.id)+'">Editar</button><button class="small-action danger" data-delete-book="'+esc(b.id)+'">Eliminar</button>':'')+'</div></div></article>';
+ return '<article class="book book-perlego '+(viewMode==='list'?'book-list-item':'')+'"><div class="book-cover-shell"><div class="book-cover-button" aria-label="Portada de '+esc(b.title)+'"><div class="cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div><div class="book-cover-actions"><button type="button" class="book-cover-action book-cover-action-pdf" data-open="'+esc(b.id)+'">PDF</button><button type="button" class="book-cover-action book-cover-action-detail" data-detail="'+esc(b.id)+'">Ficha</button></div></div><button class="fav book-favorite" data-fav="'+esc(b.id)+'" aria-label="'+(favs.has(b.id)?'Quitar de favoritos':'Agregar a favoritos')+'">'+(favs.has(b.id)?'♥':'♡')+'</button></div><div class="info book-tile-info"><button class="book-title-button" data-detail="'+esc(b.id)+'">'+esc(b.title)+'</button><p class="book-author">'+esc(b.author||'Autor no indicado')+'</p><div class="book-tile-actions">'+tagMarkup+(role==='admin'?'<button class="small-action" data-edit-book="'+esc(b.id)+'">Editar</button><button class="small-action danger" data-delete-book="'+esc(b.id)+'">Eliminar</button>':'')+'</div></div></article>';
 }
 function filtered(){
  const selectedCollection=collections.find(c=>c.id===filterCollection);
