@@ -1435,3 +1435,35 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
  line-height:1.4;
  overflow-wrap:anywhere;
 }
+
+/* Inicio como portada de descubrimiento y navegación por áreas temáticas. */
+.home-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,3vw,34px);margin:2px 0 20px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(115deg,var(--surface),var(--accent-soft));box-shadow:var(--shadow-soft)}
+.home-welcome h1{margin:5px 0 8px;font-size:clamp(24px,3vw,34px);line-height:1.15}
+.home-welcome p{max-width:760px;margin:0;color:var(--muted);font-size:13px}
+.home-kicker{font-size:10px;font-weight:800;letter-spacing:.15em;color:var(--accent-strong)}
+.home-welcome-mark{display:grid;place-items:center;flex:0 0 76px;width:76px;height:76px;border-radius:22px;background:var(--accent);color:#fff;font-size:42px;box-shadow:0 8px 22px rgba(38,91,83,.18)}
+.home-stats{margin-bottom:27px}.home-block{margin:30px 0 34px}
+.home-section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:14px}
+.home-section-head h2{margin:0 0 3px;font-size:19px}.home-section-head p{margin:0;color:var(--muted);font-size:11px}
+.home-section-head button{flex:0 0 auto}
+.area-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.area-card{min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--surface);box-shadow:var(--shadow-soft);overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}
+.area-card:hover{transform:translateY(-2px);border-color:#9dbdb7;box-shadow:0 9px 24px rgba(20,50,60,.09)}
+.area-card>button{display:flex;width:100%;height:100%;min-height:132px;flex-direction:column;align-items:flex-start;gap:7px;padding:17px;border:0;background:transparent;text-align:left;color:var(--text)}
+.area-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent-soft);font-size:19px}
+.area-card strong{font-size:13px;line-height:1.35}.area-card small,.area-card-meta{color:var(--muted);font-size:10px}.area-card-meta{margin-top:auto}
+.home-recent-grid{--book-min-width:150px}
+.home-shortcuts{display:flex;gap:10px;flex-wrap:wrap;padding:17px 0 4px;border-top:1px solid var(--border)}
+.area-section{margin:28px 0 34px}
+.area-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid var(--border)}
+.area-section-heading>div{display:flex;align-items:center;gap:12px;min-width:0}
+.area-section-heading>div>span{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--accent-soft);font-size:20px}
+.area-section-heading h2{margin:0;font-size:18px}.area-section-heading p{margin:3px 0 0;color:var(--muted);font-size:11px}
+.area-section-heading>small{color:var(--muted);font-size:10px;white-space:nowrap}
+.area-collection-grid{margin-top:0}.area-collection-grid .collection-tile{min-height:0}.area-collection-grid .collection-open{height:100%}
+:root[data-theme="dark"] .home-welcome{background:linear-gradient(115deg,var(--surface),#243f42);border-color:var(--border)}
+:root[data-theme="dark"] .area-card{background:var(--surface);border-color:var(--border)}
+:root[data-theme="dark"] .area-card:hover{border-color:#668f89}
+:root[data-theme="dark"] .area-icon,:root[data-theme="dark"] .area-section-heading>div>span{background:#294541}
+@media(max-width:700px){.home-welcome{align-items:flex-start;padding:19px}.home-welcome-mark{width:48px;height:48px;flex-basis:48px;border-radius:14px;font-size:27px}.home-section-head{align-items:flex-start;flex-direction:column}.home-section-head button{width:100%}.area-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.area-card>button{min-height:125px;padding:12px}.area-card strong{font-size:11px}.area-section-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:380px){.area-grid{grid-template-columns:1fr}.area-card>button{min-height:0}}
