@@ -68,8 +68,8 @@ export function createProfesoradoFeature(options){
     const regular=subjects.filter(x=>x.subject_type==='subject');
     const ediUnits=subjects.filter(isEdiUnit).sort((a,b)=>(a.name||'').localeCompare(b.name||'','es',{sensitivity:'base'}));
     const all=[...regular,...ediUnits];
-    const list=hasRole('teacher')?all.filter(subject=>teacherSubjectIds.has(subject.id)):all;
     const isTeacher=hasRole('teacher')&&!hasRole('admin');
+    const list=isTeacher?all.filter(subject=>teacherSubjectIds.has(subject.id)):all;
     const rows=list.map(subject=>{
       const count=links.filter(x=>x.subject_id===subject.id).length;
       const isEdi=isEdiUnit(subject);
