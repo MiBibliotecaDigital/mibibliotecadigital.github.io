@@ -1611,3 +1611,96 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .upload-technical-details p{margin:9px 0}
 :root[data-theme="dark"] .upload-stage-card,:root[data-theme="dark"] .upload-technical-details{background:var(--surface);border-color:var(--border)}
 @media(max-width:600px){.upload-stage-grid{grid-template-columns:1fr}}
+
+
+/* Refined book details: preserve the tall cover ratio and use a compact three-column information grid. */
+.book-detail-hero{grid-template-columns:minmax(145px,210px) minmax(0,1fr);align-items:center;gap:clamp(18px,3vw,34px)}
+.book-detail-cover.cover.cover-thumbnail{
+ display:block;
+ width:100%;
+ height:auto;
+ min-height:0;
+ max-height:none;
+ aspect-ratio:.70 / 1;
+ padding:0;
+ overflow:hidden;
+ border-radius:9px;
+ background:var(--surface-alt);
+}
+.book-detail-cover.cover.cover-thumbnail .cover-placeholder{width:100%;height:100%}
+.book-detail-cover .cover-image{display:block;width:100%;height:100%;object-fit:contain;object-position:center top;background:var(--surface-alt)}
+.book-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin:14px 0}
+.book-detail-grid .book-detail-section{min-width:0;height:100%;margin:0;padding:16px}
+.book-detail-grid .book-detail-section h2{font-size:14px;margin-bottom:11px}
+.book-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.book-detail-fact{padding:9px 0}
+.book-detail-fact dt{font-size:8px}
+.book-detail-fact dd{font-size:11px;line-height:1.4}
+.book-detail-description{font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.book-detail-note{font-size:9px;line-height:1.45}
+.book-detail-tags span{padding:6px 9px;font-size:9px}
+.book-detail-identifiers{gap:5px}
+.book-detail-identifiers span{font-size:9px;padding:6px 8px}
+.book-detail-bottom{margin-top:14px}
+@media(max-width:1050px){
+ .book-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .book-detail-grid .book-detail-section:first-child{grid-column:span 2}
+}
+@media(max-width:700px){
+ .book-detail-hero{grid-template-columns:112px minmax(0,1fr);align-items:start;gap:14px}
+ .book-detail-cover.cover.cover-thumbnail{width:112px;height:auto;aspect-ratio:.70/1;min-height:0}
+ .book-detail-grid{grid-template-columns:1fr}
+ .book-detail-grid .book-detail-section:first-child{grid-column:auto}
+ .book-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+ .book-detail-hero{grid-template-columns:96px minmax(0,1fr)}
+ .book-detail-cover.cover.cover-thumbnail{width:96px;height:auto;aspect-ratio:.70/1}
+ .book-detail-intro h1{font-size:19px}
+ .book-detail-actions{grid-template-columns:1fr}
+ .book-detail-actions button:first-child{grid-column:auto}
+}
+
+/* Area marks are typographic labels, not emoji illustrations. */
+.area-icon,.area-section-heading>div>span{
+ font-size:10px!important;
+ font-weight:800;
+ letter-spacing:.04em;
+ color:var(--muted);
+ background:var(--surface-alt)!important;
+ border:1px solid var(--border);
+}
+.collection-index button span{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:6px;background:var(--surface-alt);border:1px solid var(--border);font-size:9px;font-weight:800;color:var(--muted)}
+.home-welcome-mark{font-size:14px;letter-spacing:.14em;font-weight:800;box-shadow:none;background:var(--accent-soft);color:var(--text)}
+@media(max-width:700px){.home-welcome-mark{font-size:11px;letter-spacing:.08em}}
+
+/* Real local display preferences and separated maintenance tools. */
+.settings-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.settings-stats>div{display:grid;gap:5px;padding:13px 15px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.settings-stats span{font-size:10px;color:var(--muted)}
+.settings-stats b{font-size:21px;color:var(--text)}
+.settings-panel{max-width:100%;display:grid;gap:16px}
+.settings-panel-heading h2{margin:0 0 4px;font-size:17px}
+.settings-panel-heading p{margin:0;color:var(--muted);font-size:11px}
+.settings-preference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px 16px}
+.settings-preference-grid label{display:grid;gap:6px;min-width:0;font-size:10px;font-weight:700;color:var(--muted)}
+.settings-preference-grid select{width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:12px}
+.settings-actions{display:flex;flex-wrap:wrap;gap:9px}
+.settings-actions button{width:auto;min-width:180px}
+.settings-note{margin:0;color:var(--muted);font-size:10px}
+.maintenance-panel{margin:16px 0;border:1px solid var(--border);border-radius:11px;background:var(--surface);overflow:hidden}
+.maintenance-panel>summary{padding:14px 16px;cursor:pointer;color:var(--text);font-size:12px;font-weight:700;list-style:none}
+.maintenance-panel>summary::-webkit-details-marker{display:none}
+.maintenance-panel>summary:after{content:"＋";float:right;color:var(--muted)}
+.maintenance-panel[open]>summary:after{content:"−"}
+.maintenance-content{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 14px 14px}
+.maintenance-content>section{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface-alt);min-width:0}
+.maintenance-content h3{margin:0;font-size:12px;color:var(--text)}
+.maintenance-content p{margin:0;color:var(--muted);font-size:10px;line-height:1.55}
+.maintenance-content button{width:auto;margin-top:auto}
+.maintenance-content progress{width:100%;height:8px}
+:root[data-theme="dark"] .settings-stats>div,:root[data-theme="dark"] .settings-panel,:root[data-theme="dark"] .maintenance-panel{background:var(--surface);border-color:var(--border)}
+:root[data-theme="dark"] .settings-preference-grid select{background:var(--surface-alt);border-color:var(--border);color:var(--text)}
+:root[data-theme="dark"] .maintenance-content>section{background:var(--surface-alt);border-color:var(--border)}
+@media(max-width:850px){.settings-preference-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.maintenance-content{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.settings-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.settings-stats>div{padding:10px}.settings-stats b{font-size:18px}.settings-preference-grid,.maintenance-content{grid-template-columns:1fr}.settings-actions button{width:100%}}
