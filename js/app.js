@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261214-gp7-gp8-download-workflow-v1';
+const APP_BUILD='20261214-gp7-gp8-serial-access-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1071,19 +1071,30 @@ function melodyneTutorialMarkup(){return '<details class="benefit-guide software
 '<section class="software-guide-step"><div class="software-guide-step-heading"><span>2</span><div><b>Instalá Melodyne</b><p>El asistente instala la aplicación y los complementos de audio.</p></div></div><div class="software-platform-grid"><div><b>Windows</b><ol><li>Ejecutá el instalador descargado.</li><li>Seguí las indicaciones y conservá los componentes que use tu estación de audio, por ejemplo VST3 o AAX.</li><li>Al terminar, Melodyne independiente queda disponible desde el menú Inicio.</li></ol></div><div><b>macOS</b><ol><li>Abrí el instalador descargado y seguí el asistente.</li><li>Permití la instalación de los componentes que use tu programa: AU, VST3 o AAX.</li><li>Al terminar, Melodyne estará disponible en Aplicaciones y como complemento compatible.</li></ol></div></div></section>'+
 '<section class="software-guide-step"><div class="software-guide-step-heading"><span>3</span><div><b>Activá tu licencia</b><p>La primera activación se realiza desde la computadora donde vas a utilizar Melodyne.</p></div></div><ol><li>Asegurate de tener conexión a Internet y abrí Melodyne por primera vez, de manera independiente o desde tu estación de audio.</li><li>Cuando aparezca el aviso, pulsá <b>Activate</b> e ingresá el número de serie recibido en tu solicitud.</li><li>Completá la activación y reiniciá tu estación de audio si el complemento todavía no aparece.</li></ol><figure class="benefit-guide-image"><img src="https://kb.avid.com/pkb/servlet/rtaImage?eid=ka9VP00000Tqovf&amp;feoid=00N6e00000HSEt1&amp;refid=0EM6e000005rmah" alt="Ventana de activación de Melodyne 5 con el botón Activate" loading="lazy"><figcaption>Ejemplo de la ventana de activación de Melodyne 5. Si lo abrís como complemento, puede aparecer dentro de tu estación de audio.</figcaption></figure><p class="software-guide-hint">La licencia estándar de Melodyne Essential permite usarla en una estación de trabajo a la vez. Si vas a cambiar de computadora, consultá primero cómo liberar la activación anterior.</p></section>'+
 '</div><p class="software-guide-sources">Documentación oficial: <a href="https://helpcenter.celemony.com/M5/doc/melodyneEssential5/es/M5tour_InstallationActivation?env=standAlone" target="_blank" rel="noopener noreferrer">Instalación y activación de Melodyne 5 Essential</a> · <a href="https://www.celemony.com/login" target="_blank" rel="noopener noreferrer">Cuenta de Celemony</a>.</p></details>'}
-function guitarProTutorialMarkup(){return '<details class="benefit-guide software-guide"><summary>Cómo instalar y activar Guitar Pro 7 u 8</summary>'+
-'<div class="guitarpro-tutorial-top">'+
-'<section class="software-guide-step guitarpro-installer-panel"><div class="software-guide-step-heading"><span>1</span><div><b>Descargá la versión adecuada</b><p>Elegí según el sistema operativo y la compatibilidad de tu equipo.</p></div></div><div class="guitarpro-installer-links">'+
-'<button type="button" class="software-guide-button" data-guitarpro-download="8-windows">Windows recientes · Guitar Pro 8 (.exe) <span>↓</span></button>'+
-'<button type="button" class="software-guide-button" data-guitarpro-download="7-windows">Windows 7 · Guitar Pro 7 (.exe) <span>↓</span></button>'+
-'<button type="button" class="software-guide-button" data-guitarpro-download="8-macos">macOS · Guitar Pro 8 (.pkg) <span>↓</span></button>'+
-'<button type="button" class="software-guide-button" data-guitarpro-download="7-macos">macOS · Guitar Pro 7 (.pkg) <span>↓</span></button>'+
-'</div><p class="software-guide-hint">Guitar Pro 7 se ofrece como alternativa para equipos con Windows 7. Los instaladores se descargan desde el almacenamiento privado de la biblioteca.</p></section>'+
-'</div><div class="software-guide-grid">'+
-'<section class="software-guide-step"><div class="software-guide-step-heading"><span>2</span><div><b>Instalá Guitar Pro</b><p>Ejecutá el instalador que corresponda a la versión que elegiste.</p></div></div><div class="software-platform-grid"><div><b>Windows</b><ol><li>Para Windows 7, ejecutá el instalador de <b>Guitar Pro 7</b>.</li><li>Para Windows más recientes, ejecutá el instalador de <b>Guitar Pro 8</b>.</li><li>Seguí los pasos del asistente y esperá a que termine la instalación.</li></ol></div><div><b>macOS</b><ol><li>Abrí el paquete <b>.pkg</b> de Guitar Pro 7 u 8 que descargaste.</li><li>Seguí las instrucciones y autorizá los cambios que solicite macOS.</li><li>Esperá a que finalice la instalación.</li></ol></div></div><a class="software-guide-button" href="https://www.guitar-pro.com/es/docs/gp8/basics/installation/install" target="_blank" rel="noopener noreferrer">Ver guía de instalación <span>↗</span></a></section>'+
-'<section class="software-guide-step guitarpro-activation-panel"><div class="software-guide-step-heading"><span>3</span><div><b>Activá la Edición Institucional</b><p>En Windows, usá el activador correspondiente a la versión instalada.</p></div></div><div class="guitarpro-activator-options"><div><b>Guitar Pro 8</b><p>Para quienes instalaron GP8.</p><button type="button" class="software-guide-button" data-guitarpro-activator-download="8">Descargar activador GP8 (.exe) <span>↓</span></button></div><div><b>Guitar Pro 7</b><p>Para quienes instalaron GP7 en Windows 7.</p><button type="button" class="software-guide-button" data-guitarpro-activator-download="7">Descargar activador GP7 (.exe) <span>↓</span></button></div></div><p class="software-guide-hint">Ejecutá el activador una sola vez, después de instalar la versión correspondiente. La herramienta completa automáticamente la autorización institucional. Cuando confirmes que el programa quedó activado, podés eliminar manualmente el archivo descargado si ya no lo necesitás. Los activadores automatizados están disponibles para Windows; para macOS, consultá con administración.</p></section>'+
-'<section class="software-guide-step guitarpro-launch-step"><div class="software-guide-step-heading"><span>4</span><div><b>Abrí Guitar Pro</b><p>Después de instalar y completar la autorización, iniciá la versión elegida.</p></div></div><ol><li>Buscá <b>Guitar Pro 7</b> o <b>Guitar Pro 8</b> en el menú Inicio o en el acceso directo del escritorio (Windows), o en Aplicaciones (macOS).</li><li>Abrí el programa y comprobá que llegue a la pantalla principal.</li><li>Ya podés trabajar con tus partituras y tablaturas.</li></ol></section>'+
-'</div><p class="software-guide-sources">Ayuda: <a href="https://www.guitar-pro.com/es/docs/gp8/basics/installation/install" target="_blank" rel="noopener noreferrer">Instalación de Guitar Pro 8</a>.</p></details>'}
+function guitarProTutorialMarkup(){return '<details class="benefit-guide software-guide"><summary>Cómo descargar, instalar y activar Guitar Pro 7 u 8</summary>'+
+'<div class="ableton-guide-steps guitarpro-download-picker">'+
+'<section class="ableton-guide-step"><div class="ableton-guide-step-heading"><span>1</span><div><b>Elegí la versión</b><p>Seleccioná la edición que vas a instalar.</p></div></div><div class="ableton-choice-row" role="group" aria-label="Versión de Guitar Pro">'+
+'<button type="button" class="ableton-choice" data-guitarpro-version="8" aria-pressed="false">Guitar Pro 8</button>'+
+'<button type="button" class="ableton-choice" data-guitarpro-version="7" aria-pressed="false">Guitar Pro 7</button>'+
+'</div><p class="ableton-download-hint">Guitar Pro 8 es la opción para Windows actuales. Guitar Pro 7 se mantiene como alternativa para Windows 7 y equipos que necesiten la versión anterior. En macOS podés elegir cualquiera de las dos según tu compatibilidad.</p></section>'+
+'<section class="ableton-guide-step" data-guitarpro-platform-step hidden><div class="ableton-guide-step-heading"><span>2</span><div><b>Elegí tu sistema operativo</b><p>La descarga se ajustará a la versión y al sistema que selecciones.</p></div></div><div class="ableton-choice-row" role="group" aria-label="Sistema operativo">'+
+'<button type="button" class="ableton-choice" data-guitarpro-platform="windows" aria-pressed="false">Windows</button>'+
+'<button type="button" class="ableton-choice" data-guitarpro-platform="macos" aria-pressed="false">macOS</button>'+
+'</div></section>'+
+'<section class="ableton-guide-step" data-guitarpro-download-step hidden><div class="ableton-guide-step-heading"><span>3</span><div><b>Descargá el instalador</b><p>Usá el botón correspondiente a la combinación elegida.</p></div></div><div class="ableton-download-list">'+
+'<button type="button" class="ableton-download-button guitarpro-download-button" data-guitarpro-download="8-windows" hidden>Descargar Guitar Pro 8 · Windows <span>EXE</span></button>'+
+'<button type="button" class="ableton-download-button guitarpro-download-button" data-guitarpro-download="8-macos" hidden>Descargar Guitar Pro 8 · macOS <span>PKG</span></button>'+
+'<button type="button" class="ableton-download-button guitarpro-download-button" data-guitarpro-download="7-windows" hidden>Descargar Guitar Pro 7 · Windows <span>EXE</span></button>'+
+'<button type="button" class="ableton-download-button guitarpro-download-button" data-guitarpro-download="7-macos" hidden>Descargar Guitar Pro 7 · macOS <span>PKG</span></button>'+
+'</div><p class="ableton-download-hint">Los instaladores se descargan desde el almacenamiento privado de la biblioteca.</p></section>'+
+'<section class="ableton-guide-step" data-guitarpro-install-step hidden><div class="ableton-guide-step-heading"><span>4</span><div><b>Instalá Guitar Pro</b><p>Cuando termine la descarga, seguí las indicaciones para tu sistema.</p></div></div>'+
+'<div data-guitarpro-install="windows" hidden><ol><li>Abrí el archivo <b>.exe</b> descargado.</li><li>Seguí los pasos del asistente de instalación y aceptá los cambios solicitados.</li><li>Al finalizar, iniciá Guitar Pro desde el menú Inicio o el acceso directo.</li></ol></div>'+
+'<div data-guitarpro-install="macos" hidden><ol><li>Abrí el paquete <b>.pkg</b> descargado.</li><li>Seguí las instrucciones del instalador y autorizá los cambios que solicite macOS.</li><li>Al finalizar, iniciá Guitar Pro desde la carpeta Aplicaciones.</li></ol></div>'+
+'<a class="software-guide-button" href="https://www.guitar-pro.com/es/docs/gp8/basics/installation/install" target="_blank" rel="noopener noreferrer">Ver guía de instalación <span>↗</span></a></section>'+
+'<section class="ableton-guide-step" data-guitarpro-request-step hidden><div class="ableton-guide-step-heading"><span>5</span><div><b>Solicitá el serial de acceso</b><p>La autorización institucional se gestiona mediante una consulta privada.</p></div></div><ol><li>Usá el botón <b>Solicitar serial</b> de esta ficha.</li><li>En la consulta, indicá si instalaste <b>Guitar Pro 7</b> o <b>Guitar Pro 8</b>.</li><li>Recibirás el serial por el mismo historial privado de la solicitud.</li></ol></section>'+
+'<section class="ableton-guide-step" data-guitarpro-activation-step hidden><div class="ableton-guide-step-heading"><span>6</span><div><b>Activá el programa con el serial recibido</b><p>La activación se completa dentro de Guitar Pro.</p></div></div><ol><li>Abrí Guitar Pro y entrá en la ventana de activación cuando el programa la muestre.</li><li>Escribí o pegá el serial que te facilitaron en la casilla correspondiente al <b>número de serie</b>.</li><li>Confirmá la activación y esperá el mensaje de validación del programa.</li></ol></section>'+
+'<p class="ableton-guide-sources">Ayuda: <a href="https://www.guitar-pro.com/es/docs/gp8/basics/installation/install" target="_blank" rel="noopener noreferrer">Instalación de Guitar Pro</a>.</p>'+
+'</div></details>'}
 function benefitTutorialControl(markup,key){
  const match=markup.match(/^<details\b[^>]*><summary>([\s\S]*?)<\/summary>([\s\S]*)<\/details>$/);
  if(!match)return markup;
@@ -1096,7 +1107,7 @@ function benefitsPage(){
  const history=own.length?'<section class="benefit-history benefit-own-history"><div class="benefit-section-heading"><div><span class="eyebrow">SEGUIMIENTO</span><h2>Mis solicitudes</h2></div></div><div class="benefit-request-list">'+own.map(request=>'<article class="benefit-request-row"><div><b>'+esc(BENEFIT_NAMES[request.benefit_code]||request.benefit_code)+'</b><small>'+new Date(request.created_at).toLocaleDateString('es-AR')+' · '+esc(BENEFIT_STATUS_LABELS[request.status]||request.status)+'</small></div><button class="secondary" type="button" data-benefit-open="'+esc(request.id)+'">Abrir historial</button></article>').join('')+'</div></section>':'';
  const adminQueue=hasRole('admin')?'<section class="benefit-history benefit-admin-queue"><div class="benefit-section-heading"><div><span class="eyebrow">ADMINISTRACIÓN</span><h2>Solicitudes recibidas</h2></div><span class="benefit-count">'+benefitRequests.length+'</span></div>'+(benefitRequests.length?'<div class="benefit-request-list">'+benefitRequests.map(request=>{const owner=users.find(user=>user.id===request.user_id);return '<article class="benefit-request-row"><div><b>'+esc(BENEFIT_NAMES[request.benefit_code]||request.benefit_code)+'</b><small>'+esc(owner?.name||owner?.email||'Usuario')+' · '+new Date(request.created_at).toLocaleDateString('es-AR')+' · '+esc(BENEFIT_STATUS_LABELS[request.status]||request.status)+'</small></div><button class="secondary" type="button" data-benefit-open="'+esc(request.id)+'">Abrir solicitud</button></article>'}).join('')+'</div>':'<p class="muted">Todavía no hay solicitudes.</p>')+'</section>':'';
  const ableton='<article class="benefit-card benefit-card-row"><div class="benefit-card-main"><div class="benefit-product-heading"><span class="benefit-product-logo benefit-logo-ableton" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 8h5v32H6zM16 8h5v32h-5zM26 8h5v32h-5zM36 8h6v7h-6zM36 21h6v7h-6zM36 34h6v6h-6z"/></svg></span><div><span class="benefit-category">Producción musical</span><h2>Ableton Live Intro</h2></div></div></div>'+benefitTutorialControl(abletonTutorialMarkup(),'ableton')+'<div class="benefit-card-foot">'+action('ableton_live_intro','Solicitar beneficio')+'</div></article>';
- const guitar='<article class="benefit-card benefit-card-row"><div class="benefit-card-main"><div class="benefit-product-heading"><span class="benefit-product-logo benefit-logo-guitarpro" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3.5C13.7 3.5 6 9.2 6 18.3c0 10.8 12.5 24 18 26.2 5.5-2.2 18-15.4 18-26.2C42 9.2 34.3 3.5 24 3.5Z" fill="currentColor"/><text x="24" y="23.5" text-anchor="middle" fill="var(--surface-alt)" font-family="Arial,sans-serif" font-size="13" font-weight="800">gp</text><text x="24" y="34" text-anchor="middle" fill="var(--surface-alt)" font-family="Arial,sans-serif" font-size="8" font-weight="700">7 / 8</text></svg></span><div><span class="benefit-category">Escritura musical</span><h2>Guitar Pro 7 y 8</h2></div></div></div>'+benefitTutorialControl(guitarProTutorialMarkup(),'guitarpro')+'<div class="benefit-card-foot">'+action('guitar_pro_8','Consultar acceso')+'</div></article>';
+ const guitar='<article class="benefit-card benefit-card-row"><div class="benefit-card-main"><div class="benefit-product-heading"><span class="benefit-product-logo benefit-logo-guitarpro" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 3.5C13.7 3.5 6 9.2 6 18.3c0 10.8 12.5 24 18 26.2 5.5-2.2 18-15.4 18-26.2C42 9.2 34.3 3.5 24 3.5Z" fill="currentColor"/><text x="24" y="23.5" text-anchor="middle" fill="var(--surface-alt)" font-family="Arial,sans-serif" font-size="13" font-weight="800">gp</text><text x="24" y="34" text-anchor="middle" fill="var(--surface-alt)" font-family="Arial,sans-serif" font-size="8" font-weight="700">7 / 8</text></svg></span><div><span class="benefit-category">Escritura musical</span><h2>Guitar Pro 7 y 8</h2></div></div></div>'+benefitTutorialControl(guitarProTutorialMarkup(),'guitarpro')+'<div class="benefit-card-foot">'+action('guitar_pro_8','Solicitar serial')+'</div></article>';
   const melodyne='<article class="benefit-card benefit-card-row"><div class="benefit-card-main"><div class="benefit-product-heading"><span class="benefit-product-logo benefit-logo-melodyne" aria-label="Logotipo Melodyne 5"><img src="https://upload.wikimedia.org/wikipedia/commons/0/00/Melodyne_logo.svg" alt="Melodyne" loading="lazy"><span class="benefit-logo-version">5</span></span><div><span class="benefit-category">Edición y afinación</span><h2>Melodyne 5 Essential</h2></div></div></div>'+benefitTutorialControl(melodyneTutorialMarkup(),'melodyne')+'<div class="benefit-card-foot">'+action('melodyne_5_essential','Solicitar acceso')+'</div></article>';
  return '<div class="heading benefits-heading"><div><span class="eyebrow">SOFTWARE Y RECURSOS</span><h1>Beneficios</h1><p>Licencias y recursos disponibles en esta sección. Cada opción tiene sus propios requisitos y un seguimiento privado.</p></div></div><section class="benefit-list" aria-label="Beneficios">'+ableton+guitar+melodyne+'</section>'+history+adminQueue+'<p class="benefits-note">Las solicitudes, respuestas y entregas sólo son visibles para quien las inició y el equipo de gestión.</p>';
 }
@@ -1126,8 +1137,8 @@ async function createGuitarProRequest(){
  if(existing)return openBenefitRequest(existing.id);
  try{
   const {data,error}=await db.from('benefit_requests').insert({user_id:me.id,benefit_code:'guitar_pro_8',status:'submitted'}).select('id').single();if(error)throw error;
-  await db.from('benefit_request_messages').insert({request_id:data.id,sender_id:me.id,message:'Solicito información para acceder a Guitar Pro 8 mediante la licencia educativa multiordenador.'});
-  await refreshBenefitRequests();render();toast('Consulta de acceso a Guitar Pro 8 recibida.');openBenefitRequest(data.id);
+  await db.from('benefit_request_messages').insert({request_id:data.id,sender_id:me.id,message:'Solicito el serial de acceso institucional para Guitar Pro 7 u 8. Indicaré por este medio cuál de las dos versiones voy a utilizar.'});
+  await refreshBenefitRequests();render();toast('Consulta de serial para Guitar Pro recibida.');openBenefitRequest(data.id);
  }catch(error){toast('No se pudo registrar la consulta: '+(error.message||'Error inesperado'))}
 }
 async function createMelodyneRequest(){
@@ -1234,6 +1245,45 @@ function bindAbletonDownloadSelector(){
   const install=picker.querySelector('[data-ableton-install="'+platform+'"]');if(install)install.hidden=false;
  }));
 }
+function bindGuitarProDownloadSelector(){
+ const picker=document.querySelector('.guitarpro-download-picker');
+ if(!picker)return;
+ const versionButtons=[...picker.querySelectorAll('[data-guitarpro-version]')];
+ const platformButtons=[...picker.querySelectorAll('[data-guitarpro-platform]')];
+ const platformStep=picker.querySelector('[data-guitarpro-platform-step]');
+ const downloadStep=picker.querySelector('[data-guitarpro-download-step]');
+ const installStep=picker.querySelector('[data-guitarpro-install-step]');
+ const requestStep=picker.querySelector('[data-guitarpro-request-step]');
+ const activationStep=picker.querySelector('[data-guitarpro-activation-step]');
+ let version='';
+ const hideDownloads=()=>picker.querySelectorAll('[data-guitarpro-download]').forEach(button=>button.hidden=true);
+ const clearDownstream=()=>{
+  platformButtons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  downloadStep.hidden=true;installStep.hidden=true;requestStep.hidden=true;activationStep.hidden=true;
+  hideDownloads();
+  picker.querySelectorAll('[data-guitarpro-install]').forEach(node=>node.hidden=true);
+ };
+ versionButtons.forEach(button=>button.addEventListener('click',()=>{
+  version=button.dataset.guitarproVersion||'';
+  versionButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  platformStep.hidden=!version;
+  clearDownstream();
+ }));
+ platformButtons.forEach(button=>button.addEventListener('click',()=>{
+  const platform=button.dataset.guitarproPlatform||'';
+  platformButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  hideDownloads();
+  picker.querySelectorAll('[data-guitarpro-install]').forEach(node=>node.hidden=true);
+  const key=version+'-'+platform;
+  const download=picker.querySelector('[data-guitarpro-download="'+key+'"]');
+  const install=picker.querySelector('[data-guitarpro-install="'+platform+'"]');
+  if(download)download.hidden=false;
+  if(install)install.hidden=false;
+  const available=!!download&&!!install;
+  downloadStep.hidden=!available;installStep.hidden=!available;
+  requestStep.hidden=!available;activationStep.hidden=!available;
+ }));
+}
 function bindBenefitActions(){
  document.querySelectorAll('[data-benefit-apply]').forEach(button=>button.onclick=()=>openBenefitApplication(button.dataset.benefitApply));
  document.querySelectorAll('[data-benefit-open]').forEach(button=>button.onclick=()=>openBenefitRequest(button.dataset.benefitOpen));
@@ -1255,18 +1305,8 @@ function bindBenefitActions(){
   finally{button.disabled=false}
  });
 
- document.querySelectorAll('[data-guitarpro-activator-download]').forEach(button=>button.onclick=async()=>{
-  const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
-  button.disabled=true;
-  try{
-   const {data:{session}}=await db.auth.getSession();if(!session?.access_token)throw new Error('Iniciá sesión nuevamente para descargar el activador.');
-   const version=String(button.dataset.guitarproActivatorDownload||'');if(!['7','8'].includes(version))throw new Error('Versión de activador no válida.');
-   const result=await installerApi('/installers/benefit-activator?version='+encodeURIComponent(version),session.access_token);
-   if(tab)tab.location.href=result.url;else window.location.href=result.url;
-  }catch(error){if(tab)tab.close();toast('No se pudo preparar el activador: '+(error?.message||'error'))}
-  finally{button.disabled=false}
- });
  bindAbletonDownloadSelector();
+ bindGuitarProDownloadSelector();
 }
 function accountPage(){return '<div class="heading"><div><h1>Mi cuenta</h1><p>Administrá tus datos y métodos de acceso.</p></div></div><div class="panel account-panel"><form id="account-form"><label>Nombre visible<input name="fullName" maxlength="120" value="'+esc(me.name)+'" required></label><label>Nombre de usuario<input name="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]{3,32}" value="'+esc(me.username||'')+'" placeholder="ej. usuario.biblioteca"><small>3–32 caracteres: letras, números, punto, guion o guion bajo.</small></label><label>Correo electrónico<input name="email" type="email" value="'+esc(me.email)+'" required></label><div class="account-divider"></div><h3>Cambiar contraseña</h3><p class="muted">Dejá estos campos vacíos si no querés modificarla.</p><label>Nueva contraseña<input name="password" type="password" minlength="8" autocomplete="new-password"></label><label>Repetir nueva contraseña<input name="password2" type="password" minlength="8" autocomplete="new-password"></label><button class="primary">Guardar cambios</button></form></div>'}
 async function saveAccount(e){e.preventDefault();const f=new FormData(e.currentTarget),fullName=String(f.get('fullName')||'').trim(),username=String(f.get('username')||'').trim().toLowerCase(),email=String(f.get('email')||'').trim().toLowerCase(),password=String(f.get('password')||''),password2=String(f.get('password2')||''),emailChanged=email!==me.email;if(!fullName)return toast('Ingresá tu nombre.');if(username&&!/^[a-z0-9._-]{3,32}$/.test(username))return toast('El username debe tener 3–32 caracteres válidos.');if(password&&password.length<8)return toast('La contraseña debe tener al menos 8 caracteres.');if(password!==password2)return toast('Las contraseñas no coinciden.');const {error:profileError}=await db.from('profiles').update({full_name:fullName,username:username||null}).eq('id',me.id);if(profileError)return toast('No se pudo guardar el perfil: '+profileError.message);const authUpdates={data:{full_name:fullName}};if(emailChanged)authUpdates.email=email;if(password)authUpdates.password=password;const {data,error}=await db.auth.updateUser(authUpdates);if(error)return toast('El perfil se guardó, pero falló la actualización de credenciales: '+error.message);me.name=fullName;me.username=username;me.email=data.user?.email||me.email;toast(emailChanged?'Perfil actualizado. Revisá tu correo para confirmar la nueva dirección.':'Datos de cuenta actualizados.');await loadUser(data.user||me)}
