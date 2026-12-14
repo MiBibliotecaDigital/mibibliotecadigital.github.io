@@ -2384,3 +2384,16 @@ tbody tr:hover td{background:var(--surface-alt)}
 .guitarpro-activation-download:disabled{opacity:.55;cursor:wait}
 .guitarpro-launch-step{grid-column:1/-1}
 @media(max-width:700px){.guitarpro-installer-links{grid-template-columns:minmax(0,1fr)}}
+
+/* Guitar Pro 7 and 8 version selection */
+.guitarpro-tutorial-top{grid-template-columns:minmax(0,1fr)}
+.guitarpro-installer-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guitarpro-installer-links .software-guide-button{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between}
+.guitarpro-activator-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.guitarpro-activator-options>div{display:grid;align-content:start;gap:7px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-alt)}
+.guitarpro-activator-options>div>b{font-size:12px}
+.guitarpro-activator-options p{margin:0;color:var(--muted);font-size:11px}
+.guitarpro-activator-options .software-guide-button{display:flex;width:100%;min-height:42px;align-items:center;justify-content:space-between}
+.guitarpro-activation-panel>p{font-size:12px;line-height:1.6;color:var(--muted)}
+.guitarpro-launch-step{grid-column:1/-1}
+@media(max-width:700px){.guitarpro-installer-links,.guitarpro-activator-options{grid-template-columns:minmax(0,1fr)}}
