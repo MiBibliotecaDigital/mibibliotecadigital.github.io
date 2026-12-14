@@ -2375,3 +2375,12 @@ tbody tr:hover td{background:var(--surface-alt)}
 .notification-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px}
 .benefit-history.benefit-own-history{max-width:none;width:100%}
 @media(max-width:760px){.notification-panel{right:-48px}.topbar{gap:10px}}
+
+/* Guitar Pro 8: ordered institutional installation workflow */
+.guitarpro-tutorial-top{grid-template-columns:minmax(0,1fr)}
+.guitarpro-installer-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+.guitarpro-activation-panel>p{font-size:12px;line-height:1.6;color:var(--muted)}
+.guitarpro-activation-download{display:flex;width:100%;min-height:46px;margin:12px 0 0;align-items:center;justify-content:space-between;cursor:pointer}
+.guitarpro-activation-download:disabled{opacity:.55;cursor:wait}
+.guitarpro-launch-step{grid-column:1/-1}
+@media(max-width:700px){.guitarpro-installer-links{grid-template-columns:minmax(0,1fr)}}
