@@ -2346,15 +2346,6 @@ tbody tr:hover td{background:var(--surface-alt)}
 @media(max-width:700px){.melodyne-tutorial-top{grid-template-columns:minmax(0,1fr);gap:12px}.melodyne-tutorial-top>.software-guide-step{padding:14px}}
 
 
-/* ---------- Guitar Pro 8: setups junto al paso 1 del tutorial ---------- */
-.guitarpro-tutorial-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin-bottom:14px}
-.guitarpro-tutorial-top>.software-guide-step{min-width:0;padding:17px}
-.guitarpro-installer-links{display:grid;gap:9px;margin-top:12px}
-.guitarpro-installer-links .software-guide-button{display:flex;width:100%;min-height:46px;margin:0;align-items:center;justify-content:space-between;cursor:pointer}
-.guitarpro-installer-links .software-guide-button:disabled{opacity:.55;cursor:wait}
-.guitarpro-installer-panel .software-guide-hint{margin-top:12px}
-@media(max-width:700px){.guitarpro-tutorial-top{grid-template-columns:minmax(0,1fr);gap:12px}.guitarpro-tutorial-top>.software-guide-step{padding:14px}}
-
 /* Benefit notification bell */
 .topbar{gap:clamp(10px,1.6vw,22px)}
 .notification-menu{position:relative;flex:0 0 auto;margin-left:auto}
@@ -2376,24 +2367,14 @@ tbody tr:hover td{background:var(--surface-alt)}
 .benefit-history.benefit-own-history{max-width:none;width:100%}
 @media(max-width:760px){.notification-panel{right:-48px}.topbar{gap:10px}}
 
-/* Guitar Pro 8: ordered institutional installation workflow */
-.guitarpro-tutorial-top{grid-template-columns:minmax(0,1fr)}
-.guitarpro-installer-links{grid-template-columns:repeat(2,minmax(0,1fr))}
-.guitarpro-activation-panel>p{font-size:12px;line-height:1.6;color:var(--muted)}
-.guitarpro-activation-download{display:flex;width:100%;min-height:46px;margin:12px 0 0;align-items:center;justify-content:space-between;cursor:pointer}
-.guitarpro-activation-download:disabled{opacity:.55;cursor:wait}
-.guitarpro-launch-step{grid-column:1/-1}
-@media(max-width:700px){.guitarpro-installer-links{grid-template-columns:minmax(0,1fr)}}
-
-/* Guitar Pro 7 and 8 version selection */
-.guitarpro-tutorial-top{grid-template-columns:minmax(0,1fr)}
-.guitarpro-installer-links{grid-template-columns:repeat(2,minmax(0,1fr))}
-.guitarpro-installer-links .software-guide-button{display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between}
-.guitarpro-activator-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.guitarpro-activator-options>div{display:grid;align-content:start;gap:7px;padding:12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-alt)}
-.guitarpro-activator-options>div>b{font-size:12px}
-.guitarpro-activator-options p{margin:0;color:var(--muted);font-size:11px}
-.guitarpro-activator-options .software-guide-button{display:flex;width:100%;min-height:42px;align-items:center;justify-content:space-between}
-.guitarpro-activation-panel>p{font-size:12px;line-height:1.6;color:var(--muted)}
-.guitarpro-launch-step{grid-column:1/-1}
-@media(max-width:700px){.guitarpro-installer-links,.guitarpro-activator-options{grid-template-columns:minmax(0,1fr)}}
+/* Guitar Pro 7 y 8: selector de versión, plataforma y activación por serial */
+.guitarpro-download-picker{margin-top:16px}
+.guitarpro-download-picker .ableton-guide-step{width:100%}
+.guitarpro-download-button{width:100%;font:inherit;text-align:left;cursor:pointer}
+.guitarpro-download-button:disabled{opacity:.55;cursor:wait}
+.guitarpro-download-picker .ableton-download-hint{margin-top:12px}
+@media(max-width:600px){
+ .guitarpro-download-picker .ableton-choice-row{display:grid;grid-template-columns:1fr}
+ .guitarpro-download-picker .ableton-choice{width:100%;min-width:0}
+ .guitarpro-download-button{align-items:flex-start}
+}
