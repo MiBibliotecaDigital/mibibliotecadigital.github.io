@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261217-responsive-icons-download-v2';
+const APP_BUILD='20261217-responsive-download-iframe-v3';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1760,19 +1760,23 @@ async function downloadBook(id){
  if(b.uploadStatus&&b.uploadStatus!=='stored')return toast('Este PDF todavía no está disponible para descarga.');
  const base=String(c.pdfNativeGatewayUrl||'').replace(/\/+$/,'');
  if(!base)return toast('Falta configurar el servicio de descargas PDF.');
- // La pestaña se abre durante el gesto del usuario; el POST siguiente solo obtiene un ticket.
- // El navegador descarga después el adjunto directamente, sin cargar el PDF en un Blob.
- const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
  try{
   const {data:{session}}=await db.auth.getSession();
-  if(!session?.access_token){try{tab?.close()}catch{}return login('Tu sesión expiró. Inicia sesión nuevamente.');}
-  if(!me?.id){try{tab?.close()}catch{}return login('Debes iniciar sesión para descargar documentos.');}
+  if(!session?.access_token)return login('Tu sesión expiró. Inicia sesión nuevamente.');
+  if(!me?.id)return login('Debes iniciar sesión para descargar documentos.');
   const response=await fetch(base+'/ticket/'+encodeURIComponent(id)+'?download=1',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});
   const body=await response.text();let ticketData={};try{ticketData=JSON.parse(body)}catch{}
   if(!response.ok||!ticketData.url)throw new Error(ticketData.error||ticketData.message||body||('Respuesta HTTP '+response.status));
-  if(tab)tab.location.replace(ticketData.url);else window.location.assign(ticketData.url);
+  // Navegación en un iframe invisible: descarga el adjunto sin abrir una pestaña nueva.
+  const frame=document.createElement('iframe');
+  frame.title='Descarga de documento';
+  frame.setAttribute('aria-hidden','true');
+  frame.tabIndex=-1;
+  frame.style.cssText='position:fixed;left:-10px;bottom:-10px;width:1px;height:1px;opacity:0;pointer-events:none;border:0;';
+  document.body.append(frame);
+  frame.src=ticketData.url;
+  window.setTimeout(()=>frame.remove(),180000);
  }catch(error){
-  try{tab?.close()}catch{}
   console.error('PDF download ticket failed:',error);
   toast('No se pudo preparar la descarga. '+String(error?.message||error).slice(0,180));
  }
