@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261214-gp7-gp8-serial-access-v1';
+const APP_BUILD='20261217-responsive-icons-download-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -76,11 +76,14 @@ const ICONS={
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
  gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M12 9v12M3 13h18M12 9H7.5a2.5 2.5 0 1 1 2.5-2.5C10 8 12 9 12 9Zm0 0h4.5A2.5 2.5 0 1 0 14 6.5C14 8 12 9 12 9Z"/>',
  education:'<path d="m22 10-10-5-10 5 10 5 10-5Z"/><path d="M6 12.5V17c3.5 3 8.5 3 12 0v-4.5M22 10v6"/>',
- bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
+ bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>',
+ file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+ eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+ download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/>'
 };
 function icon(name,size=22){return '<svg class="ic" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>'}
 function topLink(p,t){return '<button type="button" class="tn-link'+(page===p?' active':'')+'" data-page="'+p+'">'+t+'</button>'}
-function menuItem(p,t){return '<button type="button" class="um-item'+(page===p?' active':'')+'" data-page="'+p+'" role="menuitem">'+t+'</button>'}
+function menuItem(p,t,extra){return '<button type="button" class="um-item'+(extra?' '+extra:'')+(page===p?' active':'')+'" data-page="'+p+'" role="menuitem">'+t+'</button>'}
 function tabItem(p,t,ic){return '<button type="button" class="tab-item'+(page===p?' active':'')+'" data-page="'+p+'">'+icon(ic,22)+'<span>'+t+'</span></button>'}
 
 function notificationItemsMarkup(){
@@ -122,9 +125,18 @@ function shellHeader(){
  return '<header class="topbar"><button type="button" class="tb-brand" data-page="home" aria-label="Ir al inicio"><span class="tb-mark">B</span><span class="tb-name">Mi Biblioteca</span></button>'+
  '<nav class="tb-nav" aria-label="Principal">'+topLink('home','Inicio')+topLink('catalog','Explorar')+topLink('favorites','Favoritos')+topLink('collections','Colecciones')+topLink('profesorado','Profesorado')+topLink('benefits','Beneficios')+'</nav>'+
  '<label class="tb-search">'+icon('search',18)+'<input id="search" type="search" placeholder="Buscar título, autor o tema" autocomplete="off" value="'+esc(query)+'"></label>'+
- '<details class="notification-menu"><summary class="notification-trigger" aria-label="Notificaciones">'+icon('bell',21)+'<span id="notification-count" class="notification-count"'+(notificationUnreadCount()?'':' hidden')+'>'+(notificationUnreadCount()>99?'99+':notificationUnreadCount())+'</span></summary><div class="notification-panel"><div class="notification-panel-heading"><b>Notificaciones</b><span>'+notificationUnreadCount()+' sin leer</span></div><div id="notification-list">'+notificationItemsMarkup()+'</div></div></details><details class="user-menu"><summary class="um-trigger" aria-label="Menú de cuenta"><span class="um-avatar">'+esc(initial)+'</span></summary><div class="um-panel" role="menu"><div class="um-who"><b>'+esc(me.name)+'</b><small>'+rolesLabel(roles)+'</small></div>'+menuItem('account','Mi cuenta')+teacher+admin+'<div class="um-sep"></div><button type="button" id="theme-toggle" class="um-item">'+(themeMode==='dark'?'☀ Modo claro':'☾ Modo oscuro')+'</button><button type="button" id="logout" class="um-item">Cerrar sesión</button></div></details></header>';
+ '<details class="notification-menu"><summary class="notification-trigger" aria-label="Notificaciones">'+icon('bell',21)+'<span id="notification-count" class="notification-count"'+(notificationUnreadCount()?'':' hidden')+'>'+(notificationUnreadCount()>99?'99+':notificationUnreadCount())+'</span></summary><div class="notification-panel"><div class="notification-panel-heading"><b>Notificaciones</b><span>'+notificationUnreadCount()+' sin leer</span></div><div id="notification-list">'+notificationItemsMarkup()+'</div></div></details><details class="user-menu"><summary class="um-trigger" aria-label="Menú de cuenta"><span class="um-avatar">'+esc(initial)+'</span></summary><div class="um-panel" role="menu"><div class="um-who"><b>'+esc(me.name)+'</b><small>'+rolesLabel(roles)+'</small></div>'+menuItem('account','Mi cuenta')+menuItem('profesorado','Profesorado','um-compact-only')+teacher+admin+'<div class="um-sep"></div><button type="button" id="theme-toggle" class="um-item">'+(themeMode==='dark'?'☀ Modo claro':'☾ Modo oscuro')+'</button><button type="button" id="logout" class="um-item">Cerrar sesión</button></div></details></header>';
 }
 function shellTabs(){return '<nav class="tabbar" aria-label="Navegación">'+tabItem('home','Inicio','home')+tabItem('catalog','Explorar','explore')+tabItem('favorites','Favoritos','heart')+tabItem('collections','Colecciones','folder')+tabItem('benefits','Beneficios','education')+tabItem('account','Cuenta','user')+'</nav>'}
+function labelResponsiveTables(){
+ document.querySelectorAll('.page table').forEach(t=>{
+  const heads=[...t.querySelectorAll('th')].map(x=>x.textContent.trim());
+  if(!heads.length)return;
+  t.querySelectorAll('tr').forEach(tr=>{if(tr.querySelector('th'))return;[...tr.children].forEach((td,i)=>{if(heads[i]&&td.dataset.label!==heads[i])td.dataset.label=heads[i]})});
+ });
+}
+let labelTablesQueued=false;
+new MutationObserver(()=>{if(labelTablesQueued)return;labelTablesQueued=true;requestAnimationFrame(()=>{labelTablesQueued=false;labelResponsiveTables()})}).observe(document.documentElement,{childList:true,subtree:true});
 function bindShellExtras(){
  document.querySelector('#hero-search')?.addEventListener('input',e=>{query=e.target.value;if(query.trim()){page='catalog';filterCollection='';filterCategory='';filterTags.clear();render();const input=document.querySelector('#search');input?.focus();if(input)input.setSelectionRange(query.length,query.length)}});
 }
@@ -306,7 +318,7 @@ function nav(p,t){return '<button class="nav '+(page===p?'active':'')+'" data-pa
 function card(b){
  const tags=Array.isArray(b.tags)?b.tags:[];
  const tagMarkup=tags.length?'<div class="book-tags-wrap"><button class="tags-toggle" type="button" data-tags-toggle aria-expanded="false" title="Mostrar etiquetas">⌑ Etiquetas</button><div class="book-tags" hidden>'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div></div>':'';
- return '<article class="book book-perlego '+(viewMode==='list'?'book-list-item':'')+'"><div class="book-cover-shell"><div class="book-cover-button" aria-label="Portada de '+esc(b.title)+'"><div class="cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div><div class="book-cover-actions"><button type="button" class="book-cover-action book-cover-action-pdf" data-open="'+esc(b.id)+'">PDF</button><button type="button" class="book-cover-action book-cover-action-detail" data-detail="'+esc(b.id)+'">Ficha</button></div></div><button class="fav book-favorite" data-fav="'+esc(b.id)+'" aria-label="'+(favs.has(b.id)?'Quitar de favoritos':'Agregar a favoritos')+'">'+(favs.has(b.id)?'♥':'♡')+'</button></div><div class="info book-tile-info"><button class="book-title-button" data-detail="'+esc(b.id)+'">'+esc(b.title)+'</button><p class="book-author">'+esc(b.author||'Autor no indicado')+'</p><div class="book-tile-actions">'+tagMarkup+(canManageCatalog()?'<button class="small-action" data-edit-book="'+esc(b.id)+'">Editar</button>':'')+(role==='admin'?'<button class="small-action danger" data-delete-book="'+esc(b.id)+'">Eliminar</button>':'')+'</div></div></article>';
+ return '<article class="book book-perlego '+(viewMode==='list'?'book-list-item':'')+'"><div class="book-cover-shell"><div class="book-cover-button" aria-label="Portada de '+esc(b.title)+'"><div class="cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div><div class="book-cover-actions book-cover-icon-actions"><button type="button" class="book-cover-action book-cover-action-detail" data-detail="'+esc(b.id)+'" title="Ver ficha" aria-label="Ver ficha bibliográfica">'+icon('file',20)+'</button><button type="button" class="book-cover-action book-cover-action-pdf" data-open="'+esc(b.id)+'" title="Leer documento" aria-label="Leer documento PDF">'+icon('eye',20)+'</button><button type="button" class="book-cover-action book-cover-action-download" data-download-book="'+esc(b.id)+'" title="Descargar PDF" aria-label="Descargar PDF">'+icon('download',20)+'</button></div></div><button class="fav book-favorite" data-fav="'+esc(b.id)+'" aria-label="'+(favs.has(b.id)?'Quitar de favoritos':'Agregar a favoritos')+'">'+(favs.has(b.id)?'♥':'♡')+'</button></div><div class="info book-tile-info"><button class="book-title-button" data-detail="'+esc(b.id)+'">'+esc(b.title)+'</button><p class="book-author">'+esc(b.author||'Autor no indicado')+'</p><div class="book-tile-actions">'+tagMarkup+(canManageCatalog()?'<button class="small-action" data-edit-book="'+esc(b.id)+'">Editar</button>':'')+(role==='admin'?'<button class="small-action danger" data-delete-book="'+esc(b.id)+'">Eliminar</button>':'')+'</div></div></article>';
 }
 
 async function toggleFavorite(documentId){
@@ -1419,14 +1431,14 @@ function bookDetailPage(){
  if(!b)return '<div class="empty-state"><p>No se encontró la ficha seleccionada.</p><button type="button" class="secondary" data-back-detail>Volver al catálogo</button></div>';
  const leaf=collections.find(x=>x.id===b.collectionId)||null,area=leaf?.parentId?collections.find(x=>x.id===leaf.parentId):leaf;
  const collectionPath=leaf?(area&&area.id!==leaf.id?area.name+' / '+leaf.name:leaf.name):'Sin colección asignada';
- const facts=[['Autoría',b.author||''],['Editorial',b.publisher||''],['Año',b.year||''],['Extensión',b.pageCount?b.pageCount+' páginas':''],['ISBN',b.isbn||''],['Tipo de documento',b.documentKind&&b.documentKind!=='unknown'?metadataKindLabel(b.documentKind):''],['Categoría registrada',b.category||'']].filter(x=>String(x[1]||'').trim());
+ const facts=[['Editorial',b.publisher||''],['Año',b.year||''],['Extensión',b.pageCount?b.pageCount+' páginas':''],['ISBN',b.isbn||''],['Tipo de documento',b.documentKind&&b.documentKind!=='unknown'?metadataKindLabel(b.documentKind):''],['Categoría registrada',b.category||'']].filter(x=>String(x[1]||'').trim());
  const factMarkup=facts.map(([key,value])=>'<div class="book-detail-fact"><dt>'+esc(key)+'</dt><dd>'+esc(value)+'</dd></div>').join('');
  const identifiers=(b.bibliographicIdentifiers||[]).filter(x=>x?.value&&!(x.type==='isbn'&&String(x.value)===String(b.isbn)));
  const identifierMarkup=identifiers.length?'<div class="book-detail-identifiers">'+identifiers.map(x=>'<span><b>'+esc(metadataIdentifierLabel(x.type))+':</b> '+esc(x.value)+'</span>').join('')+'</div>':'';
  const tags=Array.isArray(b.tags)?b.tags:[];
  const tagMarkup=tags.length?'<div class="book-detail-tags">'+tags.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'<p class="muted">No hay etiquetas registradas.</p>';
  const description=String(b.description||'').trim();
- return '<div class="book-detail-page"><div class="book-detail-toolbar"><button type="button" class="secondary" data-back-detail>← Volver</button><span>Ficha bibliográfica</span></div><section class="book-detail-hero"><div class="book-detail-cover cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div><div class="book-detail-intro"><span class="book-detail-kicker">DOCUMENTO DE LA BIBLIOTECA</span><h1>'+esc(b.title)+'</h1><p class="book-detail-author">'+esc(b.author||'Autor no indicado')+'</p><p class="book-detail-collection"><span>Área / colección</span><b>'+esc(collectionPath)+'</b></p><div class="book-detail-actions"><button type="button" class="primary" data-read-book="'+esc(b.id)+'">Leer PDF</button><button type="button" class="secondary" data-detail-fav="'+esc(b.id)+'">'+(favs.has(b.id)?'En favoritos':'Agregar a favoritos')+'</button>'+(canManageCatalog()?'<button type="button" class="secondary" data-edit-detail="'+esc(b.id)+'">Editar ficha</button>':'')+'</div></div></section><div class="book-detail-grid"><section class="book-detail-section"><h2>Datos bibliográficos</h2>'+(factMarkup?'<dl class="book-detail-facts">'+factMarkup+'</dl>':'<p class="muted">Todavía no hay datos bibliográficos adicionales registrados.</p>')+identifierMarkup+'</section><section class="book-detail-section"><h2>Descripción</h2><p class="book-detail-description">'+(description?esc(description):'No hay una descripción registrada para este documento.')+'</p></section><section class="book-detail-section"><h2>Etiquetas registradas</h2><p class="book-detail-note">Las etiquetas actuales todavía están en proceso de revisión bibliográfica.</p>'+tagMarkup+'</section></div><div class="book-detail-bottom"><button type="button" class="secondary" data-back-detail>← Volver a los resultados</button><button type="button" class="primary" data-read-book="'+esc(b.id)+'">Abrir documento PDF</button></div></div>';
+ return '<div class="book-detail-page"><div class="book-detail-toolbar"><button type="button" class="secondary" data-back-detail>← Volver</button><span>Ficha bibliográfica</span></div><section class="book-detail-hero"><div class="book-detail-cover cover cover-thumbnail" data-cover-id="'+esc(b.id)+'" data-cover-title="'+esc(b.title)+'" role="img" aria-label="Portada: '+esc(b.title)+'"><div class="cover-placeholder" aria-hidden="true"></div></div><div class="book-detail-intro"><span class="book-detail-kicker">DOCUMENTO DE LA BIBLIOTECA</span><h1>'+esc(b.title)+'</h1><p class="book-detail-author">'+esc(b.author||'Autor no indicado')+'</p><p class="book-detail-collection"><span>Área / colección</span><b>'+esc(collectionPath)+'</b></p><div class="book-detail-actions"><button type="button" class="primary" data-read-book="'+esc(b.id)+'">Leer PDF</button><button type="button" class="secondary book-detail-download" data-download-book="'+esc(b.id)+'" title="Descargar PDF">'+icon('download',18)+'<span>Descargar PDF</span></button><button type="button" class="secondary" data-detail-fav="'+esc(b.id)+'">'+(favs.has(b.id)?'En favoritos':'Agregar a favoritos')+'</button>'+(canManageCatalog()?'<button type="button" class="secondary" data-edit-detail="'+esc(b.id)+'">Editar ficha</button>':'')+'</div></div></section><div class="book-detail-grid"><section class="book-detail-section"><h2>Datos bibliográficos</h2>'+(factMarkup?'<dl class="book-detail-facts">'+factMarkup+'</dl>':'<p class="muted">Todavía no hay datos bibliográficos adicionales registrados.</p>')+identifierMarkup+'</section><section class="book-detail-section"><h2>Descripción</h2><p class="book-detail-description">'+(description?esc(description):'No hay una descripción registrada para este documento.')+'</p></section><section class="book-detail-section"><h2>Etiquetas registradas</h2><p class="book-detail-note">Las etiquetas actuales todavía están en proceso de revisión bibliográfica.</p>'+tagMarkup+'</section></div><div class="book-detail-bottom"><button type="button" class="secondary" data-back-detail>← Volver a los resultados</button><button type="button" class="primary" data-read-book="'+esc(b.id)+'">Abrir documento PDF</button></div></div>';
 }
 function catalogPageContent(list){
  let title=page==='favorites'?'Mis favoritos':'Todos los libros';
@@ -1497,7 +1509,7 @@ document.querySelectorAll('[data-edit-detail]').forEach(x=>x.onclick=()=>editDoc
 document.querySelectorAll('[data-detail-fav]').forEach(x=>x.onclick=()=>void toggleFavorite(x.dataset.detailFav));
 document.querySelector('#toggle-all-areas')?.addEventListener('click',e=>{const groups=[...document.querySelectorAll('.area-section')],expand=groups.some(x=>!x.open);groups.forEach(x=>x.open=expand);e.currentTarget.textContent=expand?'Contraer todas':'Expandir todas'});
 bindCatalogFilterActions();bindBooks();if(page==='books'||page==='pending')bindBookManagement();bindBenefitActions()}
-function bindBooks(){document.querySelectorAll('[data-detail]').forEach(x=>x.onclick=()=>{const id=x.dataset.detail;if(!id)return;bookReturnPage=page==='bookDetail'?'catalog':page;selectedBookId=id;page='bookDetail';render()});document.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openBook(x.dataset.open));document.querySelectorAll('[data-fav]').forEach(x=>x.onclick=()=>void toggleFavorite(x.dataset.fav));document.querySelectorAll('[data-tags-toggle]').forEach(x=>x.onclick=()=>{const panel=x.nextElementSibling,opening=panel.hidden;panel.hidden=!opening;x.setAttribute('aria-expanded',String(opening));x.textContent=opening?'⌑ Ocultar etiquetas':'⌑ Etiquetas'});bindCoverThumbnails()}
+function bindBooks(){document.querySelectorAll('[data-detail]').forEach(x=>x.onclick=()=>{const id=x.dataset.detail;if(!id)return;bookReturnPage=page==='bookDetail'?'catalog':page;selectedBookId=id;page='bookDetail';render()});document.querySelectorAll('[data-open]').forEach(x=>x.onclick=()=>openBook(x.dataset.open));document.querySelectorAll('[data-download-book]').forEach(x=>x.onclick=()=>void downloadBook(x.dataset.downloadBook));document.querySelectorAll('[data-fav]').forEach(x=>x.onclick=()=>void toggleFavorite(x.dataset.fav));document.querySelectorAll('[data-tags-toggle]').forEach(x=>x.onclick=()=>{const panel=x.nextElementSibling,opening=panel.hidden;panel.hidden=!opening;x.setAttribute('aria-expanded',String(opening));x.textContent=opening?'⌑ Ocultar etiquetas':'⌑ Etiquetas'});bindCoverThumbnails()}
 function applyCoverThumbnail(id,imageUrl){
  document.querySelectorAll('[data-cover-id]').forEach(node=>{
   if(node.dataset.coverId!==id)return;
@@ -1734,6 +1746,35 @@ function drainCoverQueue(){
   renderCoverThumbnail(job.id).then(result=>job.resolve(result)).catch(()=>job.resolve(false)).finally(()=>{
    coverThumbnailPending.delete(job.id);coverThumbnailPromises.delete(job.id);coverWorkers--;drainCoverQueue();
   });
+ }
+}
+async function downloadBook(id){
+ const b=books.find(x=>x.id===id)||pendingDocs.find(x=>x.id===id);if(!b)return;
+ const safeName=metadataTitleClean(b.title||'documento').replace(/[\\/:*?"<>|]+/g,'_').trim()||'documento';
+ const filename=(safeName.toLowerCase().endsWith('.pdf')?safeName:safeName+'.pdf').slice(0,180);
+ if(!live||b.provider==='demo'){
+  if(!b.path)return toast('Archivo aun no asociado');
+  const link=document.createElement('a');link.href=b.path;link.download=filename;link.rel='noopener';link.style.display='none';document.body.append(link);link.click();link.remove();return;
+ }
+ if(b.provider!=='r2')return toast('Proveedor de documento no compatible');
+ if(b.uploadStatus&&b.uploadStatus!=='stored')return toast('Este PDF todavía no está disponible para descarga.');
+ const base=String(c.pdfNativeGatewayUrl||'').replace(/\/+$/,'');
+ if(!base)return toast('Falta configurar el servicio de descargas PDF.');
+ // La pestaña se abre durante el gesto del usuario; el POST siguiente solo obtiene un ticket.
+ // El navegador descarga después el adjunto directamente, sin cargar el PDF en un Blob.
+ const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;
+ try{
+  const {data:{session}}=await db.auth.getSession();
+  if(!session?.access_token){try{tab?.close()}catch{}return login('Tu sesión expiró. Inicia sesión nuevamente.');}
+  if(!me?.id){try{tab?.close()}catch{}return login('Debes iniciar sesión para descargar documentos.');}
+  const response=await fetch(base+'/ticket/'+encodeURIComponent(id)+'?download=1',{method:'POST',headers:{Authorization:'Bearer '+session.access_token}});
+  const body=await response.text();let ticketData={};try{ticketData=JSON.parse(body)}catch{}
+  if(!response.ok||!ticketData.url)throw new Error(ticketData.error||ticketData.message||body||('Respuesta HTTP '+response.status));
+  if(tab)tab.location.replace(ticketData.url);else window.location.assign(ticketData.url);
+ }catch(error){
+  try{tab?.close()}catch{}
+  console.error('PDF download ticket failed:',error);
+  toast('No se pudo preparar la descarga. '+String(error?.message||error).slice(0,180));
  }
 }
 async function openBook(id){
