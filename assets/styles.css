@@ -214,7 +214,7 @@ header b{white-space:nowrap}
 .tag-filter{position:relative;flex:1 1 150px;min-width:130px;max-width:100%;font-size:11px}
 .tag-filter summary{list-style:none;cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border:1px solid var(--l);border-radius:7px;background:var(--surface);color:var(--text);font-weight:700}
 .tag-filter summary::-webkit-details-marker{display:none}
-.tag-filter summary::after{content:"▾";font-size:13px}
+.tag-filter summary::after{content:"â¾";font-size:13px}
 .tag-filter[open] summary{border-color:#809b99;border-radius:7px 7px 0 0}
 .tag-filter-menu{position:absolute;z-index:30;top:calc(100% - 1px);left:0;width:min(340px,calc(100vw - 34px));max-width:calc(100vw - 34px);padding:10px;border:1px solid var(--l);border-radius:0 0 9px 9px;background:var(--surface);box-shadow:0 10px 28px #15233625}
 .tag-filter-menu-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:2px 2px 9px;border-bottom:1px solid var(--l)}
@@ -720,7 +720,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 
 /* ==========================================================================
-   Mi Biblioteca Digital · UI unificada
+   Mi Biblioteca Digital Â· UI unificada
    ========================================================================== */
 :root{
  --page:#f3f6f8;--surface:#fff;--surface-alt:#f7f9fb;--text:#1d2e40;
@@ -743,7 +743,7 @@ h2{font-size:20px;line-height:1.3}
 h3{font-size:16px;line-height:1.35}
 :focus-visible{outline:2px solid #63a69d;outline-offset:2px}
 
-/* Navegación y marco común */
+/* NavegaciÃ³n y marco comÃºn */
 .sidebar{
  width:252px;padding:25px 17px 18px;gap:4px;
  background:linear-gradient(180deg,#172b3e 0%,#142638 100%);
@@ -802,7 +802,7 @@ h3{font-size:16px;line-height:1.35}
  background:var(--surface);color:#536b7d;font-size:11px;font-weight:700;white-space:nowrap
 }
 
-/* Paneles, estadísticas, colecciones */
+/* Paneles, estadÃ­sticas, colecciones */
 .panel,.stats>div,.catalog-controls,.collection-tile,.metadata-queue-status,.bulk-selection-bar{
  border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);box-shadow:var(--shadow-soft)
 }
@@ -856,7 +856,7 @@ label>small,.muted{color:var(--muted);line-height:1.5}
 }
 .clear-catalog-filters{min-height:40px;height:40px}
 
-/* Catálogo */
+/* CatÃ¡logo */
 .grid{gap:clamp(15px,1.7vw,24px)}
 .book-perlego .cover.cover-thumbnail{
  border:1px solid rgba(35,57,70,.07);border-radius:11px;
@@ -871,7 +871,7 @@ label>small,.muted{color:var(--muted);line-height:1.5}
 .book-list .book-perlego{padding-bottom:15px;border-color:var(--border)}
 .book-list .book-title-button{font-size:14px}
 
-/* Administración, tablas y colas */
+/* AdministraciÃ³n, tablas y colas */
 .books-admin-actions{gap:9px}
 .heading:has(.books-admin-actions){display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:15px}
 .books-admin-actions{display:flex;align-items:center;flex-wrap:wrap}
@@ -907,7 +907,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .published-tag{border-color:#d5e8dc;background:#edf7f0;color:#47745a}
 .empty-state{padding:28px;text-align:center;line-height:1.6}
 
-/* Subida, cuenta y configuración */
+/* Subida, cuenta y configuraciÃ³n */
 .upload-panel{display:grid;gap:17px;max-width:900px;padding:22px}
 .upload-drop{min-height:155px;border:1.5px dashed #b8c9cf;border-radius:13px;background:var(--surface-alt);padding:25px}
 .upload-drop strong{font-size:14px;letter-spacing:-.01em}
@@ -926,7 +926,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .page>.panel>p{font-size:12px;color:var(--muted)}
 .footnote{margin:24px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
 
-/* Diálogos y notificaciones */
+/* DiÃ¡logos y notificaciones */
 .modal-bg{padding:clamp(10px,2vw,24px);background:rgba(13,27,40,.58);backdrop-filter:blur(5px)}
 .modal,.metadata-modal,.user-modal{
  max-height:min(92vh,980px);padding:22px;border:1px solid rgba(255,255,255,.65);
@@ -947,7 +947,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
  box-shadow:0 10px 30px rgba(10,27,40,.25);color:#fff;font-size:12px;line-height:1.45
 }
 
-/* Inicio de sesión */
+/* Inicio de sesiÃ³n */
 .login{min-height:100vh;background:var(--page)}
 .art{
  position:relative;
@@ -1223,7 +1223,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 :root[data-theme="dark"] .account-divider{background:var(--border)!important}
 
 
-/* Profesorado: plan curricular y bibliografía asignada por administración */
+/* Profesorado: plan curricular y bibliografÃ­a asignada por administraciÃ³n */
 .eyebrow{display:block;color:var(--muted,#78879a);font-size:10px;font-weight:800;letter-spacing:.13em;margin-bottom:7px}
 .curriculum-heading{align-items:center}.curriculum-intro{margin-bottom:28px}.curriculum-intro>p{max-width:850px;line-height:1.65;margin:0 0 20px}
 .curriculum-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
@@ -1234,7 +1234,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .curriculum-section-heading{margin:0 0 12px}.curriculum-section-heading h2{margin:0 0 5px;font-size:20px}.curriculum-section-heading p{margin:0;color:var(--muted,var(--m));font-size:12px}
 .curriculum-tree{display:grid;gap:10px}.curriculum-year{background:var(--surface,#fff);border:1px solid var(--border,var(--l));border-radius:12px;overflow:hidden}
 .curriculum-year>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 19px;cursor:pointer;user-select:none}
-.curriculum-year>summary::-webkit-details-marker{display:none}.curriculum-year>summary:after{content:"+";font-size:22px;color:var(--muted,var(--m));margin-left:4px}.curriculum-year[open]>summary:after{content:"−"}
+.curriculum-year>summary::-webkit-details-marker{display:none}.curriculum-year>summary:after{content:"+";font-size:22px;color:var(--muted,var(--m));margin-left:4px}.curriculum-year[open]>summary:after{content:"â"}
 .curriculum-year-title{display:flex;align-items:center;gap:13px}.curriculum-year-title b{font-size:15px}.curriculum-year-title small{color:var(--muted,var(--m));font-size:11px}
 .curriculum-year-hours{font-size:12px;color:var(--muted,var(--m));white-space:nowrap}.curriculum-subject-list{border-top:1px solid var(--border,var(--l));padding:6px 10px 10px}
 .curriculum-subject-row{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:12px 10px;background:transparent;color:var(--text,#26364b);border:0;border-bottom:1px solid var(--border,var(--l));cursor:pointer;border-radius:7px}
@@ -1288,12 +1288,12 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .curriculum-admin-edi{background:var(--surface-alt,#f3f5f7)}
 
 
-/* EDI: sección independiente, sin orden ni adscripción anual */
+/* EDI: secciÃ³n independiente, sin orden ni adscripciÃ³n anual */
 .curriculum-edi-section{margin-top:26px}
 .curriculum-edi-section .curriculum-section-heading{margin-bottom:12px}
 .curriculum-edi-list{background:var(--surface,#fff);border:1px solid var(--border,var(--l));border-radius:12px;overflow:hidden}
 
-/* Administración de libros: compactar columnas y mantener visibles las acciones */
+/* AdministraciÃ³n de libros: compactar columnas y mantener visibles las acciones */
 .page:has(.books-admin-table-panel){max-width:none}
 .books-admin-table-panel{width:100%;max-width:100%;overflow:auto}
 .books-admin-table{width:100%;min-width:980px;table-layout:fixed}
@@ -1318,7 +1318,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .books-admin-table td.row-actions{position:sticky;right:0;z-index:2;display:flex;align-items:center;gap:4px;overflow:visible;background:var(--surface);box-shadow:-8px 0 12px -12px #0008}
 .books-admin-table .row-actions .small-action{flex:0 0 auto;margin:0;padding:5px 6px;font-size:10px;white-space:nowrap}
 
-/* Ficha bibliográfica: ventana ancha, adaptable al viewport y con desplazamiento interno */
+/* Ficha bibliogrÃ¡fica: ventana ancha, adaptable al viewport y con desplazamiento interno */
 .modal-bg:has(>.metadata-modal){padding:16px;overflow-y:auto;align-items:center}
 .metadata-modal{width:min(1240px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .metadata-modal #metadata-form{grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:10px 18px}
@@ -1341,7 +1341,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
  .books-admin-table th:nth-child(9),.books-admin-table td.row-actions{width:170px;min-width:170px}
 }
 
-/* Administración: columnas proporcionales, sin anchos rígidos en escritorio */
+/* AdministraciÃ³n: columnas proporcionales, sin anchos rÃ­gidos en escritorio */
 .books-admin-table{width:100%;min-width:100%;max-width:100%;table-layout:fixed}
 .books-admin-table th:nth-child(1),.books-admin-table td:nth-child(1){width:3%}
 .books-admin-table th:nth-child(2),.books-admin-table td:nth-child(2){width:17%}
@@ -1370,7 +1370,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 }
 
 
-/* Recuperación de contraseña desde el login */
+/* RecuperaciÃ³n de contraseÃ±a desde el login */
 .login-auth-links{display:flex;justify-content:flex-end;margin-top:12px}
 .login-text-link{border:0;background:transparent;color:var(--accent-strong,#47766f);font:inherit;font-size:12px;font-weight:700;padding:8px 0;cursor:pointer;text-align:right}
 .login-text-link:hover{text-decoration:underline}
@@ -1379,7 +1379,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 :root[data-theme="dark"] .login-text-link{color:var(--accent,#a2d0c7)}
 
 
-/* Visor PDF: adaptación específica para pantallas de teléfono */
+/* Visor PDF: adaptaciÃ³n especÃ­fica para pantallas de telÃ©fono */
 @media(max-width:700px){
  .modal-bg:has(>.pdf-modal){padding:0;place-items:stretch;overflow:hidden}
  .pdf-modal{width:100%;height:100vh;height:100dvh;max-height:100vh;max-height:100dvh;border-radius:0;padding:10px;gap:8px;min-width:0;overflow:hidden}
@@ -1436,7 +1436,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
  overflow-wrap:anywhere;
 }
 
-/* Inicio como portada de descubrimiento y navegación por áreas temáticas. */
+/* Inicio como portada de descubrimiento y navegaciÃ³n por Ã¡reas temÃ¡ticas. */
 .home-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,3vw,34px);margin:2px 0 20px;border:1px solid var(--border);border-radius:16px;background:linear-gradient(115deg,var(--surface),var(--accent-soft));box-shadow:var(--shadow-soft)}
 .home-welcome h1{margin:5px 0 8px;font-size:clamp(24px,3vw,34px);line-height:1.15}
 .home-welcome p{max-width:760px;margin:0;color:var(--muted);font-size:13px}
@@ -1469,7 +1469,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 @media(max-width:380px){.area-grid{grid-template-columns:1fr}.area-card>button{min-height:0}}
 
 
-/* Los títulos de libros y colecciones crecen según su contenido: no truncar nombres largos. */
+/* Los tÃ­tulos de libros y colecciones crecen segÃºn su contenido: no truncar nombres largos. */
 .book-title-button{
  display:block;
  width:100%;
@@ -1501,8 +1501,8 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .catalog-advanced{margin:0 0 18px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:visible}
 .catalog-advanced>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;cursor:pointer;list-style:none}
 .catalog-advanced>summary::-webkit-details-marker{display:none}
-.catalog-advanced>summary:after{content:"＋";font-size:18px;color:var(--muted)}
-.catalog-advanced[open]>summary:after{content:"−"}
+.catalog-advanced>summary:after{content:"ï¼";font-size:18px;color:var(--muted)}
+.catalog-advanced[open]>summary:after{content:"â"}
 .catalog-advanced>summary strong{font-size:12px;color:var(--text)}
 .catalog-advanced>summary span{margin-left:auto;color:var(--muted);font-size:10px}
 .catalog-advanced-body{padding:0 12px 12px}
@@ -1568,8 +1568,8 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .area-section{margin:12px 0;border:1px solid var(--border);border-radius:13px;background:var(--surface);overflow:hidden}
 .area-section>summary{padding:0;cursor:pointer;list-style:none}.area-section>summary::-webkit-details-marker{display:none}
 .area-section-summary .area-section-heading{margin:0;padding:15px 17px;border:0}
-.area-section>summary:after{content:"＋";display:block;padding:0 17px 13px;text-align:right;color:var(--muted);font-size:13px}
-.area-section[open]>summary:after{content:"−"}
+.area-section>summary:after{content:"ï¼";display:block;padding:0 17px 13px;text-align:right;color:var(--muted);font-size:13px}
+.area-section[open]>summary:after{content:"â"}
 .area-section .area-collection-grid{padding:0 15px 7px;margin:0 0 12px}
 .area-section .collection-tile{background:var(--surface-alt);border-color:var(--border)}
 :root[data-theme="dark"] .collection-directory,:root[data-theme="dark"] .area-section{background:var(--surface);border-color:var(--border)}
@@ -1585,8 +1585,8 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .admin-tools-panel{margin:12px 0;border:1px solid var(--border);border-radius:11px;background:var(--surface);overflow:hidden}
 .admin-tools-panel>summary{padding:13px 15px;cursor:pointer;color:var(--text);font-size:11px;font-weight:700;list-style:none}
 .admin-tools-panel>summary::-webkit-details-marker{display:none}
-.admin-tools-panel>summary:after{content:"＋";float:right;color:var(--muted);font-size:15px}
-.admin-tools-panel[open]>summary:after{content:"−"}.admin-tools-content{padding:0 14px 14px}
+.admin-tools-panel>summary:after{content:"ï¼";float:right;color:var(--muted);font-size:15px}
+.admin-tools-panel[open]>summary:after{content:"â"}.admin-tools-content{padding:0 14px 14px}
 .admin-tools-content .books-admin-actions{padding-top:4px}
 .thumbnail-batch-admin{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:8px 14px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--surface-alt)}
 .thumbnail-batch-admin>div{display:grid;gap:4px}.thumbnail-batch-admin>div b{font-size:11px;color:var(--text)}
@@ -1605,8 +1605,8 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .upload-technical-details{border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
 .upload-technical-details>summary{padding:13px 15px;color:var(--text);font-size:11px;font-weight:700;cursor:pointer;list-style:none}
 .upload-technical-details>summary::-webkit-details-marker{display:none}
-.upload-technical-details>summary:after{content:"＋";float:right;color:var(--muted);font-size:15px}
-.upload-technical-details[open]>summary:after{content:"−"}
+.upload-technical-details>summary:after{content:"ï¼";float:right;color:var(--muted);font-size:15px}
+.upload-technical-details[open]>summary:after{content:"â"}
 .upload-technical-details>div{padding:0 15px 12px;color:var(--muted);font-size:11px;line-height:1.65}
 .upload-technical-details p{margin:9px 0}
 :root[data-theme="dark"] .upload-stage-card,:root[data-theme="dark"] .upload-technical-details{background:var(--surface);border-color:var(--border)}
@@ -1691,8 +1691,8 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 .maintenance-panel{margin:16px 0;border:1px solid var(--border);border-radius:11px;background:var(--surface);overflow:hidden}
 .maintenance-panel>summary{padding:14px 16px;cursor:pointer;color:var(--text);font-size:12px;font-weight:700;list-style:none}
 .maintenance-panel>summary::-webkit-details-marker{display:none}
-.maintenance-panel>summary:after{content:"＋";float:right;color:var(--muted)}
-.maintenance-panel[open]>summary:after{content:"−"}
+.maintenance-panel>summary:after{content:"ï¼";float:right;color:var(--muted)}
+.maintenance-panel[open]>summary:after{content:"â"}
 .maintenance-content{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 14px 14px}
 .maintenance-content>section{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:13px;border:1px solid var(--border);border-radius:9px;background:var(--surface-alt);min-width:0}
 .maintenance-content h3{margin:0;font-size:12px;color:var(--text)}
@@ -1740,7 +1740,7 @@ tbody tr:hover td{background:rgba(235,243,244,.55)}
 
 
 /* =====================================================================
-   REDISEÑO v5 — estilo editorial limpio (tipo Perlego / Everand)
+   REDISEÃO v5 â estilo editorial limpio (tipo Perlego / Everand)
    Esta capa va al final y se apoya en las clases que ya genera app.js.
    ===================================================================== */
 
@@ -1819,7 +1819,7 @@ button,a,input,select,textarea{accent-color:var(--accent)}
 .um-panel .um-item:hover,.um-panel .um-item.active{background:var(--surface-alt)}
 .um-panel .um-item.active{font-weight:700}
 
-/* ---------- Barra inferior (móvil) ---------- */
+/* ---------- Barra inferior (mÃ³vil) ---------- */
 .tabbar{display:none}
 @media(max-width:900px){.tb-nav{display:none}.tb-search{max-width:none}}
 @media(max-width:700px){
@@ -1831,7 +1831,7 @@ button,a,input,select,textarea{accent-color:var(--accent)}
  .main{padding-bottom:76px}
 }
 
-/* ---------- Página y títulos ---------- */
+/* ---------- PÃ¡gina y tÃ­tulos ---------- */
 .page{width:100%;max-width:1280px;margin:0 auto;padding:clamp(20px,3vw,40px) clamp(16px,3vw,40px) 72px}
 .heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
 .heading h1{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.035em;line-height:1.15;margin:0}
@@ -1924,7 +1924,7 @@ label{font-weight:600}
 .page .book-list .book-list-item .book-title-button{font-size:17px}
 .page .book-list .book-list-item .book-cover-actions{display:none}
 
-/* ---------- Filtros del catálogo ---------- */
+/* ---------- Filtros del catÃ¡logo ---------- */
 .catalog-advanced{border:0;background:none;margin:0 0 22px;padding:0}
 .catalog-advanced>summary{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);cursor:pointer;list-style:none}
 .catalog-advanced>summary::-webkit-details-marker{display:none}
@@ -2037,7 +2037,7 @@ tbody tr:hover td{background:var(--surface-alt)}
 }
 
 
-/* Ajustes de distribución: acciones de colecciones, administración y carga de PDFs. */
+/* Ajustes de distribuciÃ³n: acciones de colecciones, administraciÃ³n y carga de PDFs. */
 .collection-page-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .collection-page-actions>button{width:auto}
 @media(max-width:700px){.collection-page-actions{width:100%;justify-content:flex-start}.collection-page-actions>button{flex:1 1 160px}}
@@ -2172,7 +2172,7 @@ tbody tr:hover td{background:var(--surface-alt)}
  .benefit-conversation form button{width:100%}
 }
 
-/* ---------- Tutorial de descarga e instalación de Ableton Live Intro ---------- */
+/* ---------- Tutorial de descarga e instalaciÃ³n de Ableton Live Intro ---------- */
 .ableton-guide-steps{display:grid;gap:17px;margin-top:16px}
 .ableton-guide-step{padding:15px;border:1px solid var(--border);border-radius:15px;background:var(--surface)}
 .ableton-guide-step[hidden],.ableton-guide-steps [hidden]{display:none!important}
@@ -2367,7 +2367,7 @@ tbody tr:hover td{background:var(--surface-alt)}
 .benefit-history.benefit-own-history{max-width:none;width:100%}
 @media(max-width:760px){.notification-panel{right:-48px}.topbar{gap:10px}}
 
-/* Guitar Pro 7 y 8: selector de versión, plataforma y activación por serial */
+/* Guitar Pro 7 y 8: selector de versiÃ³n, plataforma y activaciÃ³n por serial */
 .guitarpro-download-picker{margin-top:16px}
 .guitarpro-download-picker .ableton-guide-step{width:100%}
 .guitarpro-download-button{width:100%;font:inherit;text-align:left;cursor:pointer}
@@ -2378,3 +2378,218 @@ tbody tr:hover td{background:var(--surface-alt)}
  .guitarpro-download-picker .ableton-choice{width:100%;min-width:0}
  .guitarpro-download-button{align-items:flex-start}
 }
+
+
+/* =====================================================================
+   RESPONSIVE v1 â tablet y mÃ³vil
+   Va al final de todo: reordena navegaciÃ³n, tablas, modales y formularios.
+   ===================================================================== */
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden}
+img,video,canvas,svg{max-width:100%}
+button,.tab-item,.tn-link,.um-item{touch-action:manipulation}
+.page{overflow-wrap:break-word}
+.page :where(h1,h2,h3,p,small,td,dd){overflow-wrap:anywhere}
+.um-panel .um-item.um-compact-only{display:none}
+
+/* ---------- NavegaciÃ³n: barra superior solo en escritorio ancho ---------- */
+@media(max-width:1179px){
+ .tb-nav{display:none}
+ .um-panel .um-item.um-compact-only{display:block}
+ .main>header.topbar .tb-search{flex:1 1 auto;max-width:none;margin-left:0}
+ .tabbar{display:flex;position:fixed;inset:auto 0 0 0;z-index:45;justify-content:center;gap:2px;background:var(--surface);border-top:1px solid var(--border);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+ .tabbar .tab-item{flex:1 1 0;max-width:120px;min-width:0;display:grid;justify-items:center;gap:3px;padding:6px 2px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:11.5px;font-weight:600}
+ .tabbar .tab-item span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .tabbar .tab-item.active{color:var(--accent-strong);background:var(--accent-soft)}
+ .main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:1180px){.tabbar{display:none}}
+
+/* ---------- Tablet (701â1179) ---------- */
+@media(min-width:701px) and (max-width:1179px){
+ .hero-art{height:clamp(200px,28vw,280px)}
+ .page .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:30px 20px}
+ .book-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalog-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page:has(.books-admin-table-panel){padding-inline:20px}
+}
+
+/* ---------- TelÃ©fono (â¤700) ---------- */
+@media(max-width:700px){
+ /* iOS no hace zoom al enfocar si el texto es de 16px */
+ input,select,textarea,.main>header.topbar .tb-search #search,.hero-search input{font-size:16px!important}
+
+ .main>header.topbar{height:calc(58px + env(safe-area-inset-top,0px));min-height:0;padding:env(safe-area-inset-top,0px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));gap:10px}
+ .tb-mark{width:36px;height:36px}
+ .main>header.topbar .tb-search #search{height:42px;min-height:42px;padding-left:40px}
+ .tb-search .ic{left:13px}
+ .notification-trigger{width:42px;height:42px}
+ .um-avatar{width:42px;height:42px}
+ .notification-menu{margin-left:0}
+
+ /* paneles flotantes como hoja a lo ancho */
+ .notification-panel{position:fixed;left:12px;right:12px;top:calc(58px + env(safe-area-inset-top,0px) + 6px);width:auto;max-height:calc(100dvh - 160px)}
+ .um-panel{position:fixed;left:12px;right:12px;top:calc(58px + env(safe-area-inset-top,0px) + 6px);width:auto;max-height:calc(100dvh - 160px);overflow:auto}
+ .um-panel .um-item{min-height:46px;font-size:15.5px}
+ .notification-item{padding:14px 10px}
+ .notification-item-title{font-size:13.5px}
+ .notification-item-body{font-size:13px}
+
+ .page{padding:18px 16px 40px}
+ .heading{flex-direction:column;align-items:stretch;gap:14px;margin-bottom:18px}
+ .heading>button,.heading>.primary,.heading>.secondary{width:100%}
+ .heading h1{font-size:26px}
+
+ /* inicio */
+ .hero{padding:26px 20px;border-radius:22px;margin-bottom:30px}
+ .hero-copy h1{font-size:34px}
+ .hero-copy>p{font-size:15.5px}
+ .hero-search input{height:52px;min-height:52px}
+ .sh-head{margin-bottom:14px}
+ .sh-head h2{font-size:21px}
+ .sh-row{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;grid-auto-columns:minmax(138px,42vw);gap:14px;scrollbar-width:none}
+ .sh-row::-webkit-scrollbar{display:none}
+ .cat-row{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
+ .cat-row::-webkit-scrollbar{display:none}
+ .cat-chip{flex:0 0 auto}
+
+ /* catÃ¡logo */
+ .page .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+ .page .book-cover-actions{inset:auto 6px 6px 6px;gap:5px}
+ .page .book-cover-actions .book-cover-action{min-height:32px;padding:0 6px;font-size:12px}
+ .page .book-favorite{width:36px;height:36px}
+ .catalog-advanced>summary{display:flex;justify-content:space-between;width:100%}
+ .catalog-advanced-body{padding:16px}
+ .catalog-controls{grid-template-columns:1fr}
+ .page .book-list .book.book-list-item{grid-template-columns:76px minmax(0,1fr);gap:14px}
+
+ /* ficha */
+ .book-detail-hero{grid-template-columns:112px minmax(0,1fr);gap:16px}
+ .book-detail-intro h1{font-size:24px}
+ .book-detail-actions{flex-direction:column;align-items:stretch}
+ .book-detail-actions button{width:100%}
+ .book-detail-fact{grid-template-columns:1fr;gap:2px}
+ .book-detail-bottom{flex-direction:column}
+ .book-detail-bottom button{width:100%}
+
+ /* colecciones */
+ .collection-index{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px;scrollbar-width:none}
+ .collection-index::-webkit-scrollbar{display:none}
+ .collection-index button{flex:0 0 auto}
+ .collection-grid,.area-collection-grid{grid-template-columns:1fr}
+
+ /* botones y formularios */
+ .small-action{min-height:38px;padding:8px 14px;font-size:13.5px}
+ .primary,.secondary{min-height:48px}
+ .panel{padding:16px;border-radius:16px}
+ .admin-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .books-admin-actions,.thumbnail-batch-admin,.upload-actions,.settings-actions{display:grid;grid-template-columns:1fr;gap:10px}
+ .books-admin-actions>button,.upload-actions>button,.settings-actions>button{width:100%}
+ .upload-drop{padding:26px 16px}
+
+ /* ventanas como hoja inferior (el visor PDF queda a pantalla completa) */
+ .modal-bg:not(:has(>.pdf-modal)):not(.pdfium-mobile-modal){align-items:flex-end;padding:0;place-items:end stretch}
+ .modal-bg:not(:has(>.pdf-modal)):not(.pdfium-mobile-modal)>.modal{width:100%;max-width:none;max-height:calc(100dvh - 24px);margin:0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;overflow:auto}
+ .modal header{gap:10px}
+ .modal-actions,.modal .actions{display:grid;grid-template-columns:1fr;gap:10px}
+ .modal-actions>button,.modal .actions>button{width:100%}
+ .pdf-modal,.pdfium-mobile-shell{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px))}
+ .pdf-tools{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+ .pdf-tools button{flex:0 0 auto}
+ .pdf-scroll{padding:8px}
+
+ /* profesorado */
+ .curriculum-subject-row,.curriculum-admin-row{flex-wrap:wrap;gap:10px}
+ .curriculum-picker-footer{flex-direction:column;align-items:stretch}
+ .curriculum-picker-footer button{width:100%}
+ .teacher-assignment-modal,.benefit-modal,.benefit-thread-modal{max-height:calc(100dvh - 24px)}
+ .notification-count{min-width:17px;height:17px}
+}
+
+/* ---------- Tablas de administraciÃ³n â tarjetas en telÃ©fono ---------- */
+@media(max-width:760px){
+ .panel:has(>table),.books-admin-table-panel{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+ .page table{display:block!important;width:100%!important;min-width:0!important;max-width:none!important;table-layout:auto!important}
+ .page table thead,.page table tr:has(>th){display:none!important}
+ .page table tbody{display:grid!important;gap:12px}
+ .page table tr{display:grid!important;gap:9px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}
+ .page table td{display:flex!important;justify-content:space-between;align-items:baseline;gap:14px;width:auto!important;min-width:0!important;max-width:none!important;padding:0!important;border:0!important;background:none!important;white-space:normal!important;overflow:visible!important;position:static!important;box-shadow:none!important;text-align:left;font-size:14px}
+ .page table td[data-label]::before{content:attr(data-label);flex:0 0 34%;font-size:13px;font-weight:600;color:var(--muted)}
+ .page table td>*{min-width:0}
+ .page table td small{display:block}
+ .page table td.select-cell{justify-content:flex-start}
+ .page table td.select-cell::before{display:none}
+ .page table td.book-title-cell,.page table td:first-child:not(.select-cell):not(.empty-state){display:block!important;font-size:16px}
+ .page table td.book-title-cell::before,.page table td:first-child:not(.select-cell)::before{display:none}
+ .page table .row-title,.page table .row-author{display:block!important;max-width:none!important;white-space:normal!important}
+ .page table .row-author{margin-top:3px;font-size:13px!important}
+ .page table .row-title{font-size:16px!important;font-weight:700}
+ .page table .row-meta-detail,.page table .row-kind,.page table .row-category{display:inline!important;max-width:none!important;white-space:normal!important;font-size:13px!important}
+ .page table td.row-actions{display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding-top:12px!important;margin-top:4px;border-top:1px solid var(--border)!important}
+ .page table td.row-actions::before,.page table td:last-child:has(>button)::before{display:none}
+ .page table td:last-child:has(>button){display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:8px;padding-top:12px!important;border-top:1px solid var(--border)!important}
+ .page table td .small-action{flex:1 1 auto;margin:0!important;min-height:40px;font-size:13.5px!important;padding:8px 14px!important}
+ .page table td.empty-state{display:block!important;text-align:center}
+}
+
+/* ---------- TelÃ©fonos muy angostos ---------- */
+@media(max-width:380px){
+ .tb-brand{display:none}
+ .tabbar .tab-item{font-size:10px;padding-inline:0}
+ .tabbar .tab-item .ic{width:20px;height:20px}
+ .hero-copy h1{font-size:30px}
+ .page .grid{gap:22px 10px}
+ .admin-filter-grid{grid-template-columns:1fr}
+}
+
+/* ---------- Pantallas tÃ¡ctiles: sin acciones que dependan del hover ---------- */
+@media(hover:none){
+ .page .book-cover-actions{opacity:1;transform:none;visibility:visible}
+ .page .book:hover .book-cover-button{box-shadow:0 1px 2px rgba(19,22,28,.1),0 8px 20px rgba(19,22,28,.1)}
+}
+
+/* ---------- TelÃ©fono apaisado ---------- */
+@media(max-height:480px) and (orientation:landscape){
+ .main>header.topbar{position:static}
+ .tabbar .tab-item span{display:none}
+ .tabbar{padding-block:4px}
+ .hero{padding:20px}
+}
+
+/* Acciones de portada: ficha, lectura y descarga como iconos accesibles. */
+.book-cover-actions.book-cover-icon-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.book-cover-actions.book-cover-icon-actions .book-cover-action{display:grid;place-items:center;min-width:0;min-height:40px;aspect-ratio:1;padding:5px;border-radius:8px}
+.book-cover-actions.book-cover-icon-actions .book-cover-action .ic{display:block;width:20px;height:20px;max-width:100%}
+.book-cover-actions.book-cover-icon-actions .book-cover-action:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:700px){
+ .page .book-cover-actions.book-cover-icon-actions{grid-template-columns:repeat(3,minmax(0,1fr));inset:auto 6px 6px;gap:5px}
+ .page .book-cover-actions.book-cover-icon-actions .book-cover-action{min-height:35px;aspect-ratio:auto;padding:5px}
+}
+/* Fichas bibliográficas: campos compactos en filas y descripción a ancho completo. */
+.book-detail-page{max-width:1160px}
+.book-detail-grid{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+.book-detail-grid>.book-detail-section{grid-column:1/-1;min-width:0;width:100%;height:auto;margin:0;padding:18px}
+.book-detail-facts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0 22px}
+.book-detail-fact{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:12px 8px}
+.book-detail-fact dt{margin:0;font-size:10px;font-weight:800;letter-spacing:.045em;text-transform:uppercase}
+.book-detail-fact dd{max-width:100%;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.book-detail-description{max-width:none;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.book-detail-grid .book-detail-section h2{font-size:16px;margin-bottom:12px}
+.book-detail-actions .book-detail-download{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.book-detail-actions .book-detail-download .ic{flex:0 0 auto}
+@media(max-width:900px){.book-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:700px){
+ .book-detail-grid{grid-template-columns:1fr!important}
+ .book-detail-grid>.book-detail-section{padding:14px}
+ .book-detail-facts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:0 14px}
+ .book-detail-fact{padding:10px 4px}
+ .book-detail-fact dt{font-size:9px}
+ .book-detail-fact dd{font-size:13px}
+ .book-detail-description{font-size:14px;line-height:1.6}
+ .book-detail-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .book-detail-actions button[data-read-book]{grid-column:1/-1}
+ .book-detail-actions button[data-download-book]{grid-column:auto}
+}
+@media(max-width:420px){.book-detail-facts{grid-template-columns:1fr!important}}
