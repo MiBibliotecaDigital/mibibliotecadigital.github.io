@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261217-responsive-download-iframe-v3';
+const APP_BUILD='20261217-institutional-library-foundation-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -242,7 +242,7 @@ async function signIn(e){
  if(!live){
   const a=identifier==='admin@biblioteca.local'&&password==='admin1234'?['Administracion de prueba','admin']:identifier==='demo@biblioteca.local'&&password==='demo1234'?['Lector de ejemplo','reader']:null;
   if(!a)return login('Credenciales incorrectas. Usa las cuentas de prueba.');
-  me={email:identifier,name:a[0]};role=a[1];books=sample;users=demoUsers;return render();
+  const demoRole=a[1]==='reader'?'student':a[1];me={email:identifier,name:a[0],roles:[demoRole]};role=a[1];roles=[demoRole];books=sample;users=demoUsers;return render();
  }
  const result=await db.functions.invoke('username-login',{body:{identifier,password}});
  if(result.error){
