@@ -633,9 +633,7 @@ async function getLibraryThumbnail(request, env, headers, documentId) {
 
   headers.set("Content-Type", "image/jpeg");
   headers.set("Content-Length", String(object.size));
-  headers.set("Cache-Control", isSmallThumbnail
-    ? "private, max-age=3600, must-revalidate"
-    : "private, max-age=60, must-revalidate");
+  headers.set("Cache-Control", "private, no-store");
   headers.set("X-Thumbnail-Variant", isSmallThumbnail ? "small" : "cover-fallback");
   headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet");
   headers.set("X-Content-Type-Options", "nosniff");
@@ -676,7 +674,8 @@ async function putLibraryThumbnail(request, env, headers, documentId) {
   }
 
   const thumbnailKey = "thumbnails/" + documentId + ".jpg";
-  if (await env.BIBLIOTECA.head(thumbnailKey)) {
+  const forceOverwrite = new URL(request.url).searchParams.get("force") === "1";
+  if (await env.BIBLIOTECA.head(thumbnailKey) && !forceOverwrite) {
     return jsonReply({ ok: true, alreadyExists: true, documentId }, 200, headers);
   }
   const source = await env.BIBLIOTECA.head(document.r2_key);
@@ -691,7 +690,7 @@ async function putLibraryThumbnail(request, env, headers, documentId) {
   await env.BIBLIOTECA.put(thumbnailKey, bytes, {
     httpMetadata: {
       contentType: "image/jpeg",
-      cacheControl: "private, max-age=3600, must-revalidate"
+      cacheControl: "private, no-store"
     },
     customMetadata: {
       documentId,
