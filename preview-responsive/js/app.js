@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261223-thumbnail-jbig2-wasm-v1';
+const APP_BUILD='20261223-thumbnail-jbig2-wasm-v2';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1604,7 +1604,7 @@ async function createThumbnailFromPdf(pdfjs,record,token,gateway,onPhase=()=>{})
   url:gateway+'/pdf/'+encodeURIComponent(id),
   httpHeaders:authorization,
   withCredentials:false,
-  wasmUrl:pdfjsBase+'wasm/',
+  wasmUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/wasm/',
   isEvalSupported:false,
   disableWorkerRendering:true
  });
