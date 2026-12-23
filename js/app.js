@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261217-institutional-library-foundation-v2';
+const APP_BUILD='20261223-thumbnail-render-validation-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1583,7 +1583,7 @@ async function renderCoverThumbnail(id){
   const {data:{session},error}=await db.auth.getSession();
   if(error)throw error;if(!session?.access_token)throw new Error('Session unavailable for cover loading');
   const gateway=c.pdfGatewayUrl.replace(/\/+$/,'');
-  const saved=await fetch(gateway+'/thumbnail/'+encodeURIComponent(id)+'?v=420x580',{headers:{Authorization:'Bearer '+session.access_token}});
+  const saved=await fetch(gateway+'/thumbnail/'+encodeURIComponent(id)+'?v=420x580',{cache:'no-store',headers:{Authorization:'Bearer '+session.access_token}});
   if(saved.status===404){coverThumbnailFailed.add(id);return false}
   if(!saved.ok)throw new Error('Thumbnail request failed · HTTP '+saved.status);
   const blob=await saved.blob();if(epoch!==coverSessionEpoch)return false;
@@ -1596,59 +1596,78 @@ async function renderCoverThumbnail(id){
 
 
 async function createThumbnailFromPdf(pdfjs,record,token,gateway,onPhase=()=>{}){
- const id=record.id,endpoint=gateway+'/thumbnail/'+encodeURIComponent(id)+'?v=420x580';
+ const id=record.id,endpoint=gateway+'/thumbnail/'+encodeURIComponent(id)+'?v=420x580&force=1';
  const authorization={Authorization:'Bearer '+token};
  const notify=(phase,renderMode=null)=>{try{onPhase(phase,renderMode)}catch{}};
- notify('comprobando miniatura');
- const existing=await fetch(endpoint,{method:'HEAD',headers:authorization});
- if(existing.ok&&existing.headers.get('X-Thumbnail-Variant')==='small'){
-  const cached=coverThumbnailCache.get(id);if(cached)URL.revokeObjectURL(cached);
-  coverThumbnailCache.delete(id);coverThumbnailFailed.delete(id);
-  const {error:flagError}=await db.from('documents').update({has_thumbnail:true}).eq('id',id);
-  if(flagError)throw flagError;
-  return 'skipped';
- }
- if(!existing.ok&&existing.status!==404)throw new Error('No se pudo comprobar la miniatura · HTTP '+existing.status);
-
  notify('descargando y analizando PDF');
  const loadingTask=pdfjs.getDocument({
   url:gateway+'/pdf/'+encodeURIComponent(id),
   httpHeaders:authorization,
   withCredentials:false,
-  // Keep PDF.js streaming and progressive prefetch enabled for faster first-page access.
   isEvalSupported:false,
-  disableWorkerRendering:false
+  disableWorkerRendering:true
  });
  let pdf=null,page=null,canvas=null,renderMonitor=null;
  try{
   pdf=await loadingTask.promise;
-  page=await pdf.getPage(1);
-  const base=page.getViewport({scale:1});
-  const scale=Math.min(420/base.width,580/base.height,1.2);
-  const viewport=page.getViewport({scale});
-  const width=Math.max(1,Math.ceil(viewport.width));
-  const height=Math.max(1,Math.ceil(viewport.height));
-  canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-  notify('preparando renderizado');
-  const renderTask=page.render({
-   canvas,
-   viewport,
-   background:'rgb(255,255,255)'
-  });
-  const reportRendererMode=()=>notify('renderizando',renderTask.isWorkerRendering?'worker':'principal');
-  reportRendererMode();
-  renderMonitor=setInterval(reportRendererMode,100);
-  try{
-   await renderTask.promise;
-  }finally{
-   if(renderMonitor!==null)clearInterval(renderMonitor);
-   renderMonitor=null;
+  const pagesToTry=Math.min(4,Math.max(1,Number(pdf.numPages)||1));
+  let renderedPageNumber=0;
+  for(let pageNumber=1;pageNumber<=pagesToTry;pageNumber++){
+   notify('comprobando página '+pageNumber+' de '+pagesToTry);
+   page=await pdf.getPage(pageNumber);
+   const base=page.getViewport({scale:1});
+   const scale=Math.min(420/base.width,580/base.height,1.2);
+   const viewport=page.getViewport({scale});
+   const width=Math.max(1,Math.ceil(viewport.width));
+   const height=Math.max(1,Math.ceil(viewport.height));
+   canvas=document.createElement('canvas');
+   canvas.width=width;canvas.height=height;
+   const context=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+   if(!context)throw new Error('No se pudo crear el contexto de dibujo de la miniatura.');
+   context.fillStyle='rgb(255,255,255)';
+   context.fillRect(0,0,width,height);
+   notify('preparando renderizado');
+   const renderTask=page.render({
+    canvas,
+    viewport,
+    background:'rgb(255,255,255)'
+   });
+   const reportRendererMode=()=>notify('renderizando',renderTask.isWorkerRendering?'worker':'principal');
+   reportRendererMode();
+   renderMonitor=setInterval(reportRendererMode,100);
+   try{
+    await renderTask.promise;
+   }finally{
+    if(renderMonitor!==null)clearInterval(renderMonitor);
+    renderMonitor=null;
+   }
+   notify('validando contenido de página '+pageNumber);
+   const pixels=context.getImageData(0,0,width,height).data;
+   let visiblePixels=0;
+   const minVisiblePixels=Math.max(60,Math.floor(width*height*0.00008));
+   for(let offset=0;offset<pixels.length;offset+=4){
+    if(pixels[offset]<248||pixels[offset+1]<248||pixels[offset+2]<248){
+     visiblePixels++;
+     if(visiblePixels>=minVisiblePixels)break;
+    }
+   }
+   if(visiblePixels>=minVisiblePixels){
+    renderedPageNumber=pageNumber;
+    break;
+   }
+   try{page.cleanup()}catch{}
+   page=null;
+   canvas.width=0;canvas.height=0;canvas=null;
   }
-  notify('codificando JPEG');
+  if(!renderedPageNumber||!canvas||!page){
+   throw new Error('Las primeras '+pagesToTry+' páginas están vacías; no se guardó una miniatura blanca.');
+  }
+  notify('codificando JPEG de página '+renderedPageNumber);
   const blob=await new Promise((resolve,reject)=>{
-   canvas.toBlob(value=>value?resolve(value):reject(new Error('No se pudo codificar la miniatura JPEG.')),'image/jpeg',0.78);
+   canvas.toBlob(value=>value?resolve(value):reject(new Error('No se pudo codificar la miniatura JPEG.')),'image/jpeg',0.82);
   });
   if(blob.size>512*1024)throw new Error('La miniatura supera el límite de 512 KiB.');
+  if(blob.size<1024)throw new Error('La miniatura resultante es demasiado pequeña; se rechazó para evitar guardar una imagen vacía.');
   notify('subiendo a R2');
   const uploaded=await fetch(endpoint,{
    method:'PUT',
