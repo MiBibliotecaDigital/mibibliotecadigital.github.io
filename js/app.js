@@ -22,7 +22,7 @@ let passwordRecoveryEventReceived=false;
 
 let thumbnailBatchRunning=false,accountAccessCheckRunning=false;
 
-const APP_BUILD='20261223-thumbnail-render-validation-v1';
+const APP_BUILD='20261223-thumbnail-jbig2-wasm-v1';
 function cleanBuildUrl(){
  try{
   const url=new URL(location.href);
@@ -1604,6 +1604,7 @@ async function createThumbnailFromPdf(pdfjs,record,token,gateway,onPhase=()=>{})
   url:gateway+'/pdf/'+encodeURIComponent(id),
   httpHeaders:authorization,
   withCredentials:false,
+  wasmUrl:pdfjsBase+'wasm/',
   isEvalSupported:false,
   disableWorkerRendering:true
  });
@@ -1744,8 +1745,9 @@ async function runThumbnailBatch(){
   if(!session?.access_token)throw new Error('La sesión de administrador expiró.');
   let gateway=c.pdfGatewayUrl;while(gateway.endsWith('/'))gateway=gateway.slice(0,-1);
   const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.worker.min.mjs';
-  pdfjs.GlobalWorkerOptions.rendererSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.renderer.min.mjs';
+  const pdfjsBase='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+  pdfjs.GlobalWorkerOptions.workerSrc=pdfjsBase+'build/pdf.worker.min.mjs';
+  pdfjs.GlobalWorkerOptions.rendererSrc=pdfjsBase+'build/pdf.renderer.min.mjs';
   const worker=async()=>{
    while(true){
     const index=nextIndex++;
